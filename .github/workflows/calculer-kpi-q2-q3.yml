@@ -35,7 +35,7 @@ jobs:
       - name: Récupérer le commit déclencheur
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Vérifier la syntaxe Python
@@ -85,7 +85,7 @@ jobs:
     # workflow_dispatch sert uniquement à tester. Aucune publication manuelle.
     # Même un workflow_dispatch lancé depuis main ne peut entrer dans ce job.
     if: >-
-      \${{ github.event_name == 'push' &&
+      ${{ github.event_name == 'push' &&
           (github.ref == 'refs/heads/docs/notebooks-exploration-v0-2026-11-19' ||
            github.ref == 'refs/heads/docs/ludovic-modele-kpi') }}
     runs-on: ubuntu-latest
@@ -108,7 +108,7 @@ jobs:
       - name: Récupérer exactement le commit testé
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Télécharger les résultats vérifiés
