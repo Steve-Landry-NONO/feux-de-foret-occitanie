@@ -394,7 +394,7 @@ Pour une prévision Météo des forêts, le rattachement est départemental : el
 | Dimension / référence | Clé primaire technique | Clé métier / unicité | Règle |
 |---|---|---|---|
 | DIM_SOURCE | source_sk | source_code | Une ligne par producteur/jeu de données identifié |
-| DIM_EXTRACTION | extraction_sk | (source_sk, sha256, scope_hash, collected_at) | Une extraction immuable ; conserver filtres, URL, licence, statut TLS, complétude et parseur |
+| DIM_EXTRACTION | extraction_sk | (source_sk, sha256, scope_hash) | Une extraction immuable ; conserver filtres, URL, licence, statut TLS, complétude et parseur |
 | DIM_DATE | date_key | date_civile | Une ligne par date ; rôle distinct pour référence, validité, alerte, arrivée et engagement |
 | DIM_ANNEE | annee_key | annee | Une ligne par année civile |
 | DIM_DEPARTEMENT | departement_sk | (code_departement, valid_from) | Code texte ; SCD2 si libellé/rattachement change |
