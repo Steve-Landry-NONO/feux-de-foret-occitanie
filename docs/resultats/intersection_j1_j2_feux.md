@@ -309,6 +309,6 @@ Le CSV détaille chaque clé. J+1_seul appartient à A mais pas à B ; J+2_seul 
 - Le manifeste BDIFF indique que la vérification TLS du téléchargement n'est pas confirmée ; l'empreinte prouve l'intégrité du fichier versionné, pas à elle seule l'authenticité du transport initial.
 - Le produit Météo des forêts est une information de sensibilisation du public ; les scénarios restent pédagogiques et ne constituent pas une doctrine opérationnelle SDIS.
 
-Exécution UTC : 2026-11-28T17:50:37.107293+00:00
+Exécution UTC : 2026-11-28T17:55:46.503622+00:00
 
 Détail exhaustif : intersection_j1_j2_feux.csv.
