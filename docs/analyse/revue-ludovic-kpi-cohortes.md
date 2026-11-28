@@ -104,3 +104,23 @@ Faire relire par le groupe :
 5. les formules et l'interprétation des seuils.
 
 Les résultats techniques et les fichiers de preuve sont désormais présents sur la branche personnelle. Ils restent soumis à la revue humaine et à la coordination de l'intégration de la PR #29 avec la PR #3 et le ticket #12.
+
+
+## 8. Traitement de la seconde revue — 28 novembre 2026
+
+La seconde revue de coordination sur la PR #29 a demandé de compléter le modèle avant qualification d'intégration. Les réponses documentaires sont dans la proposition décisionnelle V1, sections 10.1 à 10.8 :
+
+- fait BDIFF élémentaire au grain événement × extraction et conservation des versions ;
+- clés techniques et métier candidates des faits et dimensions ;
+- contrat territorial COG 2024–2025 et mouvements de la PR #30 ;
+- historisation SCD2 avec bornes semi-ouvertes et rattachement temporel ;
+- formule Q6 corrigée ;
+- registre des jointures enrichi des preuves et cardinalités.
+
+Le workflow de calcul a également été sécurisé : permissions de lecture par défaut, job de publication distinct, liste blanche de branches, publication uniquement sur événement push vers les deux branches de travail, et aucun push lors d'un workflow_dispatch. Le contrôle shell refuse toute référence hors liste blanche.
+
+**Vérification CI du 28/11/2026 :** exécution 46172401927 réussie. Compilation Python, tests unitaires, calcul Q2–Q3, audit d'intersection, validation des invariants et vérification des fichiers réussis. Le job de publication a poussé les résultats sur docs/ludovic-modele-kpi sans force, commit 0c2f6a1.
+
+**Synchronisation :** la branche personnelle a été intégrée à la branche cible de la PR #3 au commit 7d55bb2 par un commit de fusion à deux parents. Le diff PR a ensuite été recalculé contre cette cible : 9 fichiers de contribution, sans les changements déjà présents dans la branche exploratoire.
+
+**À valider par la coordination :** revue humaine finale du modèle et du workflow ; arbitrage du moteur et du contrat d'ingestion pour le ticket #16 ; intégration préalable ou dépendance explicite à la PR #30. Les données IGN et SDIS restent absentes/non confirmées et ne sont pas simulées.
