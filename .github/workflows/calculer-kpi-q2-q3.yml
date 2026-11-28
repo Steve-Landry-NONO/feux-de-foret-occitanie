@@ -4,58 +4,152 @@ on:
   push:
     branches:
       - docs/notebooks-exploration-v0-2026-11-19
+      - docs/ludovic-modele-kpi
     paths:
       - .github/workflows/calculer-kpi-q2-q3.yml
       - scripts/calculer_scenarios_q2_q3.py
-      - tests/test_scenarios_q2_q3.py
+      - scripts/auditer_intersection_j1_j2.py
       - scripts/valider_resultats_kpi.py
+      - tests/test_scenarios_q2_q3.py
+      - tests/test_intersection_j1_j2.py
+      - docs/modelisation/modeles-de-donnees-v0.md
+      - docs/modelisation/modele-decisionnel-v1-ludovic.md
+      - docs/analyse/revue-ludovic-kpi-cohortes.md
+      - docs/resultats/intersection_j1_j2_feux.csv
+      - docs/resultats/intersection_j1_j2_feux.md
   workflow_dispatch:
 
+# Lecture seule par défaut. Le job de publication possède son propre droit
+# d'écriture et ne s'exécute que sur un push vers une branche explicitement autorisée.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  mesurer:
+  verifier:
+    name: Vérifier les sources, KPI et cohortes
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Récupérer le commit déclencheur
+        uses: actions/checkout@v4
         with:
-          ref: docs/notebooks-exploration-v0-2026-11-19
+          ref: ${{ github.sha }}
           fetch-depth: 0
-      - name: Vérifier le moteur et les tests
+
+      - name: Vérifier la syntaxe Python
         run: |
-          python3 -m py_compile scripts/calculer_scenarios_q2_q3.py
-          python3 -m unittest discover -s tests -v
-      - name: Produire les indicateurs réels
+          python3 -m py_compile scripts/calculer_scenarios_q2_q3.py scripts/auditer_intersection_j1_j2.py scripts/valider_resultats_kpi.py
+
+      - name: Exécuter tous les tests unitaires
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Recalculer les KPI Q2–Q3
         run: python3 scripts/calculer_scenarios_q2_q3.py
-      - name: Contrôler les invariants des résultats réels
+
+      - name: Recalculer explicitement l'intersection J+1 ET J+2
+        run: python3 scripts/auditer_intersection_j1_j2.py
+
+      - name: Vérifier les invariants des résultats
         run: python3 scripts/valider_resultats_kpi.py
-      - name: Vérifier les rapports et tables produits
+
+      - name: Vérifier les livrables générés
         run: |
           python3 -m json.tool docs/resultats/kpi_scenarios_q2_q3_manifest.json > /dev/null
           test -s docs/resultats/kpi_scenarios_q2_q3.csv
           test -s docs/resultats/jours_feu_et_31.csv
           test -s docs/resultats/kpi_scenarios_q2_q3.md
           test -s docs/resultats/audit_kpi_q2_q3.md
-      - name: Archiver les résultats en artefact CI
+          test -s docs/resultats/intersection_j1_j2_feux.csv
+          test -s docs/resultats/intersection_j1_j2_feux.md
+
+      - name: Archiver les résultats vérifiés
         uses: actions/upload-artifact@v4
         with:
-          name: kpi-q2-q3
+          name: resultats-kpi-et-preuves-cohortes
+          if-no-files-found: error
           path: |
             docs/resultats/kpi_scenarios_q2_q3.csv
             docs/resultats/kpi_scenarios_q2_q3_manifest.json
             docs/resultats/kpi_scenarios_q2_q3.md
             docs/resultats/jours_feu_et_31.csv
             docs/resultats/audit_kpi_q2_q3.md
+            docs/resultats/intersection_j1_j2_feux.csv
+            docs/resultats/intersection_j1_j2_feux.md
           retention-days: 30
-      - name: Committer les preuves sur la branche de revue
+
+  publier:
+    name: Publier les résultats sur la branche de travail
+    needs: verifier
+    # workflow_dispatch sert uniquement à tester. Aucune publication manuelle.
+    # Même un workflow_dispatch lancé depuis main ne peut entrer dans ce job.
+    if: >-
+      ${{ github.event_name == 'push' &&
+          (github.ref == 'refs/heads/docs/notebooks-exploration-v0-2026-11-19' ||
+           github.ref == 'refs/heads/docs/ludovic-modele-kpi') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Refuser toute branche hors liste blanche
+        shell: bash
         run: |
+          case "$GITHUB_REF" in
+            refs/heads/docs/notebooks-exploration-v0-2026-11-19|refs/heads/docs/ludovic-modele-kpi)
+              ;;
+            *)
+              echo "Publication refusée pour la référence $GITHUB_REF"
+              exit 1
+              ;;
+          esac
+
+      - name: Récupérer exactement le commit testé
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Télécharger les résultats vérifiés
+        uses: actions/download-artifact@v4
+        with:
+          name: resultats-kpi-et-preuves-cohortes
+          path: .artifacts/kpi
+
+      - name: Installer les résultats dans le répertoire de sortie
+        run: |
+          test -d .artifacts/kpi
+          cp .artifacts/kpi/* docs/resultats/
+
+      - name: Committer et pousser sans force
+        shell: bash
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/docs/notebooks-exploration-v0-2026-11-19)
+              TARGET_BRANCH="docs/notebooks-exploration-v0-2026-11-19"
+              ;;
+            refs/heads/docs/ludovic-modele-kpi)
+              TARGET_BRANCH="docs/ludovic-modele-kpi"
+              ;;
+            *)
+              echo "Publication refusée pour la référence $GITHUB_REF"
+              exit 1
+              ;;
+          esac
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/resultats/kpi_scenarios_q2_q3.csv docs/resultats/kpi_scenarios_q2_q3_manifest.json docs/resultats/kpi_scenarios_q2_q3.md docs/resultats/jours_feu_et_31.csv docs/resultats/audit_kpi_q2_q3.md
-          if ! git diff --cached --quiet; then
-            git commit -m "data(kpi) : publier les scénarios reproductibles Q2-Q3"
-            git pull --rebase origin docs/notebooks-exploration-v0-2026-11-19
-            git push origin HEAD:docs/notebooks-exploration-v0-2026-11-19
+          git add docs/resultats/kpi_scenarios_q2_q3.csv \
+                  docs/resultats/kpi_scenarios_q2_q3_manifest.json \
+                  docs/resultats/kpi_scenarios_q2_q3.md \
+                  docs/resultats/jours_feu_et_31.csv \
+                  docs/resultats/audit_kpi_q2_q3.md \
+                  docs/resultats/intersection_j1_j2_feux.csv \
+                  docs/resultats/intersection_j1_j2_feux.md
+          if git diff --cached --quiet; then
+            echo "Aucun résultat modifié ; aucun commit à publier."
+            exit 0
           fi
+          git commit -m "data(kpi) : publier les résultats et preuves contrôlés"
+          git push origin "HEAD:$TARGET_BRANCH"

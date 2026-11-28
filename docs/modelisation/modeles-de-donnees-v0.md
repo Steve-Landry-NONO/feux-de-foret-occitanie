@@ -229,3 +229,10 @@ Pour une décision prise le **soir précédent le jour de patrouille**, retenir 
 **Audit exécuté :** [validation_j1_j2_v1.md](../resultats/validation_j1_j2_v1.md) et [script Python](../../scripts/valider_echeances_mdf.py). Le résultat vérifie des **raccords de données**, pas encore un taux de couverture de seuil ou un coût de mobilisation.
 
 **Portée des résultats :** Météo-France précise que la **Météo des forêts est un produit de prévention grand public**, différent de l'assistance opérationnelle apportée aux SIS. Les scénarios Q2–Q3 sont des modèles pédagogiques d'aide à la discussion, **pas une instruction officielle de déclenchement du SDIS 31**.
+
+
+## Complément de modélisation — revue du 28 novembre 2026
+
+La seconde revue de la PR #29 a conduit à préciser le fait BDIFF élémentaire et son versionnement par extraction, les clés métier et techniques, le contrat COG INSEE 2024–2025 de la PR #30, les mouvements communaux à date d'effet, les règles SCD type 2, le calcul du déficit Q6 et le registre des jointures J+1/J+2.
+
+Ces corrections sont détaillées dans la [proposition décisionnelle V1 de Ludovic](modele-decisionnel-v1-ludovic.md), sections 10.1 à 10.8. Elles complètent ce V0 sans en modifier le statut historique : le modèle demeure à relire et ne constitue pas encore le schéma physique du ticket #16.
