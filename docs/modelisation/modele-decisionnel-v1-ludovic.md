@@ -288,3 +288,163 @@ Références : [documentation technique Météo-France — Météo des forêts](
 - [ ] Confirmer l'accès et le schéma des données opérationnelles SDIS pour Q5–Q6.
 
 **Aucune validation humaine n'est présumée.** Cette V1 est une proposition structurée à soumettre au groupe ; les points non vérifiés restent explicitement ouverts.
+
+
+## 10. Corrections issues de la seconde revue — 28 novembre 2026
+
+Cette section complète la proposition initiale sans effacer son historique. Elle traite les remarques de la seconde revue de la PR #29. Le modèle reste conceptuel/logique ; le schéma physique et son implémentation relèvent du ticket #16.
+
+### 10.1 Fait élémentaire BDIFF avant toute agrégation
+
+**Nouvelle table : F_BDIFF_EVENT_VERSION.**
+
+- **Grain :** une version d'un événement BDIFF tel qu'il apparaît dans une extraction complète identifiée.
+- **Clé primaire technique :** event_version_sk.
+- **Clé métier de l'événement :** (source_code, annee_source, numero_source). Le script de profilage contrôle l'unicité de (Année, Numéro) dans chaque extraction annuelle ; cette clé doit rester surveillée à chaque nouvelle livraison.
+- **Clé d'unicité de la version :** (source_sk, annee_source, numero_source, extraction_sk).
+- **Clé de détection de changement :** event_payload_sha256, calculée sur une représentation canonique des colonnes source retenues, sans les métadonnées propres au chargement.
+- **Clés étrangères :** source_sk → DIM_SOURCE, extraction_sk → DIM_EXTRACTION. commune_sk et departement_sk sont les clés territoriales résolues à la date de première alerte ; les codes bruts BDIFF restent également conservés.
+
+Champs source minimum déjà identifiés dans le code : Année, Numéro, Département, Code INSEE, Date de première alerte. Les autres colonnes (surfaces, dommages, etc.) sont ajoutées après validation du schéma réel et de leurs unités ; elles ne sont pas supposées présentes à partir d'un nom de champ.
+
+**Règle de versionnement et de non-double-comptage :**
+
+1. Chaque extraction est enregistrée dans DIM_EXTRACTION avec source, périmètre, filtres, horodatage, SHA-256, statut de complétude et version du parseur.
+2. Chaque ligne source est chargée dans une zone de staging puis contrôlée sur l'unicité (Année, Numéro) dans cette extraction.
+3. Une même clé métier présente dans deux extractions donne deux observations de version rattachées à deux extraction_sk. Si le hash métier est identique, la ligne est inchangée ; si le hash diffère, une nouvelle version est conservée. Aucune version précédente n'est écrasée.
+4. Les agrégations F_JOUR_FEU et F_FEU_ANNEE sont calculées à partir d'une extraction complète explicitement sélectionnée pour chaque périmètre/année, jamais en sommant toutes les versions historiques.
+5. La vue analytique courante doit d'abord sélectionner l'extraction complète de référence par source, année et filtre, puis lire uniquement les événements de cette extraction. Elle ne doit pas faire un MAX(extraction_sk) indépendant par événement : cela pourrait conserver un événement supprimé de la dernière photographie.
+6. Si l'extraction est partielle ou si son statut de complétude est inconnu, elle ne remplace pas la photographie de référence. Une disparition d'événement n'est interprétée comme retrait de source que si deux extractions complètes et comparables le démontrent.
+7. Une relivraison au même SHA-256 est idempotente : elle ne crée pas une nouvelle version métier inutile. Un nouveau fichier, même si les lignes sont identiques, est conservé comme nouvelle extraction si son horodatage ou son périmètre a une valeur de traçabilité.
+
+Ce modèle distingue donc l'identité stable de l'événement, sa représentation dans une extraction, et la photographie choisie pour les KPI. Il empêche qu'un événement répété dans plusieurs extractions soit compté plusieurs fois.
+
+### 10.2 Clés primaires, clés métier et grains des faits
+
+| Table de faits | Grain exact | Clé primaire technique | Clé métier / contrainte d'unicité candidate |
+|---|---|---|---|
+| F_BDIFF_EVENT_VERSION | Événement source × extraction complète | event_version_sk | (source_sk, annee_source, numero_source, extraction_sk) |
+| F_JOUR_FEU | Département × date locale de première alerte × extraction BDIFF de référence | jour_feu_sk | (departement_sk, date_feu_key, extraction_sk) |
+| F_FEU_ANNEE | Commune historisée × année civile × extraction BDIFF de référence | feu_annee_sk | (commune_sk, annee, extraction_sk) |
+| F_PREVISION_DANGER | Département × date de validité × échéance × date de référence source × extraction | prevision_sk | (departement_sk, date_validite, echeance_sk, date_reference_source, extraction_sk) |
+| F_SURFACE_FORET | Commune historisée × millésime forestier × source × extraction | surface_sk | (commune_sk, millesime_forestier, source_sk, extraction_sk) |
+| F_SCENARIO_SURVEILLANCE | Département × date de validité × échéance × seuil × version de scénario × exécution | scenario_result_sk | (departement_sk, date_validite, echeance_sk, seuil, scenario_version, run_id) |
+| F_INTERVENTION | Une intervention identifiée par la source et sa version d'extraction | intervention_sk | (source_sk, intervention_bk, extraction_sk) |
+| F_ENGAGEMENT | Une ressource engagée sur un intervalle d'une intervention et une extraction | engagement_sk | (source_sk, engagement_bk, extraction_sk) |
+
+Les clés métier indiquées sont des contraintes candidates à vérifier sur les fichiers et règles producteurs avant migration physique. Les identifiants techniques sont générés par l'entrepôt et ne remplacent jamais les identifiants source.
+
+### 10.3 Contrat territorial INSEE — PR #30 de Maeva
+
+La PR #30 (branche data/8-cog-insee-occitanie, commit 61a61564) apporte les ressources officielles et sorties dérivées suivantes. Elle est encore ouverte au moment de cette revue ; les chemins cités sont ceux de sa branche, pas encore ceux de main.
+
+| Ressource PR #30 | Grain | Clé métier candidate | Règle de conservation |
+|---|---|---|---|
+| occitanie_communes_2024.csv | Commune active au 1er janvier 2024 | (millesime=2024, COM) | COM, DEP, REG en texte ; TYPECOM=COM, REG=76 |
+| occitanie_communes_2025.csv | Commune active au 1er janvier 2025 | (millesime=2025, COM) | Même contrat ; ne pas écraser le millésime 2024 |
+| occitanie_departements_2025.csv | Département actif au 1er janvier 2025 | (millesime=2025, DEP) | La PR #30 ne fournit pas un instantané départemental 2024 distinct |
+| mouvements_communes_2024_2025.csv | Une relation INSEE avant/après à une date d'effet | Identifiant technique + hash de ligne ; unicité naturelle candidate sur l'ensemble des colonnes de mouvement et la source | Conserver DATE_EFF, MOD, TYPECOM_AV, COM_AV, TYPECOM_AP, COM_AP ; ne pas joindre directement les mouvements aux faits |
+| ecarts_communes_2024_2025.csv | Un code dont présence, libellé ou département diffère entre instantanés | (COM) dans le périmètre de comparaison | Table d'audit, pas une table de correspondance de remplacement |
+
+Résultats documentés par Maeva : 4 453 communes en 2024, 4 446 en 2025, 586 dans le 31 aux deux millésimes, 4 445 codes communs, 8 disparus, 1 apparu et 6 codes communs dont les attributs évoluent. Le fichier des mouvements contient 26 lignes régionales retenues. Le raccord exploratoire BDIFF/COG du même millésime est rapporté à 413/413 lignes pour 2024 et 472/472 pour 2025. Ces chiffres sont des preuves de la PR #30, pas une validation indépendante supplémentaire de cette branche.
+
+**Règles d'intégration territoriale :**
+
+- Les codes COM, DEP, REG sont des chaînes ; conserver les zéros initiaux (09088, 09).
+- Conserver les instantanés COG 2024 et 2025 séparément et leurs SHA-256 de manifeste. Le millésime du fichier n'est pas la date de collecte ni la date d'effet d'un mouvement.
+- Garder COM distinct de COMD. Les lignes COMD restent dans la table de mouvements pour la traçabilité mais ne deviennent pas des communes actives dans DIM_COMMUNE.
+- Les codes historiques ne sont jamais réécrits dans les faits BDIFF. Les correspondances vers un code post-mouvement sont portées par la dimension historisée et les mouvements.
+- Les mouvements ne sont pas des relations 1:1 garanties : plusieurs lignes peuvent partager un code avant ou après, notamment à cause des communes déléguées. Un JOIN direct de BDIFF vers le CSV de mouvements peut multiplier les événements.
+- Exemple documenté : 12076 → 12218 avec date d'effet 2024-03-04. Exemples au 2025-01-01 : 09287 → 09088 et 34093 → 34144. La résolution dépend de la date de l'événement et du type de commune, pas du seul millésime annuel.
+- Pour une analyse en géographie constante 2025, appliquer une table de correspondance explicitement versionnée et contrôlée ; ne pas remplacer silencieusement le code historique.
+
+### 10.4 Règles SCD type 2 et rattachement temporel
+
+DIM_COMMUNE est une dimension à évolution lente de type 2. Sa clé primaire est une clé substitut commune_sk. Le code INSEE est une clé métier qui peut avoir plusieurs versions dans le temps.
+
+Colonnes minimales :
+- commune_sk BIGINT PRIMARY KEY ;
+- code_insee VARCHAR(5) NOT NULL ;
+- type_com VARCHAR(4) NOT NULL (valeur active COM pour la dimension des communes) ;
+- libelle, code_departement, code_region, millesime_cog ;
+- valid_from DATE NOT NULL (borne incluse) ;
+- valid_to DATE NULL (borne exclue ; NULL signifie sans fin connue / version courante) ;
+- is_current BOOLEAN NOT NULL ;
+- recorded_at TIMESTAMPTZ NOT NULL et extraction_sk pour la traçabilité système.
+
+Contraintes :
+1. valid_from < valid_to lorsque valid_to n'est pas nul.
+2. is_current = TRUE si et seulement si valid_to IS NULL.
+3. Au plus une version courante par code_insee.
+4. Aucune période de validité ne se chevauche pour un même code_insee ; intervalles semi-ouverts [valid_from, valid_to) afin qu'un changement au 1er janvier ne rattache jamais un fait à deux versions.
+5. Chaque changement de libellé, de département ou de périmètre documenté crée une nouvelle version à la date d'effet. Une fusion/suppression ferme l'ancienne version et ouvre la nouvelle selon les mouvements INSEE ; les codes antérieurs restent conservés.
+6. Un chargement rejoué avec les mêmes empreintes et le même contenu est idempotent : il ne crée pas une nouvelle version SCD2.
+7. Une correction tardive de source doit conserver la date de connaissance/chargement (recorded_at, extraction) distincte de la date d'effet territoriale. Pour un besoin de reconstitution complète « connu à la date », ajouter les bornes système system_from/system_to ou conserver les snapshots d'extraction.
+
+**Rattachement temporel d'un fait :**
+
+Un événement BDIFF est rattaché à une et une seule version de commune en recherchant son code INSEE source et sa date de première alerte dans l'intervalle [valid_from, valid_to). Le contrôle attend exactement une correspondance. Zéro correspondance signifie « non rapproché / quarantaine » ; plusieurs correspondances signifient une violation de non-chevauchement. Aucun fallback automatique vers la commune courante n'est autorisé.
+
+Pour une prévision Météo des forêts, le rattachement est départemental : elle rejoint DIM_DEPARTEMENT et DIM_DATE au grain département × validité × échéance. Elle ne doit jamais être propagée aux communes par duplication.
+
+**Implémentation SQL indicative :** PostgreSQL peut faire respecter l'absence de chevauchement avec une contrainte d'exclusion sur code_insee et daterange(valid_from, valid_to, '[)') (extension btree_gist). Si le moteur retenu ne supporte pas cette contrainte, un contrôle transactionnel équivalent et un test d'intégration bloquant sont obligatoires.
+
+### 10.5 Clés des dimensions conformes
+
+| Dimension / référence | Clé primaire technique | Clé métier / unicité | Règle |
+|---|---|---|---|
+| DIM_SOURCE | source_sk | source_code | Une ligne par producteur/jeu de données identifié |
+| DIM_EXTRACTION | extraction_sk | (source_sk, sha256, scope_hash, collected_at) | Une extraction immuable ; conserver filtres, URL, licence, statut TLS, complétude et parseur |
+| DIM_DATE | date_key | date_civile | Une ligne par date ; rôle distinct pour référence, validité, alerte, arrivée et engagement |
+| DIM_ANNEE | annee_key | annee | Une ligne par année civile |
+| DIM_DEPARTEMENT | departement_sk | (code_departement, valid_from) | Code texte ; SCD2 si libellé/rattachement change |
+| DIM_COMMUNE | commune_sk | (code_insee, valid_from) | SCD2 décrit ci-dessus |
+| DIM_ECHEANCE | echeance_sk | code_echeance | J+1/J+2, décalage calendaire |
+| DIM_SCENARIO | scenario_sk | (scenario_code, version) | Seuil, horizon, règle, version et statut de validation |
+| DIM_CENTRE | centre_sk | (source_sk, centre_bk, valid_from) | Non alimentée sans référentiel SDIS autorisé |
+| DIM_RESSOURCE | ressource_sk | (source_sk, resource_bk, valid_from) | Non alimentée sans inventaire SDIS autorisé |
+| DIM_INTERVENTION | intervention_sk | (source_sk, intervention_bk) | Dimension dégénérée/descriptive seulement si un identifiant source existe |
+
+Les contraintes physiques exactes (index partiels, exclusion, contraintes différées) seront précisées dans le livrable du ticket #16 après arbitrage du moteur SQL.
+
+### 10.6 Correction de Q6 — déficit de ressources
+
+Pour chaque intervalle de temps, secteur et compétence/type de moyen :
+
+\[
+\text{déficit}=\max(0,\ \text{besoin}-\text{ressources disponibles})
+\]
+
+besoin et ressources disponibles sont évalués dans le même périmètre temporel et par catégorie de ressource/compétence. Les ressources déjà engagées ou indisponibles ne sont pas comptées comme disponibles. Le déficit est un volume de moyens manquants, pas un coût monétaire.
+
+Aucune valeur Q6 réelle n'est calculée tant que les données d'effectifs, d'engins, de compétences, d'indisponibilités et d'intervalles d'engagement du SDIS ne sont pas accessibles et autorisées. Les dates de feux seules ne prouvent pas une simultanéité opérationnelle.
+
+### 10.7 Registre des jointures — preuves et statuts actualisés
+
+| Jointure / contrôle | Clés et cardinalité attendue | Preuve / résultat connu | Statut et risque résiduel |
+|---|---|---|---|
+| BDIFF événement → extraction | (source, année, numéro, extraction) ; N:1 vers extraction | Script de profilage : unicité (Année, Numéro) contrôlée dans chaque extraction annuelle ; 413 événements 2024 et 472 en 2025 selon la seconde revue | Contrôle d'unicité dans les extractions examinées ; stabilité de la clé entre nouvelles livraisons à revalider |
+| BDIFF événement version → événement courant | Une version par événement et extraction ; photographie complète choisie par source/année/périmètre | Règle de versionnement décrite en 10.1 ; aucune somme de versions | Contrat logique à implémenter au #16 ; extraction partielle interdite comme photographie de référence |
+| Événement BDIFF → DIM_COMMUNE | Code INSEE brut + date de première alerte dans [valid_from, valid_to) ; exactement 1 version | PR #30 rapporte 413/413 (2024) et 472/472 (2025) raccordés avec le COG du même millésime | Raccord annuel exploratoire ; résolution exacte aux dates d'effet et mouvements à tester |
+| DIM_COMMUNE → mouvement INSEE | Liens avant/après, types, motif et DATE_EFF ; relation potentiellement N:N | 26 lignes retenues ; plusieurs lignes partagent des codes et COMD apparaît | Ne pas joindre directement aux faits ; transformer en événements de validité et tester |
+| Événement → F_JOUR_FEU | Département + date de première alerte ; N:1 | 413/472 événements contre 289/340 clés département-jour dans le périmètre annuel | Agrégation à partir d'une seule extraction complète ; aucun comptage de versions |
+| F_JOUR_FEU → prévisions J+1 et J+2 | Département + date de validité + échéance ; au plus 1 prévision par clé sélectionnée | Intersection calculée sur clés département-jour : 2024 E=289, A=160, B=159, A∩B=159 ; 2025 E=340, A=208, B=210, A∩B=208. 1 clé J+1 seule en 2024 ; 2 clés J+2 seules en 2025 ; aucune incohérence d'appartenance dans le recomptage indépendant de Steve | Calcul technique exécuté et revu ; la sémantique date/Reference_time des exports annuels et le calendrier de publication restent à confirmer |
+| F_FEU_ANNEE → DIM_COMMUNE | Commune historisée + année et extraction ; N:1 par version territoriale datée | Clés COG annuelles 2024/2025 documentées par Maeva | Intégration de la PR #30 et validation des mouvements à effectuer |
+| F_FEU_ANNEE → F_SURFACE_FORET | Commune/millésime compatible ; 1:1 après agrégation de la source | Aucune source IGN profilée dans ce lot | Bloqué par la disponibilité et la licence de la source IGN |
+| F_PREVISION_DANGER → DIM_DEPARTEMENT | Code département texte + date de validité | 13 départements et codes en texte dans les archives ; prévision au grain départemental | Pas de descente vers la commune ; version de référence à conserver |
+| F_INTERVENTION → incendie | Identifiant source commun ; cardinalité à établir | Aucun identifiant commun SDIS/BDIFF vérifié | Bloqué ; pas de rapprochement probabiliste implicite |
+| F_ENGAGEMENT → intervention | Identifiant intervention ; 1:N attendu | Aucune donnée d'engagement SDIS accessible dans le dépôt | Bloqué ; pas de données opérationnelles fictives |
+
+**Preuve détaillée de l'intersection :** [rapport et détail département-jour](../resultats/intersection_j1_j2_feux.md). Les effectifs 159 et 208 sont des intersections effectivement calculées, et non le minimum des deux effectifs marginaux.
+
+### 10.8 Critères de passage au modèle physique (#16)
+
+Le modèle logique est prêt à être traduit en tables après arbitrage de coordination, sous réserve des dépendances suivantes :
+
+- **Réalisable avec les données actuellement versionnées sur la branche synchronisée :** DIM_SOURCE, DIM_EXTRACTION, DIM_DATE, DIM_ANNEE, DIM_DEPARTEMENT, F_BDIFF_EVENT_VERSION, F_JOUR_FEU, F_PREVISION_DANGER, F_SCENARIO_SURVEILLANCE (résultats pédagogiques Q2–Q3).
+- **Dépend de l'intégration et de la revue de la PR #30 :** REF_COG_COMMUNE_SNAPSHOT, REF_MOUVEMENT_COMMUNE, DIM_COMMUNE SCD2 et le rattachement temporel des faits communaux.
+- **Dépend d'une source IGN identifiée, téléchargée, licenciée et profilée :** F_SURFACE_FORET.
+- **Dépend d'un accès SDIS autorisé et d'un schéma réel :** DIM_CENTRE, DIM_RESSOURCE, DIM_INTERVENTION, F_INTERVENTION, F_ENGAGEMENT.
+- **Ne pas créer de lignes de production fictives** pour les domaines IGN ou SDIS absents. Des fixtures synthétiques strictement isolées dans les tests sont possibles pour valider des contraintes, mais ne doivent jamais être chargées dans les tables analytiques ni présentées comme observations.
+
+Le moteur SQL, les migrations, le mode de chargement, les contraintes physiques et le plan de recette seront fixés dans une PR distincte du ticket #16, après confirmation de Steve (coordination) et Stéphane (pipelines). Cette PR #29 ne contient pas l'implémentation physique.
