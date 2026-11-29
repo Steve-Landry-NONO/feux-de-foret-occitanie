@@ -1,0 +1,116 @@
+# Architecture d'ingestion en couches
+
+**Ticket :** #15 · **Date :** 29/11/2026 · **Référent pipeline :** Stéphane DOMI · **Statut :** proposition à relire ; seule la couche brute est implémentée.
+
+**Assistance :** conçu et codé avec Claude Code (Anthropic) à la demande du référent, qui doit relire et s'approprier le contenu.
+
+Constats de départ : audit des scripts de la PR #3 (`docs/pipeline/audit-pr3.md`, branche `docs/12-audit-pr3`).
+
+## 1. Vue d'ensemble
+
+```text
+Source publique
+   │  collecte (réseau, TLS vérifié)                       à faire
+   ▼
+Quarantaine locale ── contrôle d'intégrité ── rejet journalisé
+   │  scripts/ingerer_brut.py                              fait
+   ▼
+BRUT       data/raw/<source>/<sha256>/<fichier>  + journal
+   │  typage, codes, dates ; contrôles qualité bloquants   à faire
+   ▼
+CONSOLIDÉ  data/processed/  une table par source, au grain natif
+   │  agrégation puis jointures contrôlées                 à faire
+   ▼
+ANALYTIQUE data/exports/  faits et dimensions pour #16, KPI, tableau de bord
+```
+
+La collecte est séparée du chargement : tout se rejoue hors ligne à partir des fichiers bruts, et une panne réseau ne touche jamais les couches suivantes.
+
+## 2. Règles communes
+
+| Règle | Application | Défaut de l'audit évité |
+|---|---|---|
+| Une entrée absente arrête l'étape ; elle ne produit ni zéro ni rapport vide | Toutes couches | R1 |
+| Une sortie est écrite entièrement ou pas du tout | Écriture temporaire puis renommage | R2, R5 |
+| Relancer avec les mêmes entrées ne change rien | Clé = empreinte du contenu | R2, R8 |
+| L'horodatage va dans le journal, jamais dans les données produites | Sorties triées et déterministes | R8, R9 |
+| Les empreintes sont vérifiées à chaque lecture d'une couche | Brut et consolidé | R11 |
+| Les chemins enregistrés sont relatifs et au format `/` | Journal et manifestes | R13 |
+| TLS toujours vérifié ; un échec reste un code non nul | Collecte | R4 |
+| Aucun secret ni chemin personnel dans le dépôt ou le journal | `data/` ignoré par Git | — |
+| La CI teste en lecture seule ; elle ne committe pas de données | Workflows | R6, R7 |
+
+## 3. Couche brute (implémentée)
+
+```sh
+python scripts/ingerer_brut.py datasets/public/meteo_des_forets/mdf_2024.csv.gz \
+  --source meteo_des_forets \
+  --manifeste datasets/public/meteo_des_forets/manifest.json
+```
+
+Les fichiers de cet exemple sont dans la PR #3, pas encore sur `main`.
+
+Une ligne de journal par tentative, dans `data/raw/_journal/chargements.jsonl` :
+
+| Champ | Sens |
+|---|---|
+| `id_chargement`, `horodatage_utc` | Identité de la tentative |
+| `source`, `fichier` | Nom logique et nom du fichier, sans chemin local |
+| `sha256`, `octets` | `null` si le fichier n'a pas pu être lu (absent ≠ vide) |
+| `statut` | `CHARGE`, `DEJA_PRESENT`, `REJETE`, `ECHEC` |
+| `integrite` | `CONFORME`, `ECHEC`, `NON_CONTROLEE` |
+| `motif`, `chemin_brut` | Explication et emplacement relatif |
+
+| Situation | Résultat |
+|---|---|
+| Nouveau contenu | `CHARGE` ; les versions précédentes restent |
+| Même contenu, même nom | `DEJA_PRESENT` ; aucune écriture de donnée |
+| Empreinte différente, fichier absent du manifeste, fichier vide | `REJETE` ; aucune copie |
+| Coupure pendant l'écriture | `ECHEC` ; pas de fichier partiel ; la relance suffit |
+| Copie présente sans ligne `CHARGE` | `CHARGE` avec motif de reprise |
+| Copie brute altérée | `ECHEC` ; jamais écrasée |
+| Journal illisible | Arrêt avant tout chargement |
+
+Codes de sortie, comme les contrôles qualité existants : `0` conforme, `1` rejet ou échec, `2` intégrité non contrôlée.
+
+Une empreinte conforme prouve que le fichier est celui du manifeste, **pas** que son téléchargement initial était authentique (réserve TLS BDIFF).
+
+**Limites :** pas de verrou (un seul chargement à la fois) ; journal local, non partagé entre membres ; une ligne de journal tronquée demande une réparation manuelle ; aucun contrôle du contenu métier à ce stade.
+
+## 4. Couche consolidée (proposée)
+
+| Table | Grain et clé | Transformations | Porte de qualité |
+|---|---|---|---|
+| `prevision_meteo` | département × date de référence × échéance | Séparateur détecté, alias `dep_nom → nom_dep`, code sur 2 caractères, `date_validite` = référence + échéance | `controler_qualite_mdf.py` (MDF-01 à 08) |
+| `evenement_feu` | année × numéro BDIFF | Préambule retiré, codes en texte, surfaces en m² | `controler_qualite_bdiff.py` (PR #31) |
+| `commune` | millésime × code INSEE | Sortie de la PR #30 | Unicité, 13 départements |
+
+Un contrôle bloquant en échec interdit la publication de la table ; la dernière version valide reste en place et le journal le signale. Chaque table porte l'empreinte du fichier brut d'origine (lignage).
+
+`date_validite` suppose que la colonne `date` est la date de référence Météo-France. Cette hypothèse reste **non confirmée** (MDF-10).
+
+## 5. Contrats de jointure (réponse proposée à la PR #31)
+
+| Contrat | Proposition pipeline |
+|---|---|
+| REF-01 | Joindre chaque feu au COG de **son année** ; publier le taux de raccordement et la liste des non raccordés ; aucune correction silencieuse |
+| JNT-01 | Agréger les feux au grain département × jour **avant** la jointure ; clé météo unique (département, date de validité, échéance) ; comparer les effectifs avant et après |
+| JNT-02 | `0` feu seulement si la période est couverte par l'export ; sinon `null`. Hors saison météo : « non publié », distinct d'une lacune |
+
+Sorties d'audit de chaque jointure : lignes en entrée et en sortie, non raccordés de chaque côté, empreintes des entrées.
+
+## 6. Ordre de réalisation
+
+| Étape | Contenu | Dépend de |
+|---|---|---|
+| 1 | Couche brute et journal | — (cette contribution) |
+| 2 | `.gitattributes`, CI de tests sur `pull_request` | — |
+| 3 | Consolidation météo | Lot L1 de la PR #3 (#4) |
+| 4 | Consolidation BDIFF et COG | PR #31, PR #30, #5, #8 |
+| 5 | Jointures, couche analytique, commande unique de bout en bout | #6, #9, #16 |
+
+Le #15 reste **ouvert** : seule l'étape 1 est couverte.
+
+## 7. Choix techniques
+
+Bibliothèque standard Python et fichiers, comme le reste du dépôt : les volumes sont de quelques mégaoctets. SQLite ou DuckDB pourront servir la couche analytique si le #16 le demande ; un orchestrateur (Airflow, dbt) n'est pas justifié aujourd'hui.
