@@ -56,6 +56,19 @@ def chemin_journal(zone):
     return Path(zone) / "_journal" / "chargements.jsonl"
 
 
+def _objet_sans_cle_repetee(paires):
+    cles = [cle for cle, _ in paires]
+    repetees = sorted({cle for cle in cles if cles.count(cle) > 1})
+    if repetees:
+        raise ValueError("clé répétée : " + ", ".join(repr(cle) for cle in repetees))
+    return dict(paires)
+
+
+def lire_json(texte):
+    """json.loads qui refuse une clé répétée dans n'importe quel objet (sinon la dernière gagne)."""
+    return json.loads(texte, object_pairs_hook=_objet_sans_cle_repetee)
+
+
 def valider_ligne(ligne, numero):
     """Refuse toute ligne de journal qui n'a pas le schéma attendu (ValueError)."""
     def refus(raison):
@@ -109,20 +122,28 @@ def lire_journal(zone):
     chemin = chemin_journal(zone)
     if not chemin.exists():
         return []
-    morceaux = chemin.read_bytes().decode("utf-8").split("\n")
-    queue = morceaux.pop()  # "" si le fichier se termine par une fin de ligne
+    # Découpage sur les octets : une écriture coupée au milieu d'un caractère UTF-8 ne doit
+    # pas empêcher de lire les lignes valides qui précèdent.
+    morceaux = chemin.read_bytes().split(b"\n")
+    queue = morceaux.pop()  # b"" si le fichier se termine par une fin de ligne
     if queue:
         try:
-            json.loads(queue)
+            json.loads(queue.decode("utf-8"))
             morceaux.append(queue)
-        except ValueError:
+        except ValueError:  # JSON tronqué ou UnicodeDecodeError : écriture interrompue
             pass
     lignes = []
-    for numero, texte in enumerate(morceaux, 1):
+    for numero, brut in enumerate(morceaux, 1):
         try:
-            ligne = json.loads(texte)
-        except ValueError:
+            texte = brut.decode("utf-8")
+        except UnicodeDecodeError:
+            raise ValueError(f"journal ligne {numero} : octets non UTF-8") from None
+        try:
+            ligne = lire_json(texte)
+        except json.JSONDecodeError:
             raise ValueError(f"journal ligne {numero} : JSON illisible") from None
+        except ValueError as exc:
+            raise ValueError(f"journal ligne {numero} : {exc}") from None
         lignes.append(valider_ligne(ligne, numero))
     return lignes
 
@@ -297,9 +318,11 @@ def lire_manifeste(chemin):
     différents) ou une empreinte qui n'est pas un SHA-256 hexadécimal sont refusés.
     """
     try:
-        racine = json.loads(Path(chemin).read_text(encoding="utf-8"))
+        racine = lire_json(Path(chemin).read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         raise ValueError("manifeste : JSON illisible") from None
+    except ValueError as exc:  # clé répétée
+        raise ValueError(f"manifeste : {exc}") from None
     if not isinstance(racine, dict):
         raise ValueError("manifeste : un objet JSON est attendu")
     formats = [cle for cle in ("extractions", "sorties_sha256") if cle in racine]
