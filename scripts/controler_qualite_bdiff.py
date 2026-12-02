@@ -8,7 +8,7 @@ import re
 import zipfile
 from collections import Counter
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, DecimalException, InvalidOperation
 from pathlib import Path
 
 OCC = set('09 11 12 30 31 32 34 46 48 65 66 81 82'.split())
@@ -46,7 +46,7 @@ def controler(path, entry, year):
             missing, deps, keys, dates = Counter(), Counter(), Counter(), []
             surfaces = [c for c in header if c.endswith('(m2)')]
             r['unite_surface'] = 'm2'
-            r['surfaces'] = {c: {'vides': 0, 'zeros': 0, 'invalides': 0, 'negatives': 0, 'somme': Decimal(0)} for c in surfaces}
+            r['surfaces'] = {c: {'vides': 0, 'zeros': 0, 'invalides': 0, 'negatives': 0, 'somme': Decimal(0), 'valides': 0} for c in surfaces}
             coherence = Counter()
             for values in rows:
                 if len(values) != len(header): errors['BDF-06_largeur'] += 1; continue
@@ -77,30 +77,81 @@ def controler(path, entry, year):
                     except InvalidOperation:
                         s['invalides'] += 1; errors['BDF-03_surface_invalide'] += 1; continue
                     if n < 0: s['negatives'] += 1; errors['BDF-03_surface_negative'] += 1; continue
-                    s['zeros'] += int(n == 0); s['somme'] += n; nums[c] = n
+                    s['valides'] += 1; s['zeros'] += int(n == 0); s['somme'] += n; nums[c] = n
                 if TOTAL in nums:
                     for c,n in nums.items():
                         if c != TOTAL and n > nums[TOTAL]: coherence[c] += 1
             errors['BDF-01_doublons'] = sum(n-1 for n in keys.values())
             r.update(identifiants_uniques=len(keys), departements=dict(sorted(deps.items())), dates=[min(dates),max(dates)] if dates else [], valeurs_manquantes={c:missing[c] for c in header}, composantes_superieures_total=dict(coherence))
-            for s in r['surfaces'].values(): s['somme'] = str(s['somme'])
-    except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, csv.Error, StopIteration, RuntimeError) as exc:
-        errors['BDF-06_lecture'] += 1; r['detail_lecture'] = str(exc)
+    except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, csv.Error, StopIteration, RuntimeError, DecimalException) as exc:
+        errors['BDF-06_lecture'] += 1; r['detail_lecture'] = type(exc).__name__
+    for s in r.get('surfaces', {}).values():
+        s['somme'] = str(s['somme']) if s['valides'] and not errors.get('BDF-06_lecture') else None
+    r['avertissements'] = {'composantes_superieures_total': r.get('composantes_superieures_total', {})}
     r['erreurs'] = dict(errors)
     r['statut'] = 'ECHEC' if any(errors.values()) else 'NON_CONTROLE' if r.get('integrite') == 'NON_CONTROLEE' else 'CONFORME_SUR_REGLES_BLOQUANTES'
     return r
 
 
+def nom_valide(nom):
+    return isinstance(nom, str) and re.fullmatch(r'bdiff_(?:occitanie_)?[0-9]{4}\.zip', nom) is not None
+
+
+def objet_unique(paires):
+    objet = {}
+    for cle, valeur in paires:
+        if cle in objet:
+            raise ValueError('Clé JSON dupliquée')
+        objet[cle] = valeur
+    return objet
+
+
+def lire_manifeste(path):
+    data = json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=objet_unique)
+    if not isinstance(data, dict) or 'sorties_sha256' in data or not isinstance(data.get('extractions'), list) or not data['extractions']:
+        raise ValueError('Structure manifeste invalide')
+    entries = {}
+    for e in data['extractions']:
+        if not isinstance(e, dict) or not nom_valide(e.get('fichier')) or not isinstance(e.get('sha256'), str) or not re.fullmatch(r'[0-9a-f]{64}', e['sha256']):
+            raise ValueError('Entrée manifeste invalide')
+        if e['fichier'] in entries or any(x['sha256'] == e['sha256'] for x in entries.values()):
+            raise ValueError('Entrée manifeste ambiguë')
+        entries[e['fichier']] = e
+    return entries
+
+
+class Parseur(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError('Arguments CLI invalides')
+
+
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = Parseur(description=__doc__, allow_abbrev=False)
     p.add_argument('archives', nargs='+', type=Path)
     p.add_argument('--manifest', type=Path)
     p.add_argument('--commit-source', required=True)
-    a = p.parse_args()
-    entries = None if a.manifest is None else {e['fichier']:e for e in json.loads(a.manifest.read_text())['extractions']}
-    results = [controler(f, None if entries is None else entries.get(f.name, {}), int(re.search(r'(\d{4})\.zip$', f.name).group(1))) for f in a.archives]
-    print(json.dumps({'date_execution':datetime.now(timezone.utc).date().isoformat(),'commit_source':a.commit_source,'script_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'resultats':results},ensure_ascii=False,indent=2))
-    return 1 if any(r['statut']=='ECHEC' for r in results) else 2 if any(r['statut']=='NON_CONTROLE' for r in results) else 0
+    rapport = {'date_execution': datetime.now(timezone.utc).date().isoformat(),
+               'commit_source': None, 'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+               'resultats': [], 'erreurs_globales': []}
+    try:
+        a = p.parse_args()
+        rapport['commit_source'] = a.commit_source
+        if not a.commit_source.strip():
+            raise ValueError('Commit source vide')
+        noms = [f.name for f in a.archives]
+        if not all(nom_valide(n) for n in noms) or len(set(noms)) != len(noms):
+            raise ValueError('Noms archives invalides ou dupliqués')
+        entries = None if a.manifest is None else lire_manifeste(a.manifest)
+        for f in a.archives:
+            rapport['resultats'].append(controler(f, None if entries is None else entries.get(f.name, {}), int(re.search(r'(\d{4})\.zip$', f.name).group(1))))
+    except (OSError, ValueError, UnicodeError) as exc:
+        rapport['erreurs_globales'].append(type(exc).__name__)
+        rapport['resultats'] = [{'statut': 'ECHEC', 'erreurs': {'BDF-entree': 1}}]
+    results = rapport['resultats']
+    code = 1 if rapport['erreurs_globales'] or any(r['statut']=='ECHEC' for r in results) else 2 if any(r['statut']=='NON_CONTROLE' for r in results) else 0
+    rapport['code_sortie'] = code
+    print(json.dumps(rapport, ensure_ascii=True, indent=2, allow_nan=False))
+    return code
 
 
 if __name__ == '__main__':
