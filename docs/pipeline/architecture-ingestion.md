@@ -114,7 +114,7 @@ python scripts/consolider_meteo.py data/raw/meteo_des_forets/<sha256>/mdf_2024.c
 
 Essai sur les 3 archives réelles (MDF 2024 à 2026) : 71 232 lignes, 96 départements, clés uniques, même empreinte de sortie sur deux zones distinctes. Les horodatages de référence observés sont à 14 h et 16 h UTC. Essai refait avec la porte de promotion (archives chargées avec leur manifeste) : mêmes 71 232 lignes, relance `INCHANGE` ; la même archive chargée sans manifeste est refusée (code 1, aucune table).
 
-**Limites :** les contrôles MDF ne portent que sur l'Occitanie, d'où la validation du niveau ajoutée pour les autres départements ; `date_reference` est la date UTC de la colonne `date`, supposée être la date de référence Météo-France (MDF-10 non confirmé) ; pas de journal de chargement propre à cette couche (le manifeste fait office de lignage) ; pas de verrou entre exécutions simultanées.
+**Limites :** les contrôles MDF ne portent que sur l'Occitanie, d'où la validation du niveau ajoutée pour les autres départements ; `date_reference` est la date UTC de la colonne `date`, supposée être la date de référence Météo-France (MDF-10 non confirmé) ; pas de journal de chargement propre à cette couche (le manifeste fait office de lignage) ; le verrou `<sortie>/.verrou` couvre la publication complète du lot (table, manifeste, rapport de rejets) et refuse une seconde exécution (`VerrouPris`, code 1), mais il est local et ne se reprend pas seul après un arrêt brutal.
 
 ### 4.2 Autres tables (proposées)
 

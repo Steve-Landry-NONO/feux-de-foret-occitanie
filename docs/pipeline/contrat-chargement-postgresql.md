@@ -55,6 +55,13 @@ Fichier : `data/processed/meteo/prevision_meteo.csv` (UTF-8, LF, en-tête, sépa
 
 Le contrat sera complété quand ces deux Staging existeront : colonnes, clés, et `event_payload_sha256` (représentation canonique) à définir avec Ludovic.
 
+**Exigences déjà retenues** (revue qualité de la PR #35 et propositions de la PR #41, à confirmer) :
+- **COG : promotion du lot complet.** Tous les fichiers listés dans `sorties_sha256` doivent être présents et `CONFORME` avant toute publication ; un CSV isolé ne suffit pas. Publication groupée atomique, ou restauration du lot précédent.
+- **COG : code historique conservé**, jamais écrasé ; raccord annuel (exploratoire) distinct du raccord à date (mouvements et intervalles de validité).
+- **BDIFF : jointures.** Agréger au département × jour avant de joindre une échéance MDF à la fois ; contrôler l'unicité et les effectifs ; publier les non-raccordés. Zéro événement seulement sous couverture démontrée, sinon `null` avec motif.
+- **Audit de lot** (PR #41) : la proposition demande une « date d'extraction UTC » dans l'audit. Les sorties Staging étant déterministes (aucune date d'exécution dans les données), cette date doit vivre dans le **journal de chargement** et non dans les fichiers Staging. À confirmer avec Chantal.
+- **Sérialisation :** verrou local sur la publication de chaque Staging (en place pour MDF) ; côté PostgreSQL, transaction avec sérialisation des publications (à fixer avec Ludovic).
+
 ## 5. Ordre de chargement
 
 Chargement **séquentiel**, une seule exécution à la fois (même verrou que la couche brute).
