@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
 
-./scripts/db/migrate.sh
+bash ./scripts/db/migrate.sh
 set -a
 # shellcheck disable=SC1091
 source ./.env
