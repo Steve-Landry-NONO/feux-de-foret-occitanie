@@ -64,3 +64,19 @@ Les commits de correction décrivent l'assistance à la rédaction ; ils ne cert
 **Méthode pour les entrées futures :** consigner date, auteur, fait ou preuve, décision, responsable, échéance, statut et lien vers livrable. Ne jamais inscrire « terminé » pour une tâche dont la preuve manque. Les propositions de la coordination restent « à valider » jusqu'à confirmation de l'équipe.
 
 **Références vérifiées :** [aide à l'export BDIFF](https://bdiff.agriculture.gouv.fr/aide/recherche) ; [BDIFF, précautions sur l'exhaustivité](https://bdiff.agriculture.gouv.fr/aide/generalites) ; [jeu « Surface »](https://www.data.gouv.fr/datasets/surface).
+
+
+## 2 décembre 2026 — arbitrage du socle physique (#39 / #16)
+
+- **Moteur :** PostgreSQL 16, exécuté localement via Docker Compose ; aucun cloud payant.
+- **Orchestration :** pas d'Airflow à ce stade. Les chargements Python et la collecte restent pilotés par Stéphane.
+- **Architecture :** séparation des fichiers bruts immuables et manifestes, du staging SQL (`stg`), de l'entrepôt (`dw`) et des vues de restitution (`mart`). Le schéma `raw` est réservé ; les octets source ne sont pas altérés.
+- **Versionnement :** migrations SQL numérotées avec journal et empreinte SHA-256 ; une migration publiée ne doit pas être modifiée après application.
+- **Photographie BDIFF :** les versions événement × extraction sont conservées ; les KPI lisent une extraction complète sélectionnée par source, année et périmètre. Une extraction partielle/inconnue ne peut pas devenir référence.
+- **Périmètre du premier incrément :** DIM_SOURCE, DIM_EXTRACTION, DIM_DATE, DIM_DEPARTEMENT, F_BDIFF_EVENT_VERSION, F_PREVISION_DANGER et vues Q2–Q3.
+- **Dépendances :** DIM_COMMUNE SCD2 et les faits communaux attendent la revue/intégration de la PR #30 ; IGN et SDIS restent hors du modèle physique tant que les sources ne sont pas identifiées, accessibles et autorisées.
+- **Contrat de collaboration :** Stéphane est responsable des chargeurs et de l'ingestion ; Ludovic du modèle, des faits, des contraintes et des règles analytiques. Le contrat `docs/entrepot/contrat-staging.md` est une proposition à confirmer ensemble ; aucun deuxième chargeur n'est développé.
+- **Livrable :** [PR #44](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/44), en brouillon, liée à #39, #16 et #6. Branche créée depuis main au commit `325385da92b15e3db3c82c67c31b30c20052c2a7`.
+- **Traçabilité :** éléments ciblés de la V1 issus de la PR #29, commit `4eb95bf470031aabfdac76cf389acdc771e0878d`, sections 10.1–10.8 ; aucun import global du socle exploratoire de la PR #3.
+- **Tests et limites :** fixtures SQL isolées et workflow PostgreSQL 16 préparés. L'exécution réelle n'est pas encore prouvée : Docker/psql sont absents de l'environnement de contribution et aucun run CI PostgreSQL n'est confirmé. La réconciliation réelle 413/472 et 159/208 attend le chargement.
+- **Jalons :** premier chargement réel reproductible visé le 04/12 ; entrepôt historisé et testé visé le 09/12.
