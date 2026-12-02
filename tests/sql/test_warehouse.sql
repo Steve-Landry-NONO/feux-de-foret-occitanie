@@ -630,4 +630,63 @@ BEGIN
 END;
 $block$;
 
+
+-- Promotion d'une nouvelle photographie pour le même scope : remplacement atomique
+-- de la référence après réconciliation. Les versions et faits historiques restent.
+DO $block$
+DECLARE
+    v_source BIGINT;
+    v_extraction BIGINT;
+    v_journal BIGINT;
+    v_event_count INTEGER;
+BEGIN
+    SELECT source_sk INTO v_source
+    FROM dw.dim_source WHERE source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F';
+
+    INSERT INTO dw.dim_extraction
+        (source_sk, source_year, scope_hash, file_sha256, source_uri,
+         extracted_at, parser_version, completeness_status, tls_status)
+    VALUES
+        (v_source, 2024, repeat('b', 64), repeat('7', 64),
+         'fixture://bdiff-refresh', TIMESTAMPTZ '2026-12-02 10:10:00+00',
+         'test-1', 'complete', 'not_applicable')
+    RETURNING extraction_sk INTO v_extraction;
+
+    v_journal := infra.begin_load(v_extraction, 'dw.f_bdiff_event_version',
+                                  repeat('c', 64), 'test-1', 0);
+    PERFORM infra.finish_load(v_journal, 0, 0, 0, 0);
+
+    -- La suppression et la réinsertion sont dans la même transaction :
+    -- aucune session ne voit un état intermédiaire sans photographie.
+    DELETE FROM dw.dim_extraction_reference
+     WHERE source_sk = v_source
+       AND source_year = 2024
+       AND scope_hash = repeat('b', 64);
+
+    INSERT INTO dw.f_source_coverage
+        (extraction_sk, source_sk, source_year, departement_sk,
+         coverage_period, coverage_status, evidence)
+    SELECT v_extraction, v_source, 2024, d.departement_sk,
+           daterange(DATE '2024-01-01', DATE '2025-01-01', '[)'),
+           'complete', '{"fixture":true,"coverage":"replacement-snapshot"}'::jsonb
+      FROM dw.dim_departement d
+     WHERE d.code_departement = '31'
+       AND d.valid_from = DATE '2020-01-01';
+
+    INSERT INTO dw.dim_extraction_reference
+        (source_sk, source_year, scope_hash, extraction_sk)
+    VALUES (v_source, 2024, repeat('b', 64), v_extraction);
+
+    SELECT COUNT(*) INTO v_event_count
+      FROM dw.v_bdiff_event_reference
+     WHERE source_year = 2024;
+
+    IF v_event_count <> 0 THEN
+        RAISE EXCEPTION
+            'La vue de référence doit lire uniquement la nouvelle photographie, obtenu=%',
+            v_event_count;
+    END IF;
+END;
+$block$;
+
 ROLLBACK;
