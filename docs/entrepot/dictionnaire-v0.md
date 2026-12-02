@@ -1,70 +1,85 @@
-# Dictionnaire physique initial — entrepôt PostgreSQL
+# Dictionnaire physique — convergence PostgreSQL / Staging
 
-**Version :** 0.1 — 2 décembre 2026  
-**Tickets :** #39, #16, #6  
+**Version :** 0.2 — 2 décembre 2026  
 **Moteur :** PostgreSQL 16  
-**Source du modèle :** PR #29, commit \`4eb95bf470031aabfdac76cf389acdc771e0878d\`, \`docs/modelisation/modele-decisionnel-v1-ludovic.md\`, sections 10.1 à 10.8. Seuls les éléments nécessaires au premier incrément sont repris ; aucun socle exploratoire de la PR #3 n'est importé.
+**Référence conceptuelle :** PR #29, commit 4eb95bf470031aabfdac76cf389acdc771e0878d, sections 10.1 à 10.8.  
+**Branche :** feat/39-entrepot-postgresql — PR #44.
 
-## 1. Schémas
+## 1. Architecture
 
-| Schéma | Usage | État |
+| Schéma | Responsabilité |
+|---|---|
+| raw | Réservation ; fichiers originaux immuables et manifestes restent dans la couche brute |
+| stg | Contrat d'échange avec le pipeline de Stéphane |
+| dw | Dimensions, faits élémentaires et référentiels |
+| infra | Journal des migrations et journal des chargements |
+| mart | Vues analytiques Q2–Q3 |
+
+## 2. Dimensions et références
+
+| Table | Grain / clé métier | Contraintes et rôle |
 |---|---|---|
-| \`raw\` | Réservation pour l'atterrissage brut ; les fichiers originaux restent immuables à l'extérieur de PostgreSQL | Schéma créé, tables à arbitrer avec le pipeline |
-| \`stg\` | Contrat d'échange normalisé | Deux tables créées |
-| \`dw\` | Dimensions et faits historisés | Premier incrément créé |
-| \`mart\` | Vues analytiques Q2–Q3 | Première vue créée |
-| \`infra\` | Journal des migrations | Initialisé par le lanceur |
+| dw.dim_source | Un jeu de données canonique ; source_code | PK source_sk, code unique |
+| dw.dim_extraction | Source × année × scope_hash × file_sha256 | Identité immuable, complétude, date de collecte réelle, parseur, TLS, métadonnées |
+| dw.dim_extraction_reference | Une photographie sélectionnée par source × année × scope | FK composite ; promotion seulement après journal RECONCILED ; pas de scopes temporels chevauchants |
+| dw.dim_date | Une date civile | PK date_key ; fonction ensure_date_range |
+| dw.dim_departement | Code département × période observée | PK technique ; code texte ; intervalles semi-ouverts et exclusion anti-chevauchement |
+| dw.dim_commune | Code INSEE × millésime COG | SCD2 des observations 2024/2025 ; intervalles observés distincts des validités métier |
+| dw.f_source_coverage | Extraction × département × période | Statut complete/partial/unknown ; preuve de couverture ; périodes non chevauchantes par extraction |
 
-## 2. Dimensions
+## 3. Journal et staging
 
-| Table | Grain / clé métier | PK | Attributs / contraintes essentielles |
-|---|---|---|---|
-| \`dw.dim_source\` | Un jeu de données et un périmètre logique identifié ; \`source_code\` | \`source_sk\` | Code unique, producteur, diffuseur, URL catalogue, référence de licence |
-| \`dw.dim_extraction\` | Un fichier/lot, année et périmètre ; SHA-256 + \`scope_hash\` | \`extraction_sk\` | FK source ; complétude complete/partial/unknown ; statut TLS ; version parseur ; métadonnées JSONB |
-| \`dw.dim_extraction_reference\` | Une photographie de référence par source × année × périmètre | PK composite | FK composite vers extraction ; trigger refuse une extraction non complète |
-| \`dw.dim_date\` | Une date civile | \`date_key\` (DATE) | Année, mois, jour, trimestre, jour ISO ; fonction d'alimentation d'intervalle |
-| \`dw.dim_departement\` | Une version temporelle d'un département | \`departement_sk\` | Code texte, libellé, région, [valid_from, valid_to), version courante ; exclusion GiST anti-chevauchement |
-
-## 3. Tables de staging
-
-| Table | Grain | Clé d'unicité | Usage |
-|---|---|---|---|
-| \`stg.bdiff_event\` | Événement BDIFF dans une extraction | extraction × année × numéro source | Ligne parsée, code département/INSEE brut, date d'alerte, payload et hash |
-| \`stg.mdf_prevision\` | Département × date de validité × échéance × extraction | extraction × département × validité × échéance | Prévision, date de référence, niveau 1–4 et payload |
-
-Les chargeurs Python ne sont pas développés dans cette PR : le contrat doit être validé avec Stéphane pour éviter deux mécanismes concurrents.
+| Table | Grain | Règle |
+|---|---|---|
+| infra.schema_migrations | Une migration versionnée | SHA-256 du SQL appliqué |
+| infra.load_journal | Extraction × table cible | SHA de sortie, parseur, cardinalités, statut, erreurs et horodatages ; identité idempotente |
+| stg.bdiff_event | Événement source × extraction | Unicité extraction × année × numéro ; hash payload |
+| stg.mdf_prevision | Ligne source × échéance × extraction | Unique extraction × source_row_number × echeance ; unique extraction × département × validité × échéance |
+| stg.cog_commune_snapshot | Commune active × extraction/millésime | COM uniquement, codes texte, hash du payload |
+| stg.cog_commune_movement | Ligne de mouvement INSEE × extraction | DATE_EFF, MOD, types et codes avant/après ; COMD conservé comme mouvement |
+ 
+Le CSV MDF actuel ne fournit pas encore explicitement source_year et source_row_number ; ces valeurs doivent être ajoutées ou associées par un sidecar déterministe. extraction_sk est résolu via l'identité de l'archive source, pas à partir du SHA du CSV consolidé.
 
 ## 4. Faits
 
-| Table | Grain | PK technique | Unicité métier | Mesures / traçabilité |
-|---|---|---|---|---|
-| \`dw.f_bdiff_event_version\` | Événement source × extraction | \`event_version_sk\` | source × année × numéro × extraction | Codes source, date première alerte, payload JSONB, hash métier, FK source/extraction/département/date |
-| \`dw.f_prevision_danger\` | Département × date validité × échéance × extraction | \`prevision_sk\` | département × date validité × échéance × extraction | Niveau 1–4, date de référence, extraction, FK département et dates |
-
-\`F_JOUR_FEU\` n'est pas dupliquée physiquement dans ce premier incrément : \`dw.v_jour_feu_reference\` agrège les événements de la seule photographie BDIFF sélectionnée. Cela évite de maintenir un second fait dérivé sans besoin immédiat.
-
-## 5. Vues
-
-| Vue | Grain | Règle |
+| Table | Grain | Clé et règle |
 |---|---|---|
-| \`dw.v_bdiff_event_reference\` | Une version d'événement dans la photographie complète sélectionnée | Jointure explicite à \`dim_extraction_reference\` |
-| \`dw.v_jour_feu_reference\` | Département × date locale de première alerte | Nombre d'événements distincts, pas somme des versions |
-| \`dw.v_prevision_danger_reference\` | Département × date de validité × échéance | Prévisions issues de l'extraction météo complète de référence |
-| \`mart.v_q2_q3_j1_j2\` | Année × territoire × horizon × seuil | Cohorte limitée aux jours où J+1 ET J+2 existent ; seuils 2, 3, 4 |
+| dw.f_bdiff_event_version | Événement source × extraction | Unicité source × année × numéro × extraction ; hash de contenu ; historique conservé |
+| dw.f_prevision_danger | Département × date validité × échéance × extraction | Unicité par grain ; hash de contenu ; plusieurs productions ambiguës dans une extraction sont refusées |
+| dw.ref_commune_movement | Ligne de mouvement × extraction | Conserve la relation INSEE et sa date d'effet ; aucune jointure directe aux faits |
 
-La vue Q2–Q3 expose le nombre de jours éligibles, jours avec feu observé, jours de surveillance, jours avec feu couverts, jours non couverts, jours de surveillance sans feu observé, taux de couverture et taux de mobilisation. Le proxy de coût reste la journée-département, sans montant monétaire.
+Aucun fait forestier IGN ou opérationnel SDIS n'est ajouté sans source identifiée, accessible et autorisée.
 
-## 6. Dépendances non intégrées
+## 5. Journal de chargement et idempotence
 
-- \`DIM_COMMUNE\` SCD2, instantanés COG et mouvements : dépendance PR #30 de Maeva ; ne pas coder une correspondance territoriale fictive.
-- \`F_FEU_ANNEE\` : nécessite le COG communal validé et les clés historiques.
-- \`F_SURFACE_FORET\` : dépend d'une source IGN identifiée, licenciée et profilée.
-- \`DIM_CENTRE\`, \`DIM_RESSOURCE\`, \`F_INTERVENTION\`, \`F_ENGAGEMENT\` : dépendent de sources SDIS autorisées et d'identifiants vérifiés.
-- Q5–Q6 réels : non calculables sans ces sources ; aucune fixture n'est injectée dans les tables analytiques.
+- infra.begin_load crée/réouvre le lot et verrouille l'identité extraction × cible.
+- Même SHA de sortie et statut RECONCILED : lot déjà chargé, aucune réécriture.
+- Même clé de fait et même payload_sha256 : rejeu identique, insertion sans doublon.
+- Même clé et hash différent : conflit explicite et rollback.
+- infra.finish_load exige staged_rows = expected_rows et inserted_rows + identical_rows = staged_rows, avec zéro conflit.
+- Après rollback, infra.record_load_failure inscrit l'échec hors transaction annulée.
+- Une extraction ne devient référence qu'après réconciliation de la cible attendue et déclaration de couverture.
 
-## 7. Points de conception à revoir
+## 6. KPI Q2–Q3
 
-- La correspondance des archives météo \`date\` avec \`Reference_time\` reste une réserve métier.
-- Les codes département et INSEE restent des chaînes afin de préserver les zéros initiaux et codes spéciaux.
-- Les codes COG historiques restent conservés dans les faits ; les mouvements ne sont jamais joints directement aux faits.
-- Les périodes territoriales utilisent des intervalles semi-ouverts [début, fin[.
+La vue mart.v_q2_q3_j1_j2 construit une paire J+1/J+2 par jointure explicite dans la même extraction.
+
+- Q2 : numérateur et dénominateur NULL si la couverture BDIFF n'est pas complète pour toutes les journées de la cohorte ; statut et pourcentage de couverture restent visibles.
+- Q3 : jours de surveillance et taux de mobilisation calculés sur les prévisions disponibles, indépendamment de BDIFF.
+- Les sous-comptes Q3 avec feu / sans feu observé restent NULL si la couverture BDIFF n'est pas complète.
+- Aucun MAX(niveau_danger) n'est utilisé pour masquer une ambiguïté.
+- Zéro feu n'est imputé que pour une journée couverte par une déclaration BDIFF complete.
+
+## 7. SCD2 communal et dates
+
+Les snapshots COG décrivent la géographie au 1er janvier 2024 et au 1er janvier 2025. Les colonnes observed_from/observed_to représentent uniquement la succession des observations annuelles. Elles ne constituent pas une validité juridique.
+
+Les colonnes business_valid_from/business_valid_to restent NULL et validity_evidence vaut snapshot_only tant qu'une date d'effet officielle et une interprétation non ambiguë ne justifient pas un intervalle métier. Les 26 mouvements régionaux sont conservés avec DATE_EFF et types avant/après ; les codes historiques ne sont jamais réécrits dans les faits.
+
+## 8. Dépendances
+
+- Le chargeur Python MDF/COG et les manifestes restent sous responsabilité de Stéphane.
+- Le mapping CSV MDF doit être confirmé conjointement ; le contrat est détaillé dans contrat-staging.md.
+- L'hypothèse MDF-10 sur la sémantique de la date des archives reste à confirmer.
+- Les données BDIFF réelles et la provenance des ZIP doivent être autorisées et accessibles avant rapprochement.
+- Les référentiels IGN et les données SDIS restent hors du modèle physique tant que leurs sources ne sont pas disponibles.
