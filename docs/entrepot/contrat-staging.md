@@ -68,6 +68,10 @@ La date de validité est contrôlée par date_validite = date_reference + 1 pour
 - Les périodes de couverture de références sélectionnées ne peuvent pas se chevaucher pour un même producteur et département, même entre millésimes.
 - La couverture devient immuable après sélection de référence.
 
+La dimension départementale utilisée par les faits ne doit recevoir une période de validité métier que si une source officielle la démontre. Le seul snapshot COG 2025 n'autorise pas à antidater valid_from au 1er janvier 2024 ni à étendre cette validité aux années précédentes. Un fait dont le code ne peut pas être résolu à une version valable à sa date reste en staging/quarantaine ; aucun fallback vers la version courante. Les fixtures utilisent des périodes synthétiques explicitement isolées et ne constituent pas une preuve territoriale réelle.
+
+La fonction ensure_date_range doit être appelée avec les bornes min/max effectivement observées dans les sources validées, pas avec des années complètes choisies par commodité.
+
 Une extraction BDIFF techniquement complète n'est pas automatiquement exhaustive sur chaque jour et département : seul un enregistrement **coverage_status = complete** autorise à interpréter l'absence d'événement comme zéro.
 
 Pour remplacer une photographie déjà référencée par une nouvelle extraction du même scope, le chargeur effectue une promotion atomique dans une seule transaction :
