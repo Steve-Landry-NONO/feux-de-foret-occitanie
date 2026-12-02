@@ -378,6 +378,35 @@ WHERE x.source_uri = 'fixture://mdf-complete';
 DO $block$
 DECLARE
     v_extraction BIGINT;
+    v_department BIGINT;
+BEGIN
+    SELECT x.extraction_sk, d.departement_sk
+      INTO v_extraction, v_department
+      FROM dw.dim_extraction x
+      JOIN dw.dim_departement d ON d.code_departement = '31'
+     WHERE x.source_uri = 'fixture://mdf-complete'
+       AND d.valid_from = DATE '2020-01-01';
+
+    BEGIN
+        INSERT INTO dw.f_prevision_danger
+            (extraction_sk, source_year, departement_sk, code_departement_source,
+             date_validite, date_reference, echeance, niveau_danger,
+             source_reference_at, source_payload, payload_sha256)
+        VALUES
+            (v_extraction, 2024, v_department, '31',
+             DATE '2024-07-01', DATE '2024-06-30', 'J+1', 4,
+             TIMESTAMPTZ '2024-06-30 17:00:00+00',
+             '{"fixture":true,"ambiguous":true}'::jsonb, repeat('9', 64));
+        RAISE EXCEPTION 'Une seconde production divergente sur le même grain a été acceptée';
+    EXCEPTION WHEN unique_violation THEN
+        NULL;
+    END;
+END;
+$block$;
+
+DO $block$
+DECLARE
+    v_extraction BIGINT;
     v_journal BIGINT;
 BEGIN
     SELECT extraction_sk INTO v_extraction
