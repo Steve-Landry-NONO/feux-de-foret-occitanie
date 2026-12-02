@@ -1,6 +1,6 @@
 # Architecture d'ingestion en couches
 
-**Ticket :** #15 · **Date :** 29/11/2026 · **Référent pipeline :** Stéphane DOMI · **Statut :** proposition à relire ; seule la couche brute est implémentée.
+**Ticket :** #15 · **Date :** 29/11/2026, mis à jour le 02/12/2026 · **Référent pipeline :** Stéphane DOMI · **Statut :** proposition à relire ; la couche brute et la consolidation météo sont implémentées.
 
 **Assistance :** conçu et codé avec Claude Code (Anthropic) à la demande du référent, qui doit relire et s'approprier le contenu.
 
@@ -16,7 +16,7 @@ Quarantaine locale ── contrôle d'intégrité ── rejet journalisé
    │  scripts/ingerer_brut.py                              fait
    ▼
 BRUT       data/raw/<source>/<sha256>/<fichier>  + journal
-   │  typage, codes, dates ; contrôles qualité bloquants   à faire
+   │  typage, codes, dates ; contrôles qualité bloquants   météo : fait
    ▼
 CONSOLIDÉ  data/processed/  une table par source, au grain natif
    │  agrégation puis jointures contrôlées                 à faire
@@ -77,11 +77,30 @@ Une empreinte conforme prouve que le fichier est celui du manifeste, **pas** que
 
 **Limites :** pas de verrou (un seul chargement à la fois) ; journal local, non partagé entre membres ; une ligne de journal tronquée demande une réparation manuelle ; aucun contrôle du contenu métier à ce stade.
 
-## 4. Couche consolidée (proposée)
+## 4. Couche consolidée (météo implémentée, reste proposé)
+
+### 4.1 Table `prevision_meteo` (implémentée)
+
+```sh
+python scripts/consolider_meteo.py data/raw/meteo_des_forets/<sha256>/mdf_2024.csv.gz [...] \
+  --sortie data/processed/meteo
+```
+
+- **Grain et clé :** département × `date_validite_calculee` × échéance (`J+1`, `J+2`). Une ligne source donne deux lignes.
+- **Colonnes :** `departement`, `date_reference`, `horodatage_reference_utc`, `echeance`, `date_validite_calculee`, `niveau`, `fichier_source`.
+- **Transformations :** séparateur détecté, alias `dep_nom`, code département sur 2 caractères, date de validité = date de référence + 1 ou + 2 jours. Les 96 départements sont conservés.
+- **Porte de qualité :** les contrôles bloquants de `controler_qualite_mdf.py` (MDF-01, 03, 04, 05, 06) puis la vérification de l'empreinte du dossier brut, l'unicité de la clé entre fichiers et la validité du niveau pour **tous** les départements. Au moindre échec, rien n'est écrit et la dernière version valide reste en place (code de sortie 1).
+- **Déterminisme :** mêmes entrées, mêmes octets, quel que soit l'ordre des fichiers ; aucune date d'exécution. Une relance identique renvoie `INCHANGE`.
+- **Lignage :** `prevision_meteo.manifest.json` donne les empreintes SHA-256 des entrées et de la sortie.
+
+Essai sur les 3 archives réelles (MDF 2024 à 2026) : 71 232 lignes, 96 départements, clés uniques, même empreinte de sortie sur deux zones distinctes. Les horodatages de référence observés sont à 14 h et 16 h UTC.
+
+**Limites :** les contrôles MDF ne portent que sur l'Occitanie, d'où la validation du niveau ajoutée pour les autres départements ; `date_reference` est la date UTC de la colonne `date`, supposée être la date de référence Météo-France (MDF-10 non confirmé) ; pas de journal de chargement propre à cette couche (le manifeste fait office de lignage) ; pas de verrou entre exécutions simultanées.
+
+### 4.2 Autres tables (proposées)
 
 | Table | Grain et clé | Transformations | Porte de qualité |
 |---|---|---|---|
-| `prevision_meteo` | département × date de référence × échéance | Séparateur détecté, alias `dep_nom → nom_dep`, code sur 2 caractères, `date_validite` = référence + échéance | `controler_qualite_mdf.py` (MDF-01 à 08) |
 | `evenement_feu` | année × numéro BDIFF | Préambule retiré, codes en texte, surfaces en m² | `controler_qualite_bdiff.py` (PR #31) |
 | `commune` | millésime × code INSEE | Sortie de la PR #30 | Unicité, 13 départements |
 
@@ -105,11 +124,11 @@ Sorties d'audit de chaque jointure : lignes en entrée et en sortie, non raccord
 |---|---|---|
 | 1 | Couche brute et journal | — (cette contribution) |
 | 2 | `.gitattributes`, CI de tests sur `pull_request` | — |
-| 3 | Consolidation météo | Lot L1 de la PR #3 (#4) |
+| 3 | Consolidation météo | Fait ; revue de la couche brute (étape 1) |
 | 4 | Consolidation BDIFF et COG | PR #31, PR #30, #5, #8 |
 | 5 | Jointures, couche analytique, commande unique de bout en bout | #6, #9, #16 |
 
-Le #15 reste **ouvert** : seule l'étape 1 est couverte.
+Le #15 reste **ouvert** : les étapes 1, 2 et 3 sont couvertes, pas les suivantes.
 
 ## 7. Choix techniques
 
