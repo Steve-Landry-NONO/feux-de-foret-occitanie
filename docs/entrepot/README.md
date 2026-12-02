@@ -55,6 +55,7 @@ Les assertions couvrent :
 - scopes BDIFF chevauchants ;
 - Q2 inconnu sans couverture BDIFF, Q3 calculable sur les prévisions ;
 - lot COG refusé si une des cinq sorties du manifeste manque ou diffère ; snapshots et mouvements publiés atomiquement ;
+- refus des lignes MDF/BDIFF hors des 13 départements ; refus d'un fait dont la validité départementale n'est pas prouvée ;
 - absence de validité métier inventée pour les snapshots seuls.
 
 ## Preuve CI PostgreSQL 16
