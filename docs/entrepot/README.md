@@ -1,93 +1,88 @@
-# Entrepôt PostgreSQL local — ticket #39
+# Entrepôt PostgreSQL 16 — démarrage et recette
+
+**Ticket :** #39 · **Dépendance :** #16 · **PR :** #44
 
 ## Pré-requis
 
-- Docker Desktop ou Docker Engine avec Docker Compose v2.
-- \`psql\` client PostgreSQL (16 recommandé) accessible dans le terminal.
-- Bash (Git Bash sous Windows convient).
+- Docker Engine/Desktop et Docker Compose v2.
+- Client psql 16 (Bash ou Git Bash sous Windows).
+- Aucun service cloud ni Airflow.
 
-Aucun service cloud ni Airflow n'est nécessaire.
-
-## Démarrage
+## Démarrage local
 
 Depuis la racine du dépôt :
 
-\`\`\`bash
-cp .env.example .env
-# Modifier POSTGRES_PASSWORD et DATABASE_URL dans .env avec la même valeur.
-docker compose up -d db
-docker compose ps
-\`\`\`
+    cp .env.example .env
+    # Remplacer le mot de passe de démonstration et mettre à jour DATABASE_URL.
+    docker compose up -d db
+    docker compose ps
 
-Le service est exposé uniquement sur \`127.0.0.1\`, port \`PGPORT\` (5432 par défaut).
+Le service PostgreSQL est exposé uniquement sur 127.0.0.1. Le volume nommé conserve les données locales.
 
-## Initialisation et migrations
+## Migrations
 
-\`\`\`bash
-bash scripts/db/migrate.sh
-\`\`\`
+    bash scripts/db/migrate.sh
 
-Le lanceur :
-- initialise \`infra.schema_migrations\` ;
-- applique les fichiers \`database/migrations/*.sql\` par ordre lexical ;
-- enregistre la version et le SHA-256 de chaque migration ;
-- refuse de réappliquer une migration dont le contenu a changé.
+Le moteur crée infra.schema_migrations, applique database/migrations dans l'ordre lexical et enregistre le SHA-256 de chaque fichier. Une migration déjà appliquée avec un contenu différent est refusée. Une évolution publiée doit créer une nouvelle migration.
 
-Une migration déjà appliquée est ignorée si son empreinte est identique. Toute évolution du schéma doit créer un nouveau fichier numéroté ; ne pas modifier une migration déjà publiée après application.
+Migrations actuelles :
+- 001 : schémas, dimensions source/extraction/date/département et référence d'extraction.
+- 002 : contrats staging BDIFF/MDF et faits élémentaires.
+- 003 : premières vues de référence et KPI.
+- 004–007 : protection des références, intégrité temporelle et sélection par périmètre.
+- 008 : journal de chargement, fonctions de réconciliation et couverture source.
+- 009 : Q2/Q3 séparés, sans imputation hors couverture ni MAX(niveau_danger).
+- 010 : idempotence et détection des conflits de contenu.
+- 011 : snapshots communaux COG 2024/2025 et mouvements INSEE.
 
-## Tests d'intégration PostgreSQL
+## Tests PostgreSQL 16
 
-\`\`\`bash
-bash scripts/db/test-integration.sh
-\`\`\`
+    bash scripts/db/test-integration.sh
 
-Le script démarre les migrations puis exécute \`tests/sql/test_warehouse.sql\`. Les fixtures sont créées dans une transaction et annulées par \`ROLLBACK\` : elles ne constituent jamais des données métier.
+Le script applique toutes les migrations puis exécute tests/sql/test_warehouse.sql. Les fixtures sont synthétiques, créées dans une transaction et annulées par ROLLBACK.
 
 Les assertions couvrent :
-- création de la dimension date ;
-- bornes temporelles et non-chevauchement des versions de département ;
-- refus d'une extraction partielle comme photographie de référence ;
-- unicité événement × extraction ;
-- intégrité référentielle ;
-- sélection de la photographie complète et exclusion d'une version partielle ;
-- agrégation de deux événements sur une seule journée ;
-- cohorte commune J+1/J+2 et premières mesures Q2–Q3.
+- migration et dimension date ;
+- référence refusée avant chargement/réconciliation ;
+- refus d'une extraction partielle ;
+- journal idempotent et conflit de SHA de sortie ;
+- deux échéances provenant de la même ligne source ;
+- rejeu identique et conflit de payload ;
+- rollback d'une transaction en erreur ;
+- scopes BDIFF chevauchants ;
+- Q2 inconnu sans couverture BDIFF, Q3 calculable sur les prévisions ;
+- snapshots COG et mouvements avec dates d'effet conservées ;
+- absence de validité métier inventée pour les snapshots seuls.
 
-## Vérification manuelle
+## Journal de chargement et promotion
 
-\`\`\`sql
-SELECT * FROM infra.schema_migrations ORDER BY version;
-SELECT * FROM mart.v_q2_q3_j1_j2 ORDER BY annee, territoire, horizon, seuil;
-\`\`\`
+Le chargeur doit appeler infra.begin_load avec extraction_sk, cible, output_sha256, parser_version et nombre de lignes attendu. Les insertions Staging/DW et infra.finish_load sont exécutées dans la transaction de chargement. En cas d'échec, la transaction est annulée, puis infra.record_load_failure est appelé hors transaction annulée.
 
-Pour arrêter le service sans supprimer les données locales :
+La référence ne peut être sélectionnée que si l'extraction est complète, la cible attendue est RECONCILED et une couverture explicite existe. Les scopes sélectionnés qui se chevauchent sur un même département/période sont refusés.
 
-\`\`\`bash
-docker compose down
-\`\`\`
+## Mapping MDF à confirmer
 
-Pour réinitialiser complètement la base locale (destruction du volume) :
+Voir contrat-staging.md. Le CSV actuel contient fichier_source et sha256_source, mais source_year et source_row_number doivent être transmis explicitement par colonnes ou sidecar. Une même ligne source produit J+1 et J+2 ; la clé SQL staging inclut donc echeance. Le hash de sortie du CSV consolidé est distinct du SHA de chaque archive brute.
 
-\`\`\`bash
-docker compose down -v
-\`\`\`
+La colonne horodatage_reference_utc est conservée comme horodatage UTC d'archive, sans la qualifier d'heure de production confirmée. L'hypothèse MDF-10 sur date_reference reste à valider.
 
-## Rapprochement des résultats historiques
+## COG communal
 
-Une fois les chargements réels et les extractions de référence sélectionnées, les contrôles doivent retrouver, sous les mêmes hypothèses et le même périmètre :
+Les fichiers versionnés dans main décrivent les snapshots au 1er janvier 2024 et 2025 et les mouvements INSEE. dw.dim_commune conserve une version par code et millésime. observed_from/observed_to sont des intervalles d'observation du référentiel ; business_valid_from/business_valid_to restent NULL tant qu'une date d'effet métier ne peut pas être démontrée. Les mouvements restent dans dw.ref_commune_movement et ne sont pas joints directement aux faits.
 
-| Contrôle | 2024 | 2025 |
-|---|---:|---:|
-| Événements BDIFF type F | 413 | 472 |
-| Jours départementaux avec feu | 289 | 340 |
-| Jours avec feu ayant J+1 disponible | 160 | 208 |
-| Jours avec feu ayant J+2 disponible | 159 | 210 |
-| Intersection des jours avec feu J+1 ET J+2 | **159** | **208** |
+## Réconciliation des résultats historiques
 
-La vue \`mart.v_q2_q3_j1_j2\` est calculée sur la cohorte météorologique commune (tous les jours départementaux pour lesquels J+1 et J+2 existent) ; pour comparer les intersections ci-dessus, compter dans cette cohorte les jours où \`jours_avec_feu_observe\` est positif, année par année. Ne pas confondre les 3 094 jours météo éligibles et les 367 jours départementaux avec feu des deux années.
+Après chargement réel autorisé, lancer :
 
-**Statut au 02/12 :** ces rapprochements ne sont pas encore exécutés dans PostgreSQL. Le dépôt \`main\` actuel ne contient pas les ZIP BDIFF ni les archives météo du lot exploratoire ; leur disponibilité pour le pipeline et le premier chargement réel doit être coordonnée avec Stéphane.
+    psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-real-data.sql
 
-## Contrat et responsabilités
+La recette attend, sous les hypothèses et le périmètre documentés, 413 événements BDIFF en 2024, 472 en 2025, puis les intersections de journées feu J+1/J+2 159 et 208. Cette réconciliation n'est pas déclarée réussie tant que le chargement réel et le script n'ont pas été exécutés.
 
-Voir [contrat SQL de staging](contrat-staging.md) et [dictionnaire physique](dictionnaire-v0.md). Stéphane garde les chargeurs et l'ingestion ; Ludovic maintient le schéma DW, les contraintes et les règles analytiques.
+## Limites et responsabilités
+
+- Stéphane pilote les fichiers, manifestes, chargeur Python et transactions.
+- Ludovic pilote DDL, migrations, dimensions, faits, contraintes et vues.
+- Chantal valide les portes de qualité et la recette.
+- Les sources IGN et SDIS ne sont pas simulées.
+- Les ZIP BDIFF ne sont pas copiés dans main ; provenance et autorisation d'usage restent à vérifier.
+- Aucun chargement réel n'est réputé validé par les seules fixtures.
