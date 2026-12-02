@@ -34,6 +34,7 @@ Migrations actuelles :
 - 009 : Q2/Q3 séparés, sans imputation hors couverture ni MAX(niveau_danger).
 - 010 : idempotence et détection des conflits de contenu.
 - 011 : snapshots communaux COG 2024/2025 et mouvements INSEE.
+- 012 : horodatage UTC MDF obligatoire en staging et dans le fait.
 
 ## Tests PostgreSQL 16
 
