@@ -468,7 +468,7 @@ BEGIN
              date_reference, date_validite, echeance, niveau_danger,
              source_reference_at, source_payload, payload_sha256)
         VALUES
-            (v_extraction, 2024, 999, '31', DATE '2024-07-01', DATE '2024-07-02',
+            (v_extraction, 2024, 999, '31', DATE '2024-07-02', DATE '2024-07-03',
              'J+1', 3, TIMESTAMPTZ '2024-07-01 17:00:00+00',
              '{"fixture":true,"rollback":true}'::jsonb, repeat('c', 64));
         RAISE EXCEPTION 'échec simulé pour vérifier le rollback';
