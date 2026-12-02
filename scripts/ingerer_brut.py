@@ -81,9 +81,10 @@ def valider_ligne(ligne, numero):
     octets = ligne["octets"]
     if octets is not None and (isinstance(octets, bool) or not isinstance(octets, int) or octets < 0):
         refus("octets invalide")
-    if ligne["statut"] not in STATUTS:
+    # isinstance d'abord : « liste in ensemble » lèverait TypeError (non hachable), pas un refus.
+    if not isinstance(ligne["statut"], str) or ligne["statut"] not in STATUTS:
         refus("statut inconnu")
-    if ligne["integrite"] not in INTEGRITES:
+    if not isinstance(ligne["integrite"], str) or ligne["integrite"] not in INTEGRITES:
         refus("integrite inconnue")
     if ligne["motif"] is not None and not isinstance(ligne["motif"], str):
         refus("motif invalide")
@@ -149,10 +150,19 @@ def reparer_fin_de_journal(zone):
         f.truncate(debut)
 
 
-@contextlib.contextmanager
 def verrou(zone):
-    """Un seul chargement à la fois. Un verrou existant n'est jamais supprimé automatiquement."""
-    chemin = chemin_journal(zone).parent / ".verrou"
+    """Un seul chargement à la fois dans cette zone (verrou <zone>/_journal/.verrou)."""
+    return verrou_dossier(chemin_journal(zone).parent)
+
+
+@contextlib.contextmanager
+def verrou_dossier(dossier):
+    """Verrou exclusif <dossier>/.verrou. Un verrou existant n'est jamais supprimé automatiquement.
+
+    Réutilisable par toute étape qui publie dans un dossier (Staging) : tenu pendant
+    toute la publication, libéré en cas de succès comme d'erreur.
+    """
+    chemin = Path(dossier) / ".verrou"
     chemin.parent.mkdir(parents=True, exist_ok=True)
     try:
         descripteur = os.open(chemin, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
@@ -160,7 +170,7 @@ def verrou(zone):
         if isinstance(exc, PermissionError) and os.name != "nt":
             raise
         raise VerrouPris(
-            "verrou présent (_journal/.verrou) : un autre chargement est en cours. "
+            f"verrou présent ({chemin.parent.name}/.verrou) : une autre exécution est en cours. "
             "S'il est orphelin, vérifier qu'aucun chargement ne tourne puis supprimer ce fichier."
         ) from None
     try:

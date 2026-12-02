@@ -74,6 +74,25 @@ class TestSchemaDuJournal(Base):
                 with self.assertRaises(ValueError):
                     lire_journal(self.zone)
 
+    def test_valeur_de_type_inattendu_dans_un_champ_leve_toujours_valueerror(self):
+        # Une liste ou un objet ne doit jamais produire une autre exception (ex. TypeError
+        # « unhashable » sur un test d'appartenance) : le refus doit rester propre.
+        valide = self.charger()
+        for champ in valide:
+            for valeur in (["CHARGE"], {"a": 1}, 1.5, True):
+                with self.subTest(champ=champ, valeur=valeur):
+                    self.remplacer_par({**valide, champ: valeur})
+                    with self.assertRaises(ValueError):
+                        lire_journal(self.zone)
+
+    def test_ligne_de_commande_refuse_proprement_un_journal_de_type_inattendu(self):
+        valide = self.charger()
+        self.remplacer_par({**valide, "statut": ["CHARGE"]})
+        code, erreur = self.lancer(self.fichier, "--source", "meteo", "--zone", self.zone)
+        self.assertEqual(code, 1)
+        self.assertIn("journal ligne 1", erreur)
+        self.assertNotIn("Traceback", erreur)
+
     def test_rejet_sans_motif_refuse(self):
         rejet = self.charger(attendu="0" * 64)
         self.remplacer_par({**rejet, "motif": None})
