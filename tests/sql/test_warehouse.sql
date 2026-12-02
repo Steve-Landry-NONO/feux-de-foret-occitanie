@@ -186,9 +186,9 @@ $$;
 
 -- Quatre jours prévisionnels : deux jours J1+J2 communs, puis un J1 isolé.
 INSERT INTO dw.f_prevision_danger
-    (extraction_sk, source_year, departement_sk, date_validite,
-     date_reference, echeance, niveau_danger)
-SELECT x.extraction_sk, 2024, d.departement_sk,
+    (extraction_sk, source_year, departement_sk, code_departement_source,
+     date_validite, date_reference, echeance, niveau_danger)
+SELECT x.extraction_sk, 2024, d.departement_sk, '31',
        v.date_validite, v.date_reference, v.echeance, v.niveau
 FROM dw.dim_extraction x
 JOIN dw.dim_source s ON s.source_sk = x.source_sk
@@ -203,7 +203,38 @@ CROSS JOIN (VALUES
 WHERE s.source_code = 'MDF_ARCHIVES_OCCITANIE'
   AND x.source_uri = 'fixture://mdf-complete';
 
-DO $$
+DO $
+DECLARE
+    v_source BIGINT;
+    v_extraction BIGINT;
+    v_current_department BIGINT;
+BEGIN
+    SELECT s.source_sk, x.extraction_sk, d.departement_sk
+      INTO v_source, v_extraction, v_current_department
+      FROM dw.dim_source s
+      JOIN dw.dim_extraction x ON x.source_sk = s.source_sk
+      JOIN dw.dim_departement d
+        ON d.code_departement = '31' AND d.is_current
+     WHERE s.source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F'
+       AND x.source_uri = 'fixture://bdiff-complete'
+     LIMIT 1;
+
+    BEGIN
+        INSERT INTO dw.f_bdiff_event_version
+            (source_sk, extraction_sk, source_year, departement_sk,
+             numero_source, code_departement_source, date_premiere_alerte,
+             source_payload, event_payload_sha256)
+        VALUES
+            (v_source, v_extraction, 2024, v_current_department, 'bad-temporal',
+             '31', DATE '2024-07-01', '{"bad_temporal":true}'::jsonb, repeat('7', 64));
+        RAISE EXCEPTION 'Un fait BDIFF a été rattaché à une version départementale hors période';
+    EXCEPTION WHEN check_violation THEN
+        NULL;
+    END;
+END;
+$;
+
+DO $
 DECLARE
     v_events INTEGER;
     v_days INTEGER;
