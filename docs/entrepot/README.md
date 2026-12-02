@@ -54,6 +54,16 @@ Les assertions couvrent :
 - snapshots COG et mouvements avec dates d'effet conservées ;
 - absence de validité métier inventée pour les snapshots seuls.
 
+## Preuve CI PostgreSQL 16
+
+Sur le commit 7c266d6472e70d7e486239cdc827f06e42b292e2, les quatre contrôles ont réussi :
+
+- [Tests unitaires Ubuntu + Windows](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/46955924459)
+- [Migrations et invariants PostgreSQL 16 — pull request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/46955924441)
+- [Migrations et invariants PostgreSQL 16 — push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/46955916044)
+
+Les migrations 001 à 011 et les fixtures d'intégration ont été exécutées sur PostgreSQL 16.16. Cette preuve porte sur le DDL et les fixtures synthétiques ; elle ne constitue pas un chargement des sources réelles MDF, BDIFF ou COG.
+
 ## Journal de chargement et promotion
 
 Le chargeur doit appeler infra.begin_load avec extraction_sk, cible, output_sha256, parser_version et nombre de lignes attendu. Les insertions Staging/DW et infra.finish_load sont exécutées dans la transaction de chargement. En cas d'échec, la transaction est annulée, puis infra.record_load_failure est appelé hors transaction annulée.
