@@ -33,6 +33,7 @@
 |---|---|---|
 | infra.schema_migrations | Une migration versionnée | SHA-256 du SQL appliqué |
 | infra.load_journal | Extraction × table cible | SHA de sortie, parseur, cardinalités, statut, erreurs et horodatages ; identité idempotente |
+| infra.load_lot / infra.load_lot_artifact | Lot logique COG × cinq sorties du manifeste | Exige les cinq CSV conformes et leurs SHA avant toute publication DW ; marque APPLIED après réconciliation des cibles |
 | stg.bdiff_event | Événement source × extraction | Unicité extraction × année × numéro ; hash payload |
 | stg.mdf_prevision | Ligne source × échéance × extraction | Unique extraction × source_row_number × echeance ; unique extraction × département × validité × échéance ; horodatage UTC obligatoire |
 | stg.cog_commune_snapshot | Commune active × extraction/millésime | COM uniquement, codes texte, hash du payload |
