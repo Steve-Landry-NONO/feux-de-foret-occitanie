@@ -28,6 +28,7 @@
 - Migration 011 : DIM_COMMUNE SCD2 d'observation et référentiel des mouvements INSEE.
 - Migration 012 : horodatage UTC MDF obligatoire.
 - Migration 013 : contrôle des cinq sorties COG et publication atomique du lot.
+- Migration 014 : filtre Occitanie sur 13 départements et preuve obligatoire de validité départementale.
 - Tests SQL : deux échéances d'une même ligne, rejeu, conflit, rollback, couverture absente, scopes chevauchants, extraction partielle, snapshots COG et mouvements.
 
 ## SCD2 communal — règle de prudence
