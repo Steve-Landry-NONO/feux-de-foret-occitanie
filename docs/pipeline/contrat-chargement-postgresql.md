@@ -2,6 +2,8 @@
 
 **Tickets :** #38 (Staging), #39 (socle PostgreSQL), #16 · **Date :** 02/12/2026 · **Auteur :** Stéphane DOMI, référent pipeline · **À valider avec :** Ludovic (DDL, dimensions, faits, vues) · **Statut :** proposition à relire, **aucune validation collective** ; aucun chargement PostgreSQL n'a été exécuté.
 
+> **Mise à jour du 02/12/2026 (soir)** : le chargeur est implémenté, sur les migrations 001 à 014 de la PR #44. Les sections de ce document qui proposent un journal `infra.chargement`/`infra.rejet_chargement` ou des tables propres sont **remplacées** par [chargeur-postgresql.md](chargeur-postgresql.md) (journal `infra.load_journal`, fonctions de Ludovic). Le reste (garanties du Staging, mapping, règle de sélection § 8) reste une base de discussion.
+
 **Assistance :** rédigé avec Claude Code (Anthropic) à la demande du référent, qui doit relire et s'approprier le contenu.
 
 ## 0. Rapport avec le contrat de Ludovic
@@ -30,7 +32,7 @@ Fichier `prevision_meteo.csv` (UTF-8, LF, en-tête, `,`) et `prevision_meteo.man
 |---|---|---|---|---|
 | `departement` | texte 2 car. | non | résolu vers `dw.dim_departement` | Code normalisé (`01`…`95`, `2A`, `2B`) |
 | `num_dep_source` | texte | non | `code_departement_source` | Valeur brute de l'archive, zéros initiaux éventuellement absents |
-| `ligne_source` | entier | non | `source_row_number` | Ligne de l'archive décompressée, en-tête = 1 |
+| `source_row_number` | entier | non | `source_row_number` | Ligne de l'archive décompressée, en-tête = 1 |
 | `date_source` | texte | non | dans `source_payload` | Valeur d'origine de la colonne `date` |
 | `date_reference` | date | non | `date_reference` | Date UTC de l'horodatage ; **hypothèse MDF-10** |
 | `horodatage_reference_utc` | horodatage UTC | non | `source_reference_at` | Voir point ouvert A ci-dessous |
