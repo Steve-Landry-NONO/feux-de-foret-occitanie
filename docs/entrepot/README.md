@@ -60,13 +60,13 @@ Les assertions couvrent :
 
 ## Preuve CI PostgreSQL 16
 
-Sur le commit 7b7d91509960193de5ddedeac47b7e741be1d5a9, les quatre contrôles ont réussi :
+Sur le commit 76e9a039d49dde42d4b06ff52cd4db836c8559c7, les quatre contrôles ont réussi :
 
-- [Tests unitaires Ubuntu + Windows](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/46957805603)
-- [Migrations et invariants PostgreSQL 16 — pull request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/46957805460)
-- [Migrations et invariants PostgreSQL 16 — push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/46957787771)
+- [Tests unitaires Ubuntu + Windows](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/46958555857)
+- [Migrations et invariants PostgreSQL 16 — pull request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/46958555819)
+- [Migrations et invariants PostgreSQL 16 — push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/46958540113)
 
-Les migrations 001 à 013 et les fixtures d'intégration ont été exécutées sur PostgreSQL 16.16. La preuve couvre le journal de lot COG, le refus d'un lot incomplet, les cinq sorties conformes, la publication atomique, le rollback après application du premier snapshot et les autres invariants SQL. Elle ne constitue pas un chargement des sources réelles MDF, BDIFF ou COG.
+Les migrations 001 à 014 et les fixtures d'intégration ont été exécutées sur PostgreSQL 16.16. La preuve couvre le filtre des 13 départements, le refus d'une validité départementale non prouvée, le journal de lot COG, le refus d'un lot incomplet, les cinq sorties conformes, la publication atomique et le rollback après application du premier snapshot. Elle ne constitue pas un chargement des sources réelles MDF, BDIFF ou COG.
 
 ## Journal de chargement et promotion
 
