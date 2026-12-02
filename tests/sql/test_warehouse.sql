@@ -19,11 +19,17 @@ VALUES
 
 -- Dimensions départementales : le code est du texte et la résolution est datée.
 INSERT INTO dw.dim_departement
-    (code_departement, libelle, code_region, valid_from, valid_to, is_current)
+    (code_departement, libelle, code_region, valid_from, valid_to, is_current,
+     validity_evidence, validity_source)
 VALUES
-    ('31', 'Haute-Garonne fixture', '76', DATE '2020-01-01', DATE '2025-01-01', FALSE),
-    ('31', 'Haute-Garonne fixture', '76', DATE '2025-01-01', NULL, TRUE),
-    ('32', 'Gers fixture', '76', DATE '2020-01-01', NULL, TRUE);
+    ('31', 'Haute-Garonne fixture', '76', DATE '2020-01-01', DATE '2025-01-01', FALSE,
+     'verified_source', 'fixture://verified-department-history'),
+    ('31', 'Haute-Garonne fixture', '76', DATE '2025-01-01', NULL, TRUE,
+     'verified_source', 'fixture://verified-department-history'),
+    ('32', 'Gers fixture', '76', DATE '2020-01-01', NULL, TRUE,
+     'verified_source', 'fixture://verified-department-history'),
+    ('09', 'Ariege fixture without proof', '76', DATE '2020-01-01', NULL, TRUE,
+     'unverified', NULL);
 
 -- Une extraction BDIFF complète, une partielle et un second scope complet
 -- destiné à démontrer le blocage de périmètres chevauchants.
@@ -165,6 +171,37 @@ BEGIN
                                  repeat('8', 64), 'test-1', 2);
         RAISE EXCEPTION 'Un SHA de sortie différent a été accepté pour la même identité';
     EXCEPTION WHEN unique_violation THEN
+        NULL;
+    END;
+END;
+$block$;
+
+-- Une date de département sans preuve ne peut pas résoudre un fait, même si
+-- le code est dans le périmètre et qu'une période a été renseignée.
+DO $block$
+DECLARE
+    v_source BIGINT;
+    v_extraction BIGINT;
+    v_department BIGINT;
+BEGIN
+    SELECT source_sk INTO v_source
+    FROM dw.dim_source WHERE source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F';
+    SELECT extraction_sk INTO v_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://bdiff-complete';
+    SELECT departement_sk INTO v_department
+    FROM dw.dim_departement WHERE code_departement = '09';
+
+    BEGIN
+        INSERT INTO dw.f_bdiff_event_version
+            (source_sk, extraction_sk, source_year, departement_sk,
+             numero_source, code_departement_source, date_premiere_alerte,
+             source_payload, event_payload_sha256)
+        VALUES
+            (v_source, v_extraction, 2024, v_department, 'unverified-department',
+             '09', DATE '2024-07-01', '{"fixture":true,"unverified":true}'::jsonb,
+             repeat('6', 64));
+        RAISE EXCEPTION 'Un fait a été chargé avec une validité départementale non prouvée';
+    EXCEPTION WHEN check_violation THEN
         NULL;
     END;
 END;
