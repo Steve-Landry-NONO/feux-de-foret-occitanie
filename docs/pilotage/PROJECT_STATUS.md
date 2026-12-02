@@ -26,6 +26,7 @@
 - Migration 009 : vues Q2/Q3 corrigées et paires J+1/J+2 explicites.
 - Migration 010 : idempotence et détection des conflits de contenu.
 - Migration 011 : DIM_COMMUNE SCD2 d'observation et référentiel des mouvements INSEE.
+- Migration 012 : horodatage UTC MDF obligatoire.
 - Tests SQL : deux échéances d'une même ligne, rejeu, conflit, rollback, couverture absente, scopes chevauchants, extraction partielle, snapshots COG et mouvements.
 
 ## SCD2 communal — règle de prudence
