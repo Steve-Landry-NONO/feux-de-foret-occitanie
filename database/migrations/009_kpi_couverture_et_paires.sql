@@ -228,7 +228,8 @@ WHERE s.source_code = 'MDF_ARCHIVES_OCCITANIE'
   AND p.date_validite >= d.valid_from
   AND (d.valid_to IS NULL OR p.date_validite < d.valid_to);
 
-CREATE OR REPLACE VIEW mart.v_q2_q3_j1_j2 AS
+DROP VIEW IF EXISTS mart.v_q2_q3_j1_j2;
+CREATE VIEW mart.v_q2_q3_j1_j2 AS
 WITH paires AS (
     SELECT
         p1.source_year,
