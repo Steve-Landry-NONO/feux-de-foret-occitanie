@@ -2,7 +2,7 @@
 -- Aucune ligne de ce fichier ne doit être chargée comme donnée métier.
 BEGIN;
 
-DO $block$block$
+DO $block$
 BEGIN
     IF dw.ensure_date_range(DATE '2024-06-29', DATE '2024-07-03') <> 5 THEN
         RAISE EXCEPTION 'La dimension date ne contient pas les cinq dates attendues';
@@ -42,7 +42,7 @@ SELECT source_sk, source_year, scope_hash, extraction_sk
 FROM dw.dim_extraction
 WHERE source_uri IN ('fixture://bdiff-complete', 'fixture://mdf-complete');
 
-DO $block$block$
+DO $block$
 DECLARE
     v_partial BIGINT;
     v_source BIGINT;
@@ -86,7 +86,7 @@ VALUES
     ('31', 'Haute-Garonne fixture', '76', DATE '2020-01-01', DATE '2025-01-01', FALSE),
     ('31', 'Haute-Garonne fixture', '76', DATE '2025-01-01', NULL, TRUE);
 
-DO $block$block$
+DO $block$
 BEGIN
     BEGIN
         INSERT INTO dw.dim_departement
@@ -144,7 +144,7 @@ JOIN dw.dim_departement d
 WHERE s.source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F'
   AND x.source_uri = 'fixture://bdiff-partial';
 
-DO $block$block$
+DO $block$
 DECLARE
     v_source BIGINT;
     v_extraction BIGINT;
