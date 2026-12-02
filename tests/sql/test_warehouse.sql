@@ -619,6 +619,42 @@ BEGIN
 END;
 $block$;
 
+-- Une erreur après application du premier snapshot annule tout le sous-lot COG.
+DO $block$
+DECLARE
+    v_extraction BIGINT;
+    v_journal BIGINT;
+    v_count BIGINT;
+    v_dimension_rows INTEGER;
+    v_journal_rows INTEGER;
+BEGIN
+    SELECT extraction_sk INTO v_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-communes-2024';
+
+    BEGIN
+        v_journal := infra.begin_load(v_extraction, 'dw.dim_commune',
+                                      repeat('d', 64), 'cog-fixture-1', 2);
+        v_count := dw.apply_commune_snapshot(v_extraction);
+        PERFORM infra.finish_load(v_journal, v_count, v_count, 0, 0);
+        RAISE EXCEPTION 'échec simulé après le premier snapshot COG';
+    EXCEPTION WHEN raise_exception THEN
+        NULL;
+    END;
+
+    SELECT COUNT(*) INTO v_dimension_rows FROM dw.dim_commune;
+    SELECT COUNT(*) INTO v_journal_rows
+      FROM infra.load_journal
+     WHERE extraction_sk = v_extraction
+       AND target_table = 'dw.dim_commune';
+
+    IF v_dimension_rows <> 0 OR v_journal_rows <> 0 THEN
+        RAISE EXCEPTION
+            'Le rollback du sous-lot COG a laissé des lignes dimension=% journal=%',
+            v_dimension_rows, v_journal_rows;
+    END IF;
+END;
+$block$;
+
 DO $block$
 DECLARE
     v_extraction BIGINT;
