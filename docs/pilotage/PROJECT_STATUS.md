@@ -11,7 +11,7 @@
 | PR #30 — COG INSEE | Fusionnée dans main ; snapshots Occitanie 2024/2025, mouvements et manifeste versionnés |
 | PR #35 — couche brute | Fusionnée dans main ; ingestion brute contrôlée, journal, intégrité, verrou et promotion |
 | PR #43 — Staging MDF | Toujours en brouillon sur feat/15-couche-brute ; le consolidateur MDF et son contrat existent sur cette branche, pas encore intégrés dans main |
-| PR #44 — PostgreSQL | Brouillon ouvert ; branche synchronisée avec main sans force push ; migrations 008–012 ajoutées |
+| PR #44 — PostgreSQL | Brouillon ouvert ; branche synchronisée avec main sans force push ; migrations 008–013 ajoutées |
 | Contrat MDF | Mapping proposé sur #39 ; confirmation de Stéphane attendue sur source_year, source_row_number et sidecar/manifeste |
 | Journal de chargement | infra.load_journal, begin_load, finish_load et record_load_failure ajoutés |
 | Couverture | dw.f_source_coverage explicite ; les références ne se chevauchent pas par département/période |
