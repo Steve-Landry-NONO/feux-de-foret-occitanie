@@ -148,6 +148,7 @@ CREATE TABLE IF NOT EXISTS dw.ref_commune_movement (
     CONSTRAINT fk_commune_movement_extraction FOREIGN KEY (extraction_sk, source_year)
         REFERENCES dw.dim_extraction (extraction_sk, source_year),
     CONSTRAINT uq_commune_movement_content UNIQUE (extraction_sk, payload_sha256),
+    CONSTRAINT uq_commune_movement_row UNIQUE (extraction_sk, source_row_number),
     CONSTRAINT ck_commune_movement_codes CHECK (
         code_insee_av ~ '^[0-9A-Z]{5}$' AND code_insee_ap ~ '^[0-9A-Z]{5}$'
     ),
@@ -160,18 +161,20 @@ LANGUAGE plpgsql AS $$
 DECLARE
     v_year SMALLINT;
     v_source_code TEXT;
+    v_completeness TEXT;
     v_snapshot_date DATE;
     v_count BIGINT;
     v_journal_status TEXT;
 BEGIN
-    SELECT x.source_year, s.source_code
-      INTO v_year, v_source_code
+    SELECT x.source_year, s.source_code, x.completeness_status
+      INTO v_year, v_source_code, v_completeness
       FROM dw.dim_extraction x
       JOIN dw.dim_source s ON s.source_sk = x.source_sk
      WHERE x.extraction_sk = p_extraction_sk;
 
     IF v_source_code IS DISTINCT FROM 'COG_INSEE_OCCITANIE_COMMUNES'
-       OR v_year NOT IN (2024, 2025) THEN
+       OR v_year NOT IN (2024, 2025)
+       OR v_completeness IS DISTINCT FROM 'complete' THEN
         RAISE EXCEPTION 'Extraction COG communes non reconnue : %', p_extraction_sk
             USING ERRCODE = 'check_violation';
     END IF;
@@ -257,15 +260,25 @@ RETURNS BIGINT
 LANGUAGE plpgsql AS $$
 DECLARE
     v_source_code TEXT;
+    v_completeness TEXT;
+    v_journal_status TEXT;
     v_count BIGINT;
 BEGIN
-    SELECT s.source_code INTO v_source_code
+    SELECT s.source_code, x.completeness_status
+      INTO v_source_code, v_completeness
       FROM dw.dim_extraction x
       JOIN dw.dim_source s ON s.source_sk = x.source_sk
      WHERE x.extraction_sk = p_extraction_sk
        AND x.source_year = 2025;
 
-    IF v_source_code IS DISTINCT FROM 'COG_INSEE_OCCITANIE_MOUVEMENTS' THEN
+    SELECT status INTO v_journal_status
+      FROM infra.load_journal
+     WHERE extraction_sk = p_extraction_sk
+       AND target_table = 'dw.ref_commune_movement';
+
+    IF v_source_code IS DISTINCT FROM 'COG_INSEE_OCCITANIE_MOUVEMENTS'
+       OR v_completeness IS DISTINCT FROM 'complete'
+       OR v_journal_status IS DISTINCT FROM 'LOADING' THEN
         RAISE EXCEPTION 'Extraction mouvements COG non reconnue : %', p_extraction_sk
             USING ERRCODE = 'check_violation';
     END IF;
@@ -283,20 +296,16 @@ BEGIN
         source_payload, payload_sha256
     FROM stg.cog_commune_movement
     WHERE extraction_sk = p_extraction_sk
-    ON CONFLICT (extraction_sk, payload_sha256) DO NOTHING;
+    ON CONFLICT (extraction_sk, source_row_number) DO NOTHING;
 
     IF EXISTS (
         SELECT 1
           FROM stg.cog_commune_movement s
           JOIN dw.ref_commune_movement d
             ON d.extraction_sk = s.extraction_sk
-           AND d.payload_sha256 = s.payload_sha256
+           AND d.source_row_number = s.source_row_number
          WHERE s.extraction_sk = p_extraction_sk
-           AND (
-               d.date_effect <> s.date_effect
-               OR d.code_insee_av <> s.code_insee_av
-               OR d.code_insee_ap <> s.code_insee_ap
-           )
+           AND d.payload_sha256 <> s.payload_sha256
     ) THEN
         RAISE EXCEPTION 'Conflit de contenu sur une ligne de mouvement COG'
             USING ERRCODE = 'unique_violation';
