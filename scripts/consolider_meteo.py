@@ -56,11 +56,14 @@ SORTIE_PAR_DEFAUT = Path("data/processed/meteo")
 RAPPORT_REJETS = Path("_rejets") / "dernier_rejet.json"
 TABLE = "prevision_meteo.csv"
 MANIFESTE = "prevision_meteo.manifest.json"
-COLONNES = ["departement", "date_source", "date_reference", "horodatage_reference_utc",
+COLONNES = ["departement", "num_dep_source", "ligne_source", "date_source", "date_reference", "horodatage_reference_utc",
             "echeance", "date_validite_calculee", "niveau", "fichier_source", "sha256_source"]
 COLONNES_REQUISES = ("date", "num_dep", "niveau_j1", "niveau_j2")
 CLE = ["departement", "horodatage_reference_utc", "echeance"]
 HYPOTHESES = [
+    "num_dep_source : code département tel que lu dans l'archive (zéros initiaux éventuellement absents) ; "
+    "departement : code normalisé sur 2 caractères",
+    "ligne_source : numéro de ligne dans l'archive décompressée (en-tête = ligne 1), stable pour une archive donnée",
     "date_source : valeur d'origine de la colonne date, conservée telle quelle",
     "horodatage_reference_utc : horodatage de la colonne date converti en UTC, conservé",
     "date_reference : date UTC de cet horodatage, supposée être la date de référence "
@@ -158,6 +161,8 @@ def lire_archive(chemin):
         for echeance in (1, 2):
             lignes.append({
                 "departement": departement,
+                "num_dep_source": ligne["num_dep"],
+                "ligne_source": str(numero),
                 "date_source": brut,
                 "date_reference": instant.date().isoformat(),
                 "horodatage_reference_utc": instant.strftime("%Y-%m-%dT%H:%M:%SZ"),

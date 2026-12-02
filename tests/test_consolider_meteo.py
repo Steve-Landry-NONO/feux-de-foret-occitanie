@@ -107,6 +107,14 @@ class TestProvenance(Base):
         self.assertEqual(ligne["sha256_source"], hashlib.sha256(entree.read_bytes()).hexdigest())
         self.assertEqual(ligne["fichier_source"], "mdf_o.csv.gz")
 
+    def test_numero_de_ligne_source_et_code_departement_brut_conserves(self):
+        # Contrat de chargement : source_row_number et code_departement_source (zéros initiaux inclus).
+        self.consolider([self.entree])
+        ligne = [x for x in self.table() if x["departement"] == "01" and x["echeance"] == "J+1"][0]
+        self.assertEqual((ligne["num_dep_source"], ligne["ligne_source"]), ("1", "3"))
+        autre = [x for x in self.table() if x["departement"] == "31" and x["echeance"] == "J+2"][0]
+        self.assertEqual((autre["num_dep_source"], autre["ligne_source"]), ("31", "2"))
+
     def test_code_departement_reste_du_texte(self):
         entree = self.charger("mdf_c.csv.gz", [LIGNE.format(dep="31", j1=1, j2=1),
                                                LIGNE.format(dep="2A", j1=1, j2=1)])
