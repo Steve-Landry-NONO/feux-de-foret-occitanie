@@ -110,5 +110,91 @@ class CollecteCogTest(unittest.TestCase):
             self.assertIn("HTTP 504", report.read_text())
 
 
+class PublicationCogTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.output = Path(temporary.name) / "sortie"
+        self.old = {"communes.csv": b"ancienne commune", "departements.csv": b"ancien departement"}
+        self.new = {"communes.csv": b"nouvelle commune", "departements.csv": b"nouveau departement"}
+        cog.publish_batch(self.output, self.old, self.manifest(self.old))
+        self.old_bytes = self.snapshot()
+
+    def manifest(self, files):
+        return {"sorties_sha256": {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}}
+
+    def snapshot(self):
+        return {p.name: p.read_bytes() for p in self.output.iterdir()}
+
+    def test_echec_apres_une_ecriture_puis_reprise(self):
+        write = Path.write_bytes
+
+        def fail_second(path, data):
+            if path.name == "departements.csv":
+                raise OSError("écriture interrompue")
+            return write(path, data)
+
+        with patch.object(Path, "write_bytes", fail_second):
+            with self.assertRaisesRegex(OSError, "interrompue"):
+                cog.publish_batch(self.output, self.new, self.manifest(self.new))
+        self.assertEqual(self.snapshot(), self.old_bytes)
+        cog.publish_batch(self.output, self.new, self.manifest(self.new))
+        self.assertEqual((self.output / "communes.csv").read_bytes(), self.new["communes.csv"])
+
+    def test_echec_bascule_restaure_ancien_lot(self):
+        rename = Path.rename
+
+        def fail_swap(path, target):
+            if path.name == "lot":
+                raise OSError("bascule refusée")
+            return rename(path, target)
+
+        with patch.object(Path, "rename", fail_swap):
+            with self.assertRaisesRegex(OSError, "bascule refusée"):
+                cog.publish_batch(self.output, self.new, self.manifest(self.new))
+        self.assertEqual(self.snapshot(), self.old_bytes)
+
+    def test_reprise_apres_interruption_avant_bascule(self):
+        backup = self.output.with_name(".sortie.previous")
+        self.output.rename(backup)
+        with patch.object(Path, "write_bytes", side_effect=OSError("disque indisponible")):
+            with self.assertRaises(OSError):
+                cog.publish_batch(self.output, self.new, self.manifest(self.new))
+        self.assertEqual(self.snapshot(), self.old_bytes)
+        self.assertFalse(backup.exists())
+
+    def test_empreinte_invalide_refuse_le_nouveau_lot(self):
+        manifest = self.manifest(self.new)
+        manifest["sorties_sha256"]["communes.csv"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "Empreinte"):
+            cog.publish_batch(self.output, self.new, manifest)
+        self.assertEqual(self.snapshot(), self.old_bytes)
+
+
+class ControleMouvementsCogTest(unittest.TestCase):
+    def test_date_invalide_ou_non_canonique(self):
+        for value in ("2024-02-30", "20240101", ""):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "Date de mouvement"):
+                cog.select_movements([{"DATE_EFF": value}], set(), set())
+
+    def test_doublon_refuse_et_relations_multiples_conservees(self):
+        row = dict(DATE_EFF="2025-01-01", MOD="32", TYPECOM_AV="COM", COM_AV="09001",
+                   TYPECOM_AP="COM", COM_AP="09002")
+        delegated = dict(row, TYPECOM_AP="COMD", COM_AP="09001")
+        self.assertEqual(cog.select_movements([row, delegated], {"09001"}, {"09002"}), [row, delegated])
+        with self.assertRaisesRegex(ValueError, "en double"):
+            cog.select_movements([row, dict(row)], {"09001"}, {"09002"})
+
+    def test_empreintes_du_lot_versionne_apres_checkout(self):
+        folder = Path(__file__).resolve().parents[1] / "datasets/public/insee_cog_2025"
+        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(manifest["sorties_sha256"]), {
+            "occitanie_communes_2024.csv", "occitanie_communes_2025.csv",
+            "occitanie_departements_2025.csv", "mouvements_communes_2024_2025.csv",
+            "ecarts_communes_2024_2025.csv",
+        })
+        cog.verify_outputs(folder, manifest["sorties_sha256"])
+
+
 if __name__ == "__main__":
     unittest.main()

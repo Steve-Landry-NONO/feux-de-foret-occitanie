@@ -6,10 +6,12 @@ import hashlib
 import io
 import json
 import re
+import shutil
+import tempfile
 import urllib.request
 import zipfile
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 DEFAULT_OUTPUT = Path("datasets/public/insee_cog_2025")
@@ -114,6 +116,74 @@ def main(argv=None):
         parser.exit(1, f"Collecte INSEE interrompue : {exc}\n")
 
 
+def select_movements(rows, old, new):
+    selected = []
+    seen = set()
+    for row in rows:
+        try:
+            effective = date.fromisoformat(row["DATE_EFF"])
+            if effective.isoformat() != row["DATE_EFF"]:
+                raise ValueError("Format non canonique")
+        except ValueError as exc:
+            raise ValueError(f"Date de mouvement invalide : {row['DATE_EFF']!r}") from exc
+        identity = tuple(row[field] for field in ("DATE_EFF", "MOD", "TYPECOM_AV", "COM_AV", "TYPECOM_AP", "COM_AP"))
+        if identity in seen:
+            raise ValueError(f"Mouvement en double : {identity}")
+        seen.add(identity)
+        if (date(2024, 1, 1) < effective <= date(2025, 1, 1)
+                and (row["COM_AV"] in old or row["COM_AP"] in new)
+                and (row["TYPECOM_AV"] == "COM" or row["TYPECOM_AP"] == "COM")):
+            selected.append(row)
+    return selected
+
+
+def verify_outputs(directory, expected):
+    for name, digest in expected.items():
+        if sha256((directory / name).read_bytes()) != digest:
+            raise ValueError(f"Empreinte de sortie incorrecte : {name}")
+
+
+def publish_batch(output, files, manifest):
+    output.parent.mkdir(parents=True, exist_ok=True)
+    backup = output.with_name(f".{output.name}.previous")
+    if backup.exists():
+        if output.exists():
+            published = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+            if set(published["sorties_sha256"]) != set(files):
+                raise ValueError("Lot en place incomplet ; sauvegarde conservée")
+            verify_outputs(output, published["sorties_sha256"])
+            shutil.rmtree(backup)
+        else:
+            backup.rename(output)
+
+    expected_names = {*files, "manifest.json"}
+    if output.exists() and any(path.name not in expected_names for path in output.iterdir()):
+        raise ValueError("Le dossier de sortie contient des fichiers hors lot")
+
+    with tempfile.TemporaryDirectory(prefix=f".{output.name}.", dir=output.parent) as temp:
+        staging = Path(temp) / "lot"
+        staging.mkdir()
+        for name, data in files.items():
+            (staging / name).write_bytes(data)
+        (staging / "manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        staged_manifest = json.loads((staging / "manifest.json").read_text(encoding="utf-8"))
+        if staged_manifest != manifest or set(staged_manifest["sorties_sha256"]) != set(files):
+            raise ValueError("Manifeste du lot préparé incohérent")
+        verify_outputs(staging, staged_manifest["sorties_sha256"])
+        had_output = output.exists()
+        if had_output:
+            output.rename(backup)
+        try:
+            staging.rename(output)
+        except OSError:
+            if had_output:
+                backup.rename(output)
+            raise
+        if had_output:
+            shutil.rmtree(backup)
+
+
 def collect(inputs, output, collected_at):
     commune_fields = ["COM", "DEP", "REG", "TYPECOM", "LIBELLE", "NCC"]
     dep_fields = ["DEP", "REG", "LIBELLE", "NCC"]
@@ -145,12 +215,7 @@ def collect(inputs, output, collected_at):
     movement_rows, _ = read_rows("v_mvt_commune_2025.csv", movement_bytes, movement_fields)
     if not movement_rows:
         raise ValueError("Table des mouvements vide")
-    movements = [
-        row for row in movement_rows
-        if "2024-01-01" < row["DATE_EFF"] <= "2025-01-01"
-        and (row["COM_AV"] in old or row["COM_AP"] in new)
-        and (row["TYPECOM_AV"] == "COM" or row["TYPECOM_AP"] == "COM")
-    ]
+    movements = select_movements(movement_rows, old, new)
     outputs = {
         "occitanie_communes_2024.csv": csv_output(commune_fields, c24),
         "occitanie_communes_2025.csv": csv_output(commune_fields, c25),
@@ -173,10 +238,7 @@ def collect(inputs, output, collected_at):
         "communes_par_dep_2025": dict(sorted(Counter(row["DEP"] for row in c25).items())),
         "sorties_sha256": {name: sha256(data) for name, data in outputs.items()},
     }
-    output.mkdir(parents=True, exist_ok=True)
-    for name, data in outputs.items():
-        (output / name).write_bytes(data)
-    (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    publish_batch(output, outputs, manifest)
 
 
 if __name__ == "__main__":

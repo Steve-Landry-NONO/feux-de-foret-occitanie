@@ -3,7 +3,7 @@
 
 ![Statut](https://img.shields.io/badge/Cadrage-valid%C3%A9-238636) ![Sources](https://img.shields.io/badge/Sources-%C3%A0_v%C3%A9rifier-orange) ![Projet](https://img.shields.io/badge/HETIC-MD5-blue)
 
-> **Projet pédagogique HETIC — Mastère Data & IA, UE01 Stratégie Business Data-Driven (2026–2027).** Encadrement : Marine PROST. Le commanditaire est celui du cas pédagogique, la **direction du SDIS 31 (Haute-Garonne)** ; il ne s'agit pas d'une mission opérationnelle mandatée par le SDIS.
+> **Projet pédagogique HETIC — Mastère Data & IA, projet transversal à plusieurs modules (2026–2027).** Les références pédagogiques propres à chaque module sont conservées ; la liste des enseignants sera établie ultérieurement. Le commanditaire est celui du cas pédagogique, la **direction du SDIS 31 (Haute-Garonne)** ; il ne s'agit pas d'une mission opérationnelle mandatée par le SDIS.
 
 ## Espaces de travail et suivi
 
@@ -14,6 +14,10 @@
 | **Google Drive du groupe** | [Dossier collaboratif MD5](https://drive.google.com/drive/folders/1SLx__GbAFq-2ZqFKY0MmccqqbGxK6tnG?usp=sharing) | Documents partagés, supports et éventuels fichiers de travail |
 
 **Convention :** chaque carte technique Trello référence son Issue GitHub ; chaque PR référence l'Issue correspondante. Le dépôt reste la source de vérité pour le code et les livrables versionnés. Ne pas confondre le Drive pédagogique et le Drive collectif.
+
+## Démarrage avec un assistant IA
+
+Lire [AGENTS.md](AGENTS.md), le [guide de contribution](CONTRIBUTING.md), le [contexte projet](docs/pilotage/CONTEXTE.md), l’[état daté](docs/pilotage/PROJECT_STATUS.md), la [roadmap](docs/pilotage/ROADMAP.md) et les [prompts de démarrage](docs/accompagnement/README.md). Les tickets et PR en direct priment sur les instantanés. Onboarding : #19–#24.
 
 ## Sources de données et documentation externe
 
@@ -29,14 +33,11 @@ Les liens ci-dessous proviennent de l'[inventaire des sources](docs/sources/inve
 
 **Point bloquant prioritaire :** le chevauchement temporel entre les observations d'incendies et les archives météo reste à démontrer avant de calculer les indicateurs croisés. Voir [actions de faisabilité A1–A4](docs/suivi/actions-faisabilite.md) et [matrice questions × sources](docs/sources/matrice.md).
 
-## Atelier KPI — 19 novembre 2026
+## Livrables par unité d'enseignement
 
-**Équipe :** Steve Landry NONO, Maeva QUENUM, Chantal CAMARA, Stéphane DOMI et Ludovic TUEKAM. Aucun numéro de groupe n'est attribué dans les documents de référence ; les rendus sont identifiés par les membres.
-
-- [Polycopié et atelier : dossier de travail A–F](docs/kpi/atelier-01-2026-11-19.md) — **propositions à valider, calculs réels non effectués**.
-- [Journal des décisions](docs/decisions/journal.md) — trace de la séance et des points ouverts.
-- [Dossier Drive de l'atelier](https://drive.google.com/drive/folders/1iMk2890zeldg9ekIcnssBmdgeEZ9YF-J) · [PDF de travail](https://drive.google.com/file/d/1j4hxjy7fNwOo7PNqR98vMszcQa1c3QMd/view?usp=drivesdk) · [Notebook de calcul](https://drive.google.com/file/d/1BLCglG8rLckMRBjhg0h9lfeXwXxPI6pb/view?usp=drivesdk) · [Cours](https://drive.google.com/file/d/18yw2Zou93xKSQ50-SXAaYbuRR_S_3-HL/view?usp=drivesdk) · [Énoncé](https://drive.google.com/file/d/1K7vTtiQt3VEOidCSQe_DkUXvmRlVzEm-/view?usp=drivesdk) · [Drive projet Feux de Forêt](https://drive.google.com/drive/folders/1hmXnuUVU_Uj0LLo5ZTkJaSwenAip6jI2).
-- **À remettre le 19/11 :** `Atelier1_KPI_Equipe_Michel_Marine.pdf` et `Atelier1_calcul_Equipe_Michel_Marine.ipynb` (ou .xlsx), avec les noms des cinq membres. L'atelier est non noté mais doit être transmis même inachevé.
+- **[Définition de KPI — espace enseignant](modules/definition-de-kpi/README.md)** : [Atelier 1 — dossier et pièces](modules/definition-de-kpi/atelier-01/README.md), PDF, notebook exécuté et rapport de validation. Deux années 2024–2025 exploitables sur cinq demandées ; envoi au professeur non confirmé.
+- **Historique du 19 novembre :** [dossier de travail A–F](docs/kpi/atelier-01-2026-11-19.md) · [supports et versions initiales sur Drive](https://drive.google.com/drive/folders/1iMk2890zeldg9ekIcnssBmdgeEZ9YF-J). Le document historique ne remplace pas le rendu calculé.
+- **Dépendances techniques :** [PR n° 32](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/32) (atelier, en revue) et [PR n° 3](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/3) (sources et pipeline, non fusionnée). Le notebook présent dans l'espace enseignant ne peut pas être exécuté sur `main` sans ces dépendances.
 
 ## Notre mission
 

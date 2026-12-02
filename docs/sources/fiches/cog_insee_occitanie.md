@@ -126,3 +126,11 @@ for name, expected in manifest["sorties_sha256"].items():
     print(f"{actual}  {name}")
 PY
 ```
+
+## Publication et reprise du lot — 2 décembre 2026
+
+Le collecteur prépare les cinq CSV et le manifeste dans un répertoire temporaire voisin de la destination. Il relit le manifeste et recalcule les cinq SHA-256 avant la bascule. L’ancien dossier est conservé sous `.insee_cog_2025.previous` (nom adapté à la sortie) jusqu’à la publication du lot vérifié. Si le déplacement du lot préparé échoue, l’ancien est restauré. Si le processus s’interrompt entre les deux déplacements, la prochaine tentative retrouve la sauvegarde. Réserver la destination à ces fichiers, avec un seul collecteur et des lecteurs exécutés après sa sortie. Les deux renommages peuvent rendre brièvement le dossier indisponible.
+
+Les dates des mouvements sont validées comme dates civiles ISO canoniques avant filtrage. L’identité de contrôle d’un mouvement combine date, motif, types et codes avant/après. Une identité répétée est rejetée. Les relations distinctes associées à un même code sont conservées.
+
+Le 2 décembre, la collecte à partir de copies fraîchement téléchargées a reproduit les six fichiers versionnés à l’octet près, avec l’horodatage du manifeste versionné. Les 24 tests locaux incluent l’échec après une écriture, l’échec de bascule, la reprise après interruption, le rejet d’une empreinte invalide et la vérification des cinq CSV directement dans le checkout. La CI commune reprend ce dernier contrôle sur Ubuntu et Windows.

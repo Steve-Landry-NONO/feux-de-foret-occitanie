@@ -1,0 +1,31 @@
+name: Tests
+
+# Lecture seule : ce workflow exécute les tests et ne committe jamais rien
+# (audit PR #3, R6 et R7).
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests unitaires (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows est testé car les défauts de chemins et de fins de ligne
+        # (R3, R13) n'y apparaissent pas sous Linux.
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Exécuter les tests
+        run: python -m unittest discover -s tests -v
