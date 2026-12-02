@@ -111,9 +111,9 @@ class TestProvenance(Base):
         # Contrat de chargement : source_row_number et code_departement_source (zéros initiaux inclus).
         self.consolider([self.entree])
         ligne = [x for x in self.table() if x["departement"] == "01" and x["echeance"] == "J+1"][0]
-        self.assertEqual((ligne["num_dep_source"], ligne["ligne_source"]), ("1", "3"))
+        self.assertEqual((ligne["num_dep_source"], ligne["source_row_number"]), ("1", "3"))
         autre = [x for x in self.table() if x["departement"] == "31" and x["echeance"] == "J+2"][0]
-        self.assertEqual((autre["num_dep_source"], autre["ligne_source"]), ("31", "2"))
+        self.assertEqual((autre["num_dep_source"], autre["source_row_number"]), ("31", "2"))
 
     def test_code_departement_reste_du_texte(self):
         entree = self.charger("mdf_c.csv.gz", [LIGNE.format(dep="31", j1=1, j2=1),
@@ -139,6 +139,96 @@ class TestProvenance(Base):
         self.assertEqual((m["date_reference_min"], m["date_reference_max"]), ("2024-06-03", "2024-06-03"))
         self.assertEqual(m["niveaux"], {"J+1": {"1": 1, "2": 0, "3": 1, "4": 0},
                                         "J+2": {"1": 0, "2": 1, "3": 0, "4": 1}})
+
+
+def manifeste_mdf(dossier, entrees):
+    """Manifeste de collecte MDF (format « extractions ») : {chemin d'archive: année}."""
+    chemin = Path(dossier) / "manifest_mdf.json"
+    chemin.write_text(json.dumps({"schema_version": 1, "extractions": [
+        {"annee_archive": annee, "sha256": hashlib.sha256(Path(c).read_bytes()).hexdigest(),
+         "fichier": Path(c).name, "date_collecte_utc": "2026-11-19T11:03:18+00:00",
+         "url_ressource_stable": f"https://exemple.invalide/{annee}",
+         "licence_catalogue": "Licence Ouverte / Open Licence 2.0"}
+        for c, annee in entrees.items()]}), encoding="utf-8")
+    return chemin
+
+
+class TestContratDeChargementSql(Base):
+    """Interface avec l'entrepôt (#39) : source_year, source_row_number, source_payload."""
+
+    def consolider_avec(self, entrees):
+        manifeste = manifeste_mdf(self.depot, entrees)
+        return consolider(list(entrees), self.sortie, self.zone, manifeste)
+
+    def test_source_year_vient_du_manifeste_et_non_du_nom_de_fichier(self):
+        r = self.consolider_avec({self.entree: "2031"})
+        self.assertEqual(r["statut"], "ECRIT", r)
+        self.assertEqual({x["source_year"] for x in self.table()}, {"2031"})
+        e = self.manifeste()["entrees"][0]
+        self.assertEqual((e["source_year"], e["date_collecte_utc"]),
+                         (2031, "2026-11-19T11:03:18+00:00"))
+        self.assertEqual(e["source_uri"], "https://exemple.invalide/2031")
+
+    def test_sans_manifeste_l_annee_reste_vide_et_n_est_pas_devinee(self):
+        self.consolider([self.entree])
+        self.assertEqual({x["source_year"] for x in self.table()}, {""})
+        self.assertFalse(self.manifeste()["entrees"][0].get("source_year"))
+
+    def test_archive_absente_du_manifeste_refusee(self):
+        autre = self.charger("mdf_autre.csv.gz", [LIGNE.format(dep="31", j1=1, j2=1)])
+        manifeste = manifeste_mdf(self.depot, {self.entree: "2024"})
+        r = consolider([self.entree, autre], self.sortie, self.zone, manifeste)
+        self.assertEqual(r["statut"], "ECHEC")
+        self.assertTrue(any("absente du manifeste" in m for m in r["motifs"]), r["motifs"])
+        self.assertFalse((self.sortie / "prevision_meteo.csv").exists())
+
+    def test_annee_de_manifeste_invalide_refusee(self):
+        for annee in ("abc", "20245", ""):
+            r = self.consolider_avec({self.entree: annee})
+            self.assertEqual(r["statut"], "ECHEC", annee)
+            self.assertTrue(any("annee_archive" in m for m in r["motifs"]), r["motifs"])
+
+    def test_manifeste_illisible_refuse(self):
+        faux = self.depot / "faux.json"
+        faux.write_text("{pas du json", encoding="utf-8")
+        r = consolider([self.entree], self.sortie, self.zone, faux)
+        self.assertEqual(r["statut"], "ECHEC")
+        self.assertTrue(any("manifeste" in m for m in r["motifs"]))
+
+    def test_meme_numero_de_ligne_pour_les_deux_echeances(self):
+        self.consolider_avec({self.entree: "2024"})
+        paires = {}
+        for x in self.table():
+            paires.setdefault((x["departement"], x["date_reference"]), set()).add(x["source_row_number"])
+        self.assertTrue(all(len(v) == 1 for v in paires.values()), paires)
+        self.assertNotIn("ligne_source", self.table()[0])
+
+    def test_payload_canonique_des_valeurs_originales(self):
+        self.consolider_avec({self.entree: "2024"})
+        ligne = [x for x in self.table() if x["departement"] == "01" and x["echeance"] == "J+2"][0]
+        attendu = {"date": "2024-06-03T16:00:00Z", "num_dep": "1", "niveau_j1": "1", "niveau_j2": "4",
+                   "nom_dep": "Test", "fichier_source": "mdf_2024.csv.gz",
+                   "sha256_source": hashlib.sha256(self.entree.read_bytes()).hexdigest()}
+        self.assertEqual(json.loads(ligne["source_payload"]), attendu)
+        canonique = json.dumps(attendu, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        self.assertEqual(ligne["source_payload"], canonique)
+        self.assertEqual(ligne["payload_sha256"], hashlib.sha256(canonique.encode("utf-8")).hexdigest())
+
+    def test_payload_identique_pour_les_deux_echeances_de_la_meme_ligne(self):
+        self.consolider_avec({self.entree: "2024"})
+        j1 = [x for x in self.table() if x["departement"] == "31" and x["echeance"] == "J+1"][0]
+        j2 = [x for x in self.table() if x["departement"] == "31" and x["echeance"] == "J+2"][0]
+        self.assertEqual((j1["source_payload"], j1["payload_sha256"]),
+                         (j2["source_payload"], j2["payload_sha256"]))
+
+    def test_perimetre_sql_explicite_sur_les_13_departements_et_donnees_nationales_conservees(self):
+        self.consolider_avec({self.entree: "2024"})
+        m = self.manifeste()
+        self.assertEqual(m["perimetre_sql"]["departements"],
+                         "09 11 12 30 31 32 34 46 48 65 66 81 82".split())
+        self.assertEqual(m["perimetre_sql"]["lignes_dans_le_perimetre"], 2)  # 31 × 2 échéances
+        self.assertEqual(m["perimetre_sql"]["lignes_hors_perimetre"], 2)     # 01 × 2 échéances
+        self.assertIn("01", {x["departement"] for x in self.table()})
 
 
 class TestDeterminisme(Base):

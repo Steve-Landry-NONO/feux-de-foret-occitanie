@@ -2,6 +2,7 @@
 
 Usage :
     python scripts/consolider_meteo.py FICHIER.csv.gz [...] [--zone-brute data/raw]
+                                       [--manifeste MANIFESTE_COLLECTE.json]
                                        [--sortie data/processed/meteo]
 
 Entrée : copies de la couche brute (voir ingerer_brut.py). Chacune doit être
@@ -37,6 +38,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import zlib
@@ -50,20 +52,28 @@ if str(RACINE) not in sys.path:  # permet « python scripts/consolider_meteo.py 
 
 from scripts.controler_qualite_mdf import controler, statut  # noqa: E402
 from scripts.ingerer_brut import (ZONE_PAR_DEFAUT, VerrouPris, controler_promotion,  # noqa: E402
-                                  decrire_erreur, ecrire_atomique, verrou_dossier)
+                                  decrire_erreur, ecrire_atomique, lire_json, verrou_dossier)
 
 SORTIE_PAR_DEFAUT = Path("data/processed/meteo")
 RAPPORT_REJETS = Path("_rejets") / "dernier_rejet.json"
 TABLE = "prevision_meteo.csv"
 MANIFESTE = "prevision_meteo.manifest.json"
-COLONNES = ["departement", "num_dep_source", "ligne_source", "date_source", "date_reference", "horodatage_reference_utc",
-            "echeance", "date_validite_calculee", "niveau", "fichier_source", "sha256_source"]
+COLONNES = ["departement", "num_dep_source", "source_row_number", "date_source", "date_reference",
+            "horodatage_reference_utc", "echeance", "date_validite_calculee", "niveau", "source_year",
+            "fichier_source", "sha256_source", "source_payload", "payload_sha256"]
 COLONNES_REQUISES = ("date", "num_dep", "niveau_j1", "niveau_j2")
 CLE = ["departement", "horodatage_reference_utc", "echeance"]
 HYPOTHESES = [
     "num_dep_source : code département tel que lu dans l'archive (zéros initiaux éventuellement absents) ; "
     "departement : code normalisé sur 2 caractères",
-    "ligne_source : numéro de ligne dans l'archive décompressée (en-tête = ligne 1), stable pour une archive donnée",
+    "source_row_number : numéro de ligne dans l'archive décompressée (en-tête = ligne 1), stable pour une "
+    "archive donnée et identique pour les deux échéances J+1/J+2 d'une même ligne source",
+    "source_year : millésime de l'archive, lu dans le manifeste de collecte (annee_archive), jamais deviné ; "
+    "vide si aucun manifeste n'est fourni",
+    "source_payload : JSON canonique (clés triées, séparateurs compacts, UTF-8) des colonnes d'origine de la "
+    "ligne source, plus fichier_source et sha256_source ; payload_sha256 en est le SHA-256",
+    "Périmètre : le Staging reste national ; le premier chargement SQL est filtré explicitement sur les 13 "
+    "départements d'Occitanie (perimetre_sql du manifeste)",
     "date_source : valeur d'origine de la colonne date, conservée telle quelle",
     "horodatage_reference_utc : horodatage de la colonne date converti en UTC, conservé",
     "date_reference : date UTC de cet horodatage, supposée être la date de référence "
@@ -81,6 +91,9 @@ HYPOTHESES = [
 ERREURS_LECTURE = (OSError, EOFError, ValueError, KeyError, IndexError, TypeError, zlib.error, csv.Error)
 NIVEAUX = ("1", "2", "3", "4")
 DEPARTEMENTS = {f"{n:02d}" for n in range(1, 96) if n != 20} | {"2A", "2B"}  # 96 départements métropolitains
+OCCITANIE = "09 11 12 30 31 32 34 46 48 65 66 81 82".split()  # périmètre du premier chargement SQL
+ANNEE = re.compile(r"[0-9]{4}")
+EMPREINTE_HEX = re.compile(r"[0-9a-f]{64}")
 
 
 def motifs_bloquants(r):
@@ -95,6 +108,52 @@ def motifs_bloquants(r):
          "MDF-05 niveau hors domaine 1 à 4"),
     ]
     return [texte for condition, texte in regles if condition]
+
+
+def payload_canonique(valeurs):
+    """JSON canonique d'un objet de texte : clés triées, séparateurs compacts, UTF-8 non échappé.
+
+    Fonction unique de l'identité de contenu : le chargeur la réutilise pour vérifier le CSV.
+    """
+    return json.dumps(valeurs, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def empreinte_payload(payload):
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def lire_manifeste_collecte(chemin):
+    """{sha256: informations de collecte} d'après un manifeste MDF (format « extractions »).
+
+    Une année absente ou qui n'est pas de 4 chiffres, une empreinte invalide ou répétée, un JSON
+    illisible ou à clé répétée lèvent ValueError (rien n'est deviné).
+    """
+    try:
+        racine = lire_json(Path(chemin).read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        raise ValueError("manifeste illisible : JSON invalide") from None
+    if not isinstance(racine, dict) or not isinstance(racine.get("extractions"), list):
+        raise ValueError("manifeste : liste « extractions » attendue")
+    resultat = {}
+    for entree in racine["extractions"]:
+        if not isinstance(entree, dict):
+            raise ValueError("manifeste : chaque extraction doit être un objet")
+        empreinte = entree.get("sha256")
+        annee = entree.get("annee_archive")
+        if not isinstance(empreinte, str) or not EMPREINTE_HEX.fullmatch(empreinte):
+            raise ValueError("manifeste : empreinte sha256 invalide")
+        if empreinte in resultat:
+            raise ValueError(f"manifeste ambigu : empreinte répétée {empreinte[:12]}")
+        if not isinstance(annee, str) or not ANNEE.fullmatch(annee):
+            raise ValueError(f"manifeste : annee_archive invalide ({annee!r}) pour {empreinte[:12]}")
+        resultat[empreinte] = {
+            "source_year": int(annee),
+            "date_collecte_utc": entree.get("date_collecte_utc"),
+            "source_uri": entree.get("url_ressource_stable"),
+            "identifiant_ressource": entree.get("identifiant_ressource"),
+            "licence": entree.get("licence_catalogue"),
+        }
+    return resultat
 
 
 def lire_archive(chemin):
@@ -158,19 +217,23 @@ def lire_archive(chemin):
         if (instant is None or departement not in DEPARTEMENTS
                 or any(v not in NIVEAUX for v in niveaux.values())):
             continue
+        payload = payload_canonique({**ligne, "fichier_source": nom, "sha256_source": empreinte})
         for echeance in (1, 2):
             lignes.append({
                 "departement": departement,
                 "num_dep_source": ligne["num_dep"],
-                "ligne_source": str(numero),
+                "source_row_number": str(numero),
                 "date_source": brut,
                 "date_reference": instant.date().isoformat(),
                 "horodatage_reference_utc": instant.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "echeance": f"J+{echeance}",
                 "date_validite_calculee": (instant.date() + timedelta(days=echeance)).isoformat(),
                 "niveau": niveaux[echeance],
+                "source_year": "",
                 "fichier_source": nom,
                 "sha256_source": empreinte,
+                "source_payload": payload,
+                "payload_sha256": empreinte_payload(payload),
             })
     if nb_source == 0:
         raise ValueError("aucune ligne de données")
@@ -311,7 +374,7 @@ def publier_lot(sortie, contenus):
     return True
 
 
-def consolider(fichiers, sortie, zone_brute=ZONE_PAR_DEFAUT):
+def consolider(fichiers, sortie, zone_brute=ZONE_PAR_DEFAUT, manifeste=None):
     """Normalise les archives ; renvoie {statut, motifs, rejets, lignes_sortie}.
 
     Le verrou <sortie>/.verrou est tenu de la lecture à la publication complète
@@ -319,12 +382,18 @@ def consolider(fichiers, sortie, zone_brute=ZONE_PAR_DEFAUT):
     Verrou déjà pris : VerrouPris, rien n'est écrit.
     """
     with verrou_dossier(sortie):
-        return _consolider(fichiers, Path(sortie), zone_brute)
+        return _consolider(fichiers, Path(sortie), zone_brute, manifeste)
 
 
-def _consolider(fichiers, sortie, zone_brute):
+def _consolider(fichiers, sortie, zone_brute, manifeste=None):
     recuperer_lot(sortie)
     motifs, entrees, controles, toutes, rejets, lignes_source = [], [], [], [], [], 0
+    collecte = None
+    if manifeste is not None:
+        try:
+            collecte = lire_manifeste_collecte(manifeste)
+        except (OSError, ValueError, UnicodeDecodeError) as exc:
+            motifs.append(f"manifeste de collecte invalide ({decrire_erreur(exc)})")
     if not fichiers:
         motifs.append("aucun fichier à consolider : un lot vide n'est pas publié")
     for chemin in fichiers:
@@ -346,7 +415,16 @@ def _consolider(fichiers, sortie, zone_brute):
         rejets += rejets_fichier
         lignes_source += nb_source
         controles.append({"fichier": nom, "statut": statut(rapport)})
-        entrees.append({"fichier": nom, "sha256": empreinte, "lignes": nb_source})
+        entree = {"fichier": nom, "sha256": empreinte, "lignes": nb_source}
+        if manifeste is not None and collecte is not None:
+            info = collecte.get(empreinte)
+            if info is None:
+                motifs.append(f"{nom} : archive absente du manifeste de collecte")
+            else:
+                entree.update(info)
+                for x in lignes:
+                    x["source_year"] = str(info["source_year"])
+        entrees.append(entree)
         toutes += lignes
     if rejets:
         motifs.append(f"{len(rejets)} ligne(s) source rejetée(s), voir {RAPPORT_REJETS.as_posix()}")
@@ -381,6 +459,13 @@ def _consolider(fichiers, sortie, zone_brute):
         "controles": sorted(controles, key=lambda c: c["fichier"]),
         "lignes_sortie": len(toutes),
         "sha256_sortie": hashlib.sha256(table).hexdigest(),
+        "perimetre_sql": {
+            "departements": OCCITANIE,
+            "regle": "premier chargement SQL : filtre explicite sur ces départements ; "
+                     "le Staging reste national",
+            "lignes_dans_le_perimetre": sum(1 for x in toutes if x["departement"] in OCCITANIE),
+            "lignes_hors_perimetre": sum(1 for x in toutes if x["departement"] not in OCCITANIE),
+        },
         "metriques": metriques(toutes, lignes_source),
         "hypotheses": HYPOTHESES,
     })
@@ -396,9 +481,12 @@ def main(argv=None):
     p.add_argument("--zone-brute", type=Path, default=ZONE_PAR_DEFAUT,
                    help="couche brute dont les entrées doivent être promouvables")
     p.add_argument("--sortie", type=Path, default=SORTIE_PAR_DEFAUT)
+    p.add_argument("--manifeste", type=Path,
+                   help="manifeste de collecte MDF (source_year, date de collecte, URI) ; "
+                        "sans lui, source_year reste vide et le chargement SQL est refusé")
     a = p.parse_args(argv)
     try:
-        resultat = consolider(a.fichiers, a.sortie, a.zone_brute)
+        resultat = consolider(a.fichiers, a.sortie, a.zone_brute, a.manifeste)
     except (OSError, ValueError, VerrouPris) as exc:
         print(f"Consolidation interrompue : {decrire_erreur(exc)}", file=sys.stderr)
         return 1
