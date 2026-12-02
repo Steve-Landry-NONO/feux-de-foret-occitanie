@@ -10,11 +10,12 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
 from scripts.consolider_meteo import consolider, main
-from scripts.ingerer_brut import ingerer
+from scripts.ingerer_brut import VerrouPris, ingerer
 
 ENTETE_2024 = "date,num_dep,niveau_j1,niveau_j2,nom_dep"
 LIGNE = "2024-06-03T16:00:00Z,{dep},{j1},{j2},Test"
@@ -260,6 +261,49 @@ class TestPorteDeQualiteEtRejets(Base):
         brute = self.zone / ingerer(corrompu, SOURCE, self.zone,
                                     hashlib.sha256(b"pas du gzip").hexdigest())["chemin_brut"]
         self.assertEqual(self.consolider([brute])["statut"], "ECHEC")
+
+
+class TestSerialisationDeLaPublication(Base):
+    def test_verrou_present_refuse_la_publication_sans_rien_ecrire(self):
+        self.sortie.mkdir()
+        (self.sortie / ".verrou").write_text("autre exécution", encoding="utf-8")
+        with self.assertRaises(VerrouPris):
+            self.consolider([self.entree])
+        self.assertEqual(sorted(p.name for p in self.sortie.iterdir()), [".verrou"])
+
+    def test_verrou_libere_apres_succes_et_apres_refus_de_lot(self):
+        self.assertEqual(self.consolider([self.entree])["statut"], "ECRIT")
+        self.assertFalse((self.sortie / ".verrou").exists())
+        mauvais = self.charger("mdf_2025.csv.gz", ["2025-06-03T16:00:00Z,75,9,1,Test"])
+        self.assertEqual(self.consolider([mauvais])["statut"], "ECHEC")
+        self.assertFalse((self.sortie / ".verrou").exists())
+
+    def test_executions_simultanees_la_table_finale_reste_valide(self):
+        statuts, refus = [], []
+
+        def tache():
+            try:
+                statuts.append(self.consolider([self.entree])["statut"])
+            except VerrouPris:
+                refus.append(1)
+        fils = [threading.Thread(target=tache) for _ in range(8)]
+        for f in fils:
+            f.start()
+        for f in fils:
+            f.join()
+        self.assertEqual(len(statuts) + len(refus), 8)
+        self.assertEqual(statuts.count("ECRIT"), 1)
+        self.assertEqual(self.manifeste()["sha256_sortie"],
+                         hashlib.sha256((self.sortie / "prevision_meteo.csv").read_bytes()).hexdigest())
+
+    def test_ligne_de_commande_code_1_si_verrou_pris_sans_chemin_personnel(self):
+        self.sortie.mkdir()
+        (self.sortie / ".verrou").write_text("x", encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            code = main([str(self.entree), "--sortie", str(self.sortie), "--zone-brute", str(self.zone)])
+        self.assertEqual(code, 1)
+        self.assertIn("verrou", err.getvalue())
+        self.assertNotIn(self.racine.name, err.getvalue())
 
 
 class TestLigneDeCommande(Base):

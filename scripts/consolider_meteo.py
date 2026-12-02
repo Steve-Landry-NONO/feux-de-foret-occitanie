@@ -38,8 +38,8 @@ if str(RACINE) not in sys.path:  # permet « python scripts/consolider_meteo.py 
     sys.path.insert(0, str(RACINE))
 
 from scripts.controler_qualite_mdf import controler, statut  # noqa: E402
-from scripts.ingerer_brut import (ZONE_PAR_DEFAUT, controler_promotion,  # noqa: E402
-                                  decrire_erreur, ecrire_atomique)
+from scripts.ingerer_brut import (ZONE_PAR_DEFAUT, VerrouPris, controler_promotion,  # noqa: E402
+                                  decrire_erreur, ecrire_atomique, verrou_dossier)
 
 SORTIE_PAR_DEFAUT = Path("data/processed/meteo")
 RAPPORT_REJETS = Path("_rejets") / "dernier_rejet.json"
@@ -154,8 +154,17 @@ def json_stable(objet):
 
 
 def consolider(fichiers, sortie, zone_brute=ZONE_PAR_DEFAUT):
-    """Normalise les archives ; renvoie {statut, motifs, rejets, lignes_sortie}."""
-    sortie = Path(sortie)
+    """Normalise les archives ; renvoie {statut, motifs, rejets, lignes_sortie}.
+
+    Le verrou <sortie>/.verrou est tenu de la lecture à la publication complète
+    (table, manifeste, rapport de rejets) : deux exécutions ne se mélangent pas.
+    Verrou déjà pris : VerrouPris, rien n'est écrit.
+    """
+    with verrou_dossier(sortie):
+        return _consolider(fichiers, Path(sortie), zone_brute)
+
+
+def _consolider(fichiers, sortie, zone_brute):
     motifs, entrees, controles, toutes, rejets, lignes_source = [], [], [], [], [], 0
     for chemin in fichiers:
         nom = Path(chemin).name
@@ -224,7 +233,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         resultat = consolider(a.fichiers, a.sortie, a.zone_brute)
-    except OSError as exc:
+    except (OSError, VerrouPris) as exc:
         print(f"Consolidation interrompue : {decrire_erreur(exc)}", file=sys.stderr)
         return 1
     print(json.dumps(resultat, ensure_ascii=False, indent=2))
