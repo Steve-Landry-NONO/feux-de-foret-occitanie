@@ -300,6 +300,47 @@ CROSS JOIN (VALUES
        horizon, level, hash_char)
 WHERE x.source_uri = 'fixture://mdf-complete';
 
+-- Le brut est national, mais le premier lot SQL n'accepte que les 13 départements Occitanie.
+DO $block$
+DECLARE
+    v_mdf_extraction BIGINT;
+    v_bdiff_extraction BIGINT;
+BEGIN
+    SELECT extraction_sk INTO v_mdf_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://mdf-complete';
+    SELECT extraction_sk INTO v_bdiff_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://bdiff-complete';
+
+    BEGIN
+        INSERT INTO stg.mdf_prevision
+            (extraction_sk, source_year, source_row_number, code_departement_source,
+             date_reference, date_validite, echeance, niveau_danger,
+             source_reference_at, source_payload, payload_sha256)
+        VALUES
+            (v_mdf_extraction, 2024, 998, '75', DATE '2024-07-02', DATE '2024-07-03',
+             'J+1', 3, TIMESTAMPTZ '2024-07-02 17:00:00+00',
+             '{"fixture":true,"outside_scope":true}'::jsonb, repeat('8', 64));
+        RAISE EXCEPTION 'Une prévision hors des 13 départements a été acceptée';
+    EXCEPTION WHEN check_violation THEN
+        NULL;
+    END;
+
+    BEGIN
+        INSERT INTO stg.bdiff_event
+            (extraction_sk, source_year, source_row_number, numero_source,
+             code_departement_source, code_insee_source, date_premiere_alerte,
+             source_payload, payload_sha256)
+        VALUES
+            (v_bdiff_extraction, 2024, 998, 'outside-75',
+             '75', '75056', DATE '2024-07-01',
+             '{"fixture":true,"outside_scope":true}'::jsonb, repeat('7', 64));
+        RAISE EXCEPTION 'Un événement BDIFF hors des 13 départements a été accepté';
+    EXCEPTION WHEN check_violation THEN
+        NULL;
+    END;
+END;
+$block$;
+
 DO $block$
 DECLARE
     v_extraction BIGINT;
