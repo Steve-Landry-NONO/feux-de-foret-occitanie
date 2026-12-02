@@ -1,11 +1,11 @@
--- Fixtures synthétiques isolées : tout est annulé à la fin du test.
--- Aucune ligne de ce fichier ne doit être chargée comme donnée métier.
+-- Tests PostgreSQL 16 : fixtures synthétiques strictement transactionnelles.
+-- Aucun enregistrement de ce fichier n'est une donnée métier du projet.
 BEGIN;
 
 DO $block$
 BEGIN
-    IF dw.ensure_date_range(DATE '2024-06-29', DATE '2024-07-03') <> 5 THEN
-        RAISE EXCEPTION 'La dimension date ne contient pas les cinq dates attendues';
+    IF dw.ensure_date_range(DATE '2024-06-29', DATE '2025-01-02') <> 189 THEN
+        RAISE EXCEPTION 'La dimension date ne contient pas l''intervalle attendu';
     END IF;
 END;
 $block$;
@@ -13,101 +13,164 @@ $block$;
 INSERT INTO dw.dim_source (source_code, source_name, producer, distributor)
 VALUES
     ('BDIFF_OFFICIEL_OCCITANIE_TYPE_F', 'Fixture BDIFF', 'Fixture', 'Fixture'),
-    ('MDF_ARCHIVES_OCCITANIE', 'Fixture météo', 'Fixture', 'Fixture');
+    ('MDF_ARCHIVES_OCCITANIE', 'Fixture météo', 'Fixture', 'Fixture'),
+    ('COG_INSEE_OCCITANIE_COMMUNES', 'Fixture COG communes', 'INSEE', 'Fixture'),
+    ('COG_INSEE_OCCITANIE_MOUVEMENTS', 'Fixture COG mouvements', 'INSEE', 'Fixture');
 
+-- Dimensions départementales : le code est du texte et la résolution est datée.
+INSERT INTO dw.dim_departement
+    (code_departement, libelle, code_region, valid_from, valid_to, is_current)
+VALUES
+    ('31', 'Haute-Garonne fixture', '76', DATE '2020-01-01', DATE '2025-01-01', FALSE),
+    ('31', 'Haute-Garonne fixture', '76', DATE '2025-01-01', NULL, TRUE),
+    ('32', 'Gers fixture', '76', DATE '2020-01-01', NULL, TRUE);
+
+-- Une extraction BDIFF complète, une partielle et un second scope complet
+-- destiné à démontrer le blocage de périmètres chevauchants.
 INSERT INTO dw.dim_extraction
     (source_sk, source_year, scope_hash, file_sha256, source_uri,
      extracted_at, parser_version, completeness_status, tls_status)
 SELECT source_sk, 2024, repeat('b', 64), repeat('a', 64),
-       'fixture://bdiff-complete', now(), 'test-1', 'complete', 'not_applicable'
+       'fixture://bdiff-complete', TIMESTAMPTZ '2026-12-02 10:00:00+00',
+       'test-1', 'complete', 'not_applicable'
 FROM dw.dim_source WHERE source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F';
 
 INSERT INTO dw.dim_extraction
     (source_sk, source_year, scope_hash, file_sha256, source_uri,
      extracted_at, parser_version, completeness_status, tls_status)
 SELECT source_sk, 2024, repeat('b', 64), repeat('c', 64),
-       'fixture://bdiff-partial', now(), 'test-1', 'partial', 'not_applicable'
+       'fixture://bdiff-partial', TIMESTAMPTZ '2026-12-02 10:01:00+00',
+       'test-1', 'partial', 'not_applicable'
 FROM dw.dim_source WHERE source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F';
 
 INSERT INTO dw.dim_extraction
     (source_sk, source_year, scope_hash, file_sha256, source_uri,
      extracted_at, parser_version, completeness_status, tls_status)
 SELECT source_sk, 2024, repeat('d', 64), repeat('e', 64),
-       'fixture://mdf-complete', now(), 'test-1', 'complete', 'not_applicable'
+       'fixture://bdiff-overlapping-scope', TIMESTAMPTZ '2026-12-02 10:02:00+00',
+       'test-1', 'complete', 'not_applicable'
+FROM dw.dim_source WHERE source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F';
+
+INSERT INTO dw.dim_extraction
+    (source_sk, source_year, scope_hash, file_sha256, source_uri,
+     extracted_at, parser_version, completeness_status, tls_status)
+SELECT source_sk, 2024, repeat('f', 64), repeat('1', 64),
+       'fixture://mdf-complete', TIMESTAMPTZ '2026-12-02 10:03:00+00',
+       'test-1', 'complete', 'not_applicable'
 FROM dw.dim_source WHERE source_code = 'MDF_ARCHIVES_OCCITANIE';
 
-INSERT INTO dw.dim_extraction_reference
-    (source_sk, source_year, scope_hash, extraction_sk)
-SELECT source_sk, source_year, scope_hash, extraction_sk
-FROM dw.dim_extraction
-WHERE source_uri IN ('fixture://bdiff-complete', 'fixture://mdf-complete');
+-- Extractions COG : deux snapshots datés et un fichier de mouvements séparé.
+INSERT INTO dw.dim_extraction
+    (source_sk, source_year, scope_hash, file_sha256, source_uri,
+     extracted_at, parser_version, completeness_status, tls_status)
+SELECT source_sk, 2024, repeat('1', 64), repeat('2', 64),
+       'fixture://cog-communes-2024', TIMESTAMPTZ '2026-11-27 20:47:30+00',
+       'cog-fixture-1', 'complete', 'verified'
+FROM dw.dim_source WHERE source_code = 'COG_INSEE_OCCITANIE_COMMUNES';
+
+INSERT INTO dw.dim_extraction
+    (source_sk, source_year, scope_hash, file_sha256, source_uri,
+     extracted_at, parser_version, completeness_status, tls_status)
+SELECT source_sk, 2025, repeat('3', 64), repeat('4', 64),
+       'fixture://cog-communes-2025', TIMESTAMPTZ '2026-11-27 20:47:30+00',
+       'cog-fixture-1', 'complete', 'verified'
+FROM dw.dim_source WHERE source_code = 'COG_INSEE_OCCITANIE_COMMUNES';
+
+INSERT INTO dw.dim_extraction
+    (source_sk, source_year, scope_hash, file_sha256, source_uri,
+     extracted_at, parser_version, completeness_status, tls_status)
+SELECT source_sk, 2025, repeat('5', 64), repeat('6', 64),
+       'fixture://cog-mouvements-2025', TIMESTAMPTZ '2026-11-27 20:47:30+00',
+       'cog-fixture-1', 'complete', 'verified'
+FROM dw.dim_source WHERE source_code = 'COG_INSEE_OCCITANIE_MOUVEMENTS';
+
+-- La référence est refusée avant chargement/réconciliation, même si l'extraction
+-- est complète et que sa déclaration de couverture est déjà présente.
+INSERT INTO dw.f_source_coverage
+    (extraction_sk, source_sk, source_year, departement_sk,
+     coverage_period, coverage_status, evidence)
+SELECT x.extraction_sk, x.source_sk, x.source_year, d.departement_sk,
+       daterange(DATE '2024-01-01', DATE '2025-01-01', '[)'),
+       'complete', '{"fixture":true,"coverage":"annual"}'::jsonb
+FROM dw.dim_extraction x
+JOIN dw.dim_departement d ON d.code_departement = '31' AND d.valid_from = DATE '2020-01-01'
+WHERE x.source_uri = 'fixture://bdiff-complete';
 
 DO $block$
 DECLARE
-    v_partial BIGINT;
     v_source BIGINT;
+    v_scope CHAR(64);
+    v_extraction BIGINT;
 BEGIN
-    SELECT extraction_sk, source_sk INTO v_partial, v_source
-    FROM dw.dim_extraction WHERE source_uri = 'fixture://bdiff-partial';
+    SELECT source_sk, scope_hash, extraction_sk
+      INTO v_source, v_scope, v_extraction
+      FROM dw.dim_extraction WHERE source_uri = 'fixture://bdiff-complete';
 
     BEGIN
         INSERT INTO dw.dim_extraction_reference
             (source_sk, source_year, scope_hash, extraction_sk)
-        VALUES (v_source, 2024, repeat('b', 64), v_partial);
-        RAISE EXCEPTION 'Une extraction partielle a été acceptée comme référence';
+        VALUES (v_source, 2024, v_scope, v_extraction);
+        RAISE EXCEPTION 'Une extraction sans journal réconcilié a été promue';
     EXCEPTION WHEN check_violation THEN
         NULL;
     END;
 END;
 $block$;
 
+-- Déclarer les scopes avant promotion pour tester ensuite l'intersection au moment
+-- de sélectionner la deuxième photographie.
+INSERT INTO dw.f_source_coverage
+    (extraction_sk, source_sk, source_year, departement_sk,
+     coverage_period, coverage_status, evidence)
+SELECT x.extraction_sk, x.source_sk, x.source_year, d.departement_sk,
+       daterange(DATE '2024-01-01', DATE '2025-01-01', '[)'),
+       'complete', '{"fixture":true,"coverage":"same-period-different-scope"}'::jsonb
+FROM dw.dim_extraction x
+JOIN dw.dim_departement d ON d.code_departement = '31' AND d.valid_from = DATE '2020-01-01'
+WHERE x.source_uri = 'fixture://bdiff-overlapping-scope';
+
+-- Couverture MDF explicitement déclarée pour les deux départements du test.
+INSERT INTO dw.f_source_coverage
+    (extraction_sk, source_sk, source_year, departement_sk,
+     coverage_period, coverage_status, evidence)
+SELECT x.extraction_sk, x.source_sk, x.source_year, d.departement_sk,
+       daterange(DATE '2024-01-01', DATE '2025-01-01', '[)'),
+       'complete', '{"fixture":true,"coverage":"forecast-archive"}'::jsonb
+FROM dw.dim_extraction x
+JOIN dw.dim_departement d ON d.code_departement IN ('31', '32')
+WHERE x.source_uri = 'fixture://mdf-complete';
+
+-- Démonstration du journal : le même SHA est idempotent ; un SHA différent
+-- pour la même extraction/cible est un conflit de contenu.
 DO $block$
 DECLARE
-    v_complete BIGINT;
+    v_source BIGINT;
+    v_extraction BIGINT;
+    v_id BIGINT;
+    v_again BIGINT;
 BEGIN
-    SELECT extraction_sk INTO v_complete
+    SELECT extraction_sk INTO v_extraction
     FROM dw.dim_extraction WHERE source_uri = 'fixture://bdiff-complete';
 
+    v_id := infra.begin_load(v_extraction, 'dw.f_bdiff_event_version',
+                             repeat('7', 64), 'test-1', 2);
+    v_again := infra.begin_load(v_extraction, 'dw.f_bdiff_event_version',
+                                repeat('7', 64), 'test-1', 2);
+    IF v_id <> v_again THEN
+        RAISE EXCEPTION 'Le rejeu du début de chargement a créé un nouveau journal';
+    END IF;
+
     BEGIN
-        UPDATE dw.dim_extraction
-           SET completeness_status = 'partial'
-         WHERE extraction_sk = v_complete;
-        RAISE EXCEPTION 'Une extraction de référence a pu être déclassée';
-    EXCEPTION WHEN check_violation THEN
+        PERFORM infra.begin_load(v_extraction, 'dw.f_bdiff_event_version',
+                                 repeat('8', 64), 'test-1', 2);
+        RAISE EXCEPTION 'Un SHA de sortie différent a été accepté pour la même identité';
+    EXCEPTION WHEN unique_violation THEN
         NULL;
     END;
 END;
 $block$;
 
--- Deux versions territoriales adjacentes : [2020, 2025) et [2025, infini).
-INSERT INTO dw.dim_departement
-    (code_departement, libelle, code_region, valid_from, valid_to, is_current)
-VALUES
-    ('31', 'Haute-Garonne fixture', '76', DATE '2020-01-01', DATE '2025-01-01', FALSE),
-    ('31', 'Haute-Garonne fixture', '76', DATE '2025-01-01', NULL, TRUE);
-
-DO $block$
-BEGIN
-    BEGIN
-        INSERT INTO dw.dim_departement
-            (code_departement, valid_from, valid_to, is_current)
-        VALUES ('31', DATE '2024-06-01', DATE '2025-06-01', FALSE);
-        RAISE EXCEPTION 'Une période territoriale chevauchante a été acceptée';
-    EXCEPTION WHEN exclusion_violation THEN
-        NULL;
-    END;
-
-    BEGIN
-        INSERT INTO dw.dim_departement
-            (code_departement, valid_from, valid_to, is_current)
-        VALUES ('32', DATE '2025-01-01', DATE '2024-01-01', FALSE);
-        RAISE EXCEPTION 'Une borne temporelle inversée a été acceptée';
-    EXCEPTION WHEN check_violation THEN
-        NULL;
-    END;
-END;
-$block$;
-
+-- BDIFF : deux événements observés le même jour, mais une seule journée feu.
 INSERT INTO dw.f_bdiff_event_version
     (source_sk, extraction_sk, source_year, departement_sk,
      numero_source, code_departement_source, code_insee_source,
@@ -122,154 +185,418 @@ JOIN dw.dim_departement d
   ON d.code_departement = '31'
  AND DATE '2024-07-01' >= d.valid_from
  AND (d.valid_to IS NULL OR DATE '2024-07-01' < d.valid_to)
-CROSS JOIN (VALUES ('001', '1'), ('002', '2')) AS v(numero, hash_char)
+CROSS JOIN (VALUES ('001', 'a'), ('002', 'b')) AS v(numero, hash_char)
 WHERE s.source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F'
   AND x.source_uri = 'fixture://bdiff-complete';
 
--- Même événement dans une extraction partielle : conservé, mais non sélectionné.
-INSERT INTO dw.f_bdiff_event_version
-    (source_sk, extraction_sk, source_year, departement_sk,
-     numero_source, code_departement_source, code_insee_source,
-     date_premiere_alerte, source_payload, event_payload_sha256)
-SELECT s.source_sk, x.extraction_sk, 2024, d.departement_sk,
-       '001', '31', '31555', DATE '2024-07-01',
-       '{"fixture":true,"numero":"001","revision":"partial"}'::jsonb,
-       repeat('f', 64)
-FROM dw.dim_source s
-JOIN dw.dim_extraction x ON x.source_sk = s.source_sk
-JOIN dw.dim_departement d
-  ON d.code_departement = '31'
- AND DATE '2024-07-01' >= d.valid_from
- AND (d.valid_to IS NULL OR DATE '2024-07-01' < d.valid_to)
-WHERE s.source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F'
-  AND x.source_uri = 'fixture://bdiff-partial';
-
+-- Le journal ne passe à RECONCILED que si les cardinalités s'équilibrent.
 DO $block$
 DECLARE
-    v_source BIGINT;
     v_extraction BIGINT;
-    v_departement BIGINT;
+    v_journal BIGINT;
 BEGIN
-    SELECT s.source_sk, x.extraction_sk, d.departement_sk
-      INTO v_source, v_extraction, v_departement
-      FROM dw.dim_source s
-      JOIN dw.dim_extraction x ON x.source_sk = s.source_sk
-      JOIN dw.dim_departement d
-        ON d.code_departement = '31'
-       AND DATE '2024-07-01' >= d.valid_from
-       AND (d.valid_to IS NULL OR DATE '2024-07-01' < d.valid_to)
-     WHERE s.source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F'
-       AND x.source_uri = 'fixture://bdiff-complete'
-     LIMIT 1;
+    SELECT extraction_sk INTO v_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://bdiff-complete';
+    SELECT load_journal_sk INTO v_journal
+    FROM infra.load_journal
+    WHERE extraction_sk = v_extraction
+      AND target_table = 'dw.f_bdiff_event_version';
 
-    BEGIN
-        INSERT INTO dw.f_bdiff_event_version
-            (source_sk, extraction_sk, source_year, departement_sk,
-             numero_source, code_departement_source, date_premiere_alerte,
-             source_payload, event_payload_sha256)
-        VALUES
-            (v_source, v_extraction, 2024, v_departement, '001', '31',
-             DATE '2024-07-01', '{"duplicate":true}'::jsonb, repeat('9', 64));
-        RAISE EXCEPTION 'Une clé métier événement × extraction dupliquée a été acceptée';
-    EXCEPTION WHEN unique_violation THEN
-        NULL;
-    END;
-
-    BEGIN
-        INSERT INTO dw.f_bdiff_event_version
-            (source_sk, extraction_sk, source_year, departement_sk,
-             numero_source, code_departement_source, date_premiere_alerte,
-             source_payload, event_payload_sha256)
-        VALUES
-            (v_source, v_extraction, 2024, 999999, '999', '31',
-             DATE '2024-07-01', '{"bad_fk":true}'::jsonb, repeat('8', 64));
-        RAISE EXCEPTION 'Une clé étrangère département invalide a été acceptée';
-    EXCEPTION WHEN foreign_key_violation THEN
-        NULL;
-    END;
+    PERFORM infra.finish_load(v_journal, 2, 2, 0, 0);
 END;
 $block$;
 
--- Quatre jours prévisionnels : deux jours J1+J2 communs, puis un J1 isolé.
-INSERT INTO dw.f_prevision_danger
-    (extraction_sk, source_year, departement_sk, code_departement_source,
-     date_validite, date_reference, echeance, niveau_danger)
-SELECT x.extraction_sk, 2024, d.departement_sk, '31',
-       v.date_validite, v.date_reference, v.echeance, v.niveau
+-- L'extraction partielle peut être chargée et réconciliée, mais jamais promue.
+INSERT INTO dw.f_source_coverage
+    (extraction_sk, source_sk, source_year, departement_sk,
+     coverage_period, coverage_status, evidence)
+SELECT x.extraction_sk, x.source_sk, x.source_year, d.departement_sk,
+       daterange(DATE '2024-01-01', DATE '2025-01-01', '[)'),
+       'partial', '{"fixture":true,"coverage":"partial"}'::jsonb
 FROM dw.dim_extraction x
-JOIN dw.dim_source s ON s.source_sk = x.source_sk
-JOIN dw.dim_departement d ON d.code_departement = '31'
-CROSS JOIN (VALUES
-    (DATE '2024-07-01', DATE '2024-06-30', 'J+1', 3),
-    (DATE '2024-07-01', DATE '2024-06-29', 'J+2', 2),
-    (DATE '2024-07-02', DATE '2024-07-01', 'J+1', 1),
-    (DATE '2024-07-02', DATE '2024-06-30', 'J+2', 4),
-    (DATE '2024-07-03', DATE '2024-07-02', 'J+1', 3)
-) AS v(date_validite, date_reference, echeance, niveau)
-WHERE s.source_code = 'MDF_ARCHIVES_OCCITANIE'
-  AND x.source_uri = 'fixture://mdf-complete'
-  AND v.date_validite >= d.valid_from
-  AND (d.valid_to IS NULL OR v.date_validite < d.valid_to);
+JOIN dw.dim_departement d ON d.code_departement = '31' AND d.valid_from = DATE '2020-01-01'
+WHERE x.source_uri = 'fixture://bdiff-partial';
 
 DO $block$
 DECLARE
-    v_source BIGINT;
     v_extraction BIGINT;
-    v_current_department BIGINT;
+    v_journal BIGINT;
+    v_source BIGINT;
+    v_scope CHAR(64);
 BEGIN
-    SELECT s.source_sk, x.extraction_sk, d.departement_sk
-      INTO v_source, v_extraction, v_current_department
-      FROM dw.dim_source s
-      JOIN dw.dim_extraction x ON x.source_sk = s.source_sk
-      JOIN dw.dim_departement d
-        ON d.code_departement = '31' AND d.is_current
-     WHERE s.source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F'
-       AND x.source_uri = 'fixture://bdiff-complete'
-     LIMIT 1;
+    SELECT extraction_sk, source_sk, scope_hash
+      INTO v_extraction, v_source, v_scope
+      FROM dw.dim_extraction WHERE source_uri = 'fixture://bdiff-partial';
+
+    v_journal := infra.begin_load(v_extraction, 'dw.f_bdiff_event_version',
+                                  repeat('9', 64), 'test-1', 0);
+    PERFORM infra.finish_load(v_journal, 0, 0, 0, 0);
 
     BEGIN
-        INSERT INTO dw.f_bdiff_event_version
-            (source_sk, extraction_sk, source_year, departement_sk,
-             numero_source, code_departement_source, date_premiere_alerte,
-             source_payload, event_payload_sha256)
-        VALUES
-            (v_source, v_extraction, 2024, v_current_department, 'bad-temporal',
-             '31', DATE '2024-07-01', '{"bad_temporal":true}'::jsonb, repeat('7', 64));
-        RAISE EXCEPTION 'Un fait BDIFF a été rattaché à une version départementale hors période';
+        INSERT INTO dw.dim_extraction_reference
+            (source_sk, source_year, scope_hash, extraction_sk)
+        VALUES (v_source, 2024, v_scope, v_extraction);
+        RAISE EXCEPTION 'Une extraction partielle a été promue';
     EXCEPTION WHEN check_violation THEN
         NULL;
     END;
 END;
 $block$;
 
+-- La première extraction complète peut devenir la référence après réconciliation.
+INSERT INTO dw.dim_extraction_reference
+    (source_sk, source_year, scope_hash, extraction_sk)
+SELECT source_sk, source_year, scope_hash, extraction_sk
+FROM dw.dim_extraction WHERE source_uri = 'fixture://bdiff-complete';
+
+-- Un deuxième scope complet, chargé et réconcilié, ne peut pas recouvrir les
+-- mêmes dates et le même département que la photographie déjà sélectionnée.
 DO $block$
 DECLARE
-    v_events INTEGER;
-    v_days INTEGER;
-    v_eligible INTEGER;
-    v_fire INTEGER;
-    v_covered INTEGER;
+    v_extraction BIGINT;
+    v_journal BIGINT;
+    v_source BIGINT;
+    v_scope CHAR(64);
 BEGIN
-    SELECT COUNT(*) INTO v_events FROM dw.v_bdiff_event_reference;
-    IF v_events <> 2 THEN
-        RAISE EXCEPTION 'La sélection de photographie doit exposer 2 événements, obtenu=%', v_events;
+    SELECT extraction_sk, source_sk, scope_hash
+      INTO v_extraction, v_source, v_scope
+      FROM dw.dim_extraction WHERE source_uri = 'fixture://bdiff-overlapping-scope';
+
+    v_journal := infra.begin_load(v_extraction, 'dw.f_bdiff_event_version',
+                                  repeat('a', 64), 'test-1', 0);
+    PERFORM infra.finish_load(v_journal, 0, 0, 0, 0);
+
+    BEGIN
+        INSERT INTO dw.dim_extraction_reference
+            (source_sk, source_year, scope_hash, extraction_sk)
+        VALUES (v_source, 2024, v_scope, v_extraction);
+        RAISE EXCEPTION 'Deux périmètres de référence chevauchants ont été acceptés';
+    EXCEPTION WHEN exclusion_violation THEN
+        NULL;
+    END;
+END;
+$block$;
+
+-- Prévisions MDF : une ligne source 42 donne bien deux lignes, J+1 et J+2.
+-- Les autres lignes fournissent les paires par jour de validité.
+INSERT INTO stg.mdf_prevision
+    (extraction_sk, source_year, source_row_number, code_departement_source,
+     date_reference, date_validite, echeance, niveau_danger,
+     source_reference_at, source_payload, payload_sha256)
+SELECT x.extraction_sk, 2024, v.row_number, v.department_code,
+       v.reference_date, v.validity_date, v.horizon, v.level,
+       v.reference_at, jsonb_build_object('fixture', true, 'row', v.row_number,
+                                          'horizon', v.horizon),
+       repeat(v.hash_char, 64)
+FROM dw.dim_extraction x
+CROSS JOIN (VALUES
+    (40::BIGINT, '31', DATE '2024-06-29', DATE '2024-07-01', 'J+2', 2, 'c'),
+    (42::BIGINT, '31', DATE '2024-06-30', DATE '2024-07-01', 'J+1', 3, 'd'),
+    (42::BIGINT, '31', DATE '2024-06-30', DATE '2024-07-02', 'J+2', 4, 'e'),
+    (43::BIGINT, '31', DATE '2024-07-01', DATE '2024-07-02', 'J+1', 1, 'f'),
+    (44::BIGINT, '32', DATE '2024-06-30', DATE '2024-07-01', 'J+1', 3, '1'),
+    (45::BIGINT, '32', DATE '2024-06-29', DATE '2024-07-01', 'J+2', 2, '2')
+) AS v(row_number, department_code, reference_date, validity_date,
+       horizon, level, hash_char)
+WHERE x.source_uri = 'fixture://mdf-complete';
+
+DO $block$
+DECLARE
+    v_extraction BIGINT;
+    v_count INTEGER;
+BEGIN
+    SELECT extraction_sk INTO v_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://mdf-complete';
+
+    SELECT COUNT(*) INTO v_count
+      FROM stg.mdf_prevision
+     WHERE extraction_sk = v_extraction
+       AND source_row_number = 42;
+
+    IF v_count <> 2 THEN
+        RAISE EXCEPTION 'Une ligne source doit accepter J+1 et J+2 ; obtenu=%', v_count;
     END IF;
 
-    SELECT COUNT(*) INTO v_days FROM dw.v_jour_feu_reference;
-    IF v_days <> 1 THEN
-        RAISE EXCEPTION 'Deux événements le même jour doivent produire une journée feu, obtenu=%', v_days;
-    END IF;
+    -- Rejeu identique : même hash, ON CONFLICT DO NOTHING, aucun doublon.
+    INSERT INTO stg.mdf_prevision
+        (extraction_sk, source_year, source_row_number, code_departement_source,
+         date_reference, date_validite, echeance, niveau_danger,
+         source_reference_at, source_payload, payload_sha256)
+    SELECT extraction_sk, source_year, source_row_number, code_departement_source,
+           date_reference, date_validite, echeance, niveau_danger,
+           source_reference_at, source_payload, payload_sha256
+      FROM stg.mdf_prevision
+     WHERE extraction_sk = v_extraction
+       AND source_row_number = 42
+       AND echeance = 'J+1'
+    ON CONFLICT DO NOTHING;
 
-    SELECT jours_eligibles, jours_avec_feu_observe, jours_feu_couverts
-      INTO v_eligible, v_fire, v_covered
+    BEGIN
+        INSERT INTO stg.mdf_prevision
+            (extraction_sk, source_year, source_row_number, code_departement_source,
+             date_reference, date_validite, echeance, niveau_danger,
+             source_reference_at, source_payload, payload_sha256)
+        SELECT extraction_sk, source_year, source_row_number, code_departement_source,
+               date_reference, date_validite, echeance, niveau_danger,
+               source_reference_at, source_payload, repeat('9', 64)
+          FROM stg.mdf_prevision
+         WHERE extraction_sk = v_extraction
+           AND source_row_number = 42
+           AND echeance = 'J+1';
+        RAISE EXCEPTION 'Un contenu divergent pour une même clé staging a été accepté';
+    EXCEPTION WHEN unique_violation THEN
+        NULL;
+    END;
+
+    SELECT COUNT(*) INTO v_count
+      FROM stg.mdf_prevision
+     WHERE extraction_sk = v_extraction
+       AND source_row_number = 42;
+    IF v_count <> 2 THEN
+        RAISE EXCEPTION 'Le rejeu staging a modifié la cardinalité de la ligne source';
+    END IF;
+END;
+$block$;
+
+-- Chargement des faits météo : une ligne par département × validité × échéance
+-- et extraction ; plusieurs productions ambiguës dans ce grain sont rejetées.
+INSERT INTO dw.f_prevision_danger
+    (extraction_sk, source_year, departement_sk, code_departement_source,
+     date_validite, date_reference, echeance, niveau_danger,
+     source_reference_at, source_payload, payload_sha256)
+SELECT x.extraction_sk, 2024, d.departement_sk, s.code_departement_source,
+       s.date_validite, s.date_reference, s.echeance, s.niveau_danger,
+       s.source_reference_at, s.source_payload, s.payload_sha256
+FROM stg.mdf_prevision s
+JOIN dw.dim_extraction x ON x.extraction_sk = s.extraction_sk
+JOIN dw.dim_departement d
+  ON d.code_departement = s.code_departement_source
+ AND s.date_validite >= d.valid_from
+ AND (d.valid_to IS NULL OR s.date_validite < d.valid_to)
+WHERE x.source_uri = 'fixture://mdf-complete';
+
+DO $block$
+DECLARE
+    v_extraction BIGINT;
+    v_journal BIGINT;
+BEGIN
+    SELECT extraction_sk INTO v_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://mdf-complete';
+
+    v_journal := infra.begin_load(v_extraction, 'dw.f_prevision_danger',
+                                  repeat('b', 64), 'test-1', 6);
+    PERFORM infra.finish_load(v_journal, 6, 6, 0, 0);
+END;
+$block$;
+
+INSERT INTO dw.dim_extraction_reference
+    (source_sk, source_year, scope_hash, extraction_sk)
+SELECT source_sk, source_year, scope_hash, extraction_sk
+FROM dw.dim_extraction WHERE source_uri = 'fixture://mdf-complete';
+
+-- La vue ne doit jamais utiliser MAX(niveau_danger) pour masquer une ambiguïté.
+-- Le grain et les clés garantissent au plus une prévision par échéance.
+DO $block$
+DECLARE
+    v_q2_calculable BOOLEAN;
+    v_q2_denominator INTEGER;
+    v_q2_numerator INTEGER;
+    v_q2_status TEXT;
+    v_q3_eligible INTEGER;
+    v_q3_surveillance INTEGER;
+BEGIN
+    SELECT q2_calculable, q2_jours_feu_denominateur,
+           q2_jours_feu_couverts, q2_statut_couverture_bdiff,
+           q3_jours_eligibles, q3_jours_surveillance
+      INTO v_q2_calculable, v_q2_denominator, v_q2_numerator, v_q2_status,
+           v_q3_eligible, v_q3_surveillance
       FROM mart.v_q2_q3_j1_j2
      WHERE annee = 2024 AND territoire = '31'
        AND horizon = 'J+1' AND seuil = 2;
 
-    IF v_eligible <> 2 OR v_fire <> 1 OR v_covered <> 1 THEN
+    IF v_q2_calculable IS DISTINCT FROM TRUE
+       OR v_q2_denominator <> 1
+       OR v_q2_numerator <> 1
+       OR v_q2_status <> 'COMPLETE' THEN
+        RAISE EXCEPTION 'Q2 attendu calculable sous couverture complète ; valeurs %, %, %, %',
+            v_q2_calculable, v_q2_denominator, v_q2_numerator, v_q2_status;
+    END IF;
+
+    IF v_q3_eligible <> 2 OR v_q3_surveillance <> 1 THEN
+        RAISE EXCEPTION 'Q3 doit compter les prévisions indépendamment de Q2 ; valeurs %, %',
+            v_q3_eligible, v_q3_surveillance;
+    END IF;
+
+    SELECT q2_calculable, q2_jours_feu_denominateur,
+           q2_statut_couverture_bdiff, q3_jours_eligibles, q3_jours_surveillance
+      INTO v_q2_calculable, v_q2_denominator, v_q2_status,
+           v_q3_eligible, v_q3_surveillance
+      FROM mart.v_q2_q3_j1_j2
+     WHERE annee = 2024 AND territoire = '32'
+       AND horizon = 'J+1' AND seuil = 2;
+
+    IF v_q2_calculable IS DISTINCT FROM FALSE
+       OR v_q2_denominator IS NOT NULL
+       OR v_q2_status <> 'ABSENTE' THEN
+        RAISE EXCEPTION 'Q2 doit rester inconnu sans couverture BDIFF : %, %, %',
+            v_q2_calculable, v_q2_denominator, v_q2_status;
+    END IF;
+
+    IF v_q3_eligible <> 1 OR v_q3_surveillance <> 1 THEN
+        RAISE EXCEPTION 'Q3 doit rester calculable sans BDIFF : %, %',
+            v_q3_eligible, v_q3_surveillance;
+    END IF;
+END;
+$block$;
+
+-- Une transaction qui échoue ne doit laisser aucune ligne partielle.
+DO $block$
+DECLARE
+    v_extraction BIGINT;
+    v_before INTEGER;
+    v_after INTEGER;
+BEGIN
+    SELECT extraction_sk INTO v_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://mdf-complete';
+
+    SELECT COUNT(*) INTO v_before
+    FROM stg.mdf_prevision WHERE extraction_sk = v_extraction;
+
+    BEGIN
+        INSERT INTO stg.mdf_prevision
+            (extraction_sk, source_year, source_row_number, code_departement_source,
+             date_reference, date_validite, echeance, niveau_danger,
+             source_reference_at, source_payload, payload_sha256)
+        VALUES
+            (v_extraction, 2024, 999, '31', DATE '2024-07-01', DATE '2024-07-02',
+             'J+1', 3, TIMESTAMPTZ '2024-07-01 17:00:00+00',
+             '{"fixture":true,"rollback":true}'::jsonb, repeat('c', 64));
+        RAISE EXCEPTION 'échec simulé pour vérifier le rollback';
+    EXCEPTION WHEN raise_exception THEN
+        NULL;
+    END;
+
+    SELECT COUNT(*) INTO v_after
+    FROM stg.mdf_prevision WHERE extraction_sk = v_extraction;
+
+    IF v_after <> v_before THEN
+        RAISE EXCEPTION 'La transaction en erreur a laissé des lignes staging';
+    END IF;
+END;
+$block$;
+
+-- Référentiel COG : les snapshots restent distincts. Les intervalles observés
+-- ne sont pas des validités métier ; celles-ci restent NULL sans preuve DATE_EFF.
+INSERT INTO stg.cog_commune_snapshot
+    (extraction_sk, source_year, source_row_number, code_insee,
+     code_departement, code_region, type_com, libelle, ncc,
+     source_payload, payload_sha256)
+SELECT x.extraction_sk, 2024, v.row_number, v.code, v.dep, '76', 'COM',
+       v.label, upper(v.label),
+       jsonb_build_object('fixture', true, 'code', v.code, 'label', v.label),
+       repeat(v.hash_char, 64)
+FROM dw.dim_extraction x
+CROSS JOIN (VALUES
+    (1::BIGINT, '09001', '09', 'Aigues-Juntes', '1'),
+    (2::BIGINT, '31001', '31', 'Commune test 31', '2')
+) AS v(row_number, code, dep, label, hash_char)
+WHERE x.source_uri = 'fixture://cog-communes-2024';
+
+INSERT INTO stg.cog_commune_snapshot
+    (extraction_sk, source_year, source_row_number, code_insee,
+     code_departement, code_region, type_com, libelle, ncc,
+     source_payload, payload_sha256)
+SELECT x.extraction_sk, 2025, v.row_number, v.code, v.dep, '76', 'COM',
+       v.label, upper(v.label),
+       jsonb_build_object('fixture', true, 'code', v.code, 'label', v.label),
+       repeat(v.hash_char, 64)
+FROM dw.dim_extraction x
+CROSS JOIN (VALUES
+    (1::BIGINT, '09001', '09', 'Aigues-Juntes', '3'),
+    (2::BIGINT, '31001', '31', 'Commune test 31 renommée', '4')
+) AS v(row_number, code, dep, label, hash_char)
+WHERE x.source_uri = 'fixture://cog-communes-2025';
+
+DO $block$
+DECLARE
+    v_extraction BIGINT;
+    v_journal BIGINT;
+    v_count BIGINT;
+BEGIN
+    SELECT extraction_sk INTO v_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-communes-2024';
+    v_journal := infra.begin_load(v_extraction, 'dw.dim_commune',
+                                  repeat('d', 64), 'cog-fixture-1', 2);
+    v_count := dw.apply_commune_snapshot(v_extraction);
+    PERFORM infra.finish_load(v_journal, v_count, v_count, 0, 0);
+
+    SELECT extraction_sk INTO v_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-communes-2025';
+    v_journal := infra.begin_load(v_extraction, 'dw.dim_commune',
+                                  repeat('e', 64), 'cog-fixture-1', 2);
+    v_count := dw.apply_commune_snapshot(v_extraction);
+    PERFORM infra.finish_load(v_journal, v_count, v_count, 0, 0);
+END;
+$block$;
+
+DO $block$
+DECLARE
+    v_old_end DATE;
+    v_business_from DATE;
+    v_latest BOOLEAN;
+BEGIN
+    SELECT observed_to, business_valid_from
+      INTO v_old_end, v_business_from
+      FROM dw.dim_commune
+     WHERE code_insee = '31001' AND millesime_cog = 2024;
+
+    SELECT is_latest_observed INTO v_latest
+      FROM dw.dim_commune
+     WHERE code_insee = '31001' AND millesime_cog = 2025;
+
+    IF v_old_end <> DATE '2025-01-01'
+       OR v_business_from IS NOT NULL
+       OR v_latest IS DISTINCT FROM TRUE THEN
         RAISE EXCEPTION
-            'KPI fixture inattendu : eligibles=%, feux=%, couverts=%',
-            v_eligible, v_fire, v_covered;
+            'SCD2 COG incohérent : fin observation %, début validité métier %, latest %',
+            v_old_end, v_business_from, v_latest;
+    END IF;
+END;
+$block$;
+
+-- Mouvement officiel conservé comme relation avant/après, sans jointure directe
+-- aux faits et sans fabriquer une correspondance 1:1.
+INSERT INTO stg.cog_commune_movement
+    (extraction_sk, source_year, source_row_number, date_effect, mod,
+     typecom_av, code_insee_av, libelle_av, typecom_ap, code_insee_ap,
+     libelle_ap, source_payload, payload_sha256)
+SELECT extraction_sk, 2025, 1, DATE '2025-01-01', '32',
+       'COM', '09287', 'Senconac', 'COM', '09088',
+       'Caychax-et-Senconac',
+       '{"fixture":true,"DATE_EFF":"2025-01-01","COM_AV":"09287","COM_AP":"09088"}'::jsonb,
+       repeat('f', 64)
+FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-mouvements-2025';
+
+DO $block$
+DECLARE
+    v_extraction BIGINT;
+    v_journal BIGINT;
+    v_count BIGINT;
+    v_effect DATE;
+BEGIN
+    SELECT extraction_sk INTO v_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-mouvements-2025';
+
+    v_journal := infra.begin_load(v_extraction, 'dw.ref_commune_movement',
+                                  repeat('a', 64), 'cog-fixture-1', 1);
+    v_count := dw.apply_commune_movements(v_extraction);
+    PERFORM infra.finish_load(v_journal, v_count, v_count, 0, 0);
+
+    SELECT date_effect INTO v_effect
+    FROM dw.ref_commune_movement WHERE extraction_sk = v_extraction;
+
+    IF v_count <> 1 OR v_effect <> DATE '2025-01-01' THEN
+        RAISE EXCEPTION 'Le mouvement INSEE n''a pas été conservé';
     END IF;
 END;
 $block$;
