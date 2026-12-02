@@ -116,7 +116,7 @@ class TestRefusEtEchecs(Base):
     def test_journal_illisible_bloque_tout_chargement(self):
         journal = self.zone / "_journal" / "chargements.jsonl"
         journal.parent.mkdir(parents=True)
-        journal.write_text('{"statut": "CHA', encoding="utf-8")
+        journal.write_text('{"statut": "CHA\n', encoding="utf-8")  # ligne terminée mais illisible
         with self.assertRaises(ValueError):
             self.charger()
         self.assertFalse((self.zone / "meteo").exists())
