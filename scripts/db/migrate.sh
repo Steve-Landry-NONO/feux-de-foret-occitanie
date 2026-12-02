@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
 
 if [[ ! -f .env ]]; then
@@ -13,7 +13,7 @@ set -a
 # shellcheck disable=SC1091
 source ./.env
 set +a
-: "\${DATABASE_URL:?DATABASE_URL doit être défini dans .env}"
+: "${DATABASE_URL:?DATABASE_URL doit être défini dans .env}"
 
 command -v psql >/dev/null || { echo "psql est requis." >&2; exit 1; }
 
@@ -34,9 +34,9 @@ SQL
 
 shopt -s nullglob
 migrations=(database/migrations/*.sql)
-(("\${#migrations[@]}" > 0)) || { echo "Aucune migration trouvée." >&2; exit 1; }
+(("${#migrations[@]}" > 0)) || { echo "Aucune migration trouvée." >&2; exit 1; }
 
-for file in "\${migrations[@]}"; do
+for file in "${migrations[@]}"; do
   version="$(basename "$file")"
   checksum="$(hash_file "$file")"
   applied="$(psql "$DATABASE_URL" -At -v ON_ERROR_STOP=1 \
@@ -56,7 +56,7 @@ for file in "\${migrations[@]}"; do
     -v migration_version="$version" \
     -v migration_checksum="$checksum" <<SQL
 BEGIN;
-\\i $file
+\i $file
 INSERT INTO infra.schema_migrations (version, checksum)
 VALUES (:'migration_version', :'migration_checksum');
 COMMIT;
