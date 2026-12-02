@@ -39,6 +39,16 @@ Les liens ci-dessous proviennent de l'[inventaire des sources](docs/sources/inve
 - **Historique du 19 novembre :** [dossier de travail A–F](docs/kpi/atelier-01-2026-11-19.md) · [supports et versions initiales sur Drive](https://drive.google.com/drive/folders/1iMk2890zeldg9ekIcnssBmdgeEZ9YF-J). Le document historique ne remplace pas le rendu calculé.
 - **Dépendances techniques :** [PR n° 32](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/32) (atelier, en revue) et [PR n° 3](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/3) (sources et pipeline, non fusionnée). Le notebook présent dans l'espace enseignant ne peut pas être exécuté sur `main` sans ces dépendances.
 
+## Entrepôt décisionnel — incrément PostgreSQL en cours
+
+Le socle physique est préparé dans la [PR #44](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/44), liée aux tickets #39, #16 et #6. Il propose PostgreSQL 16 local, Docker Compose, migrations SQL versionnées, staging partagé et premiers faits BDIFF / Météo des forêts.
+
+- [Guide de démarrage, migrations et tests](docs/entrepot/README.md)
+- [Dictionnaire physique initial](docs/entrepot/dictionnaire-v0.md)
+- [Contrat staging à valider avec Stéphane](docs/entrepot/contrat-staging.md)
+
+**Statut :** PR en brouillon ; exécution PostgreSQL et chargement réel non encore prouvés. DIM_COMMUNE SCD2 dépend de la PR #30 ; les sources IGN et SDIS restent hors périmètre tant qu'elles ne sont pas disponibles et autorisées.
+
 ## Notre mission
 
 La Haute-Garonne prépare la saison des feux de forêt 2027 avec un risque d'activité comparable ou supérieur à 2026. Le SDIS ne peut pas renforcer toutes les patrouilles partout, tout l'été. Il doit répondre à deux décisions :
