@@ -92,7 +92,31 @@ Contrôles SQL : `dim_date` du 2025-06-03 au 2026-10-07 (255 jours : les périod
 
 1. **Validité départementale avant 2025** : sans preuve officielle d'existence continue des 13 départements en 2024, l'archive 2024 reste en quarantaine. À trancher par Ludovic et la coordination : source de preuve acceptée (par exemple un mouvement ou un référentiel officiel daté) ; le chargeur la consomme déjà via `--referentiel-departements`. **Le référentiel d'essai n'est pas à verser dans une base partagée.**
 2. **MDF-10** : la date de référence reste une hypothèse ; aucun résultat KPI définitif ne doit en dépendre.
-3. **COG** : le Staging COG (PR #49) existe, mais le chargeur COG (`infra.begin_lot`, `register_lot_artifact`, `finish_lot`, `apply_commune_snapshot`, `apply_commune_movements`, migrations 011 et 013) **n'est pas encore écrit** : prochain incrément, après validation de ce premier chargeur.
+3. **COG** : chargeur écrit (voir § 6) ; il dépend du Staging COG (PR #49) et reste à valider avec Ludovic.
 4. **CI** : les tests d'intégration ne tournent pas dans la CI actuelle (pas de service PostgreSQL ni de `psycopg2`). Ils peuvent rejoindre le workflow PostgreSQL de la PR #44 (migrations déjà appliquées) ; modification du workflow à décider avec Ludovic.
 5. **Concurrence** : verrou transactionnel testé séquentiellement seulement, pas par deux processus simultanés.
 6. **Pas de chargement dans une base partagée** : tous les résultats ci-dessus viennent d'une base locale jetable, supprimée après essai.
+
+## 6. Chargeur COG (`scripts/charger_cog_postgresql.py`)
+
+```sh
+python scripts/consolider_cog.py datasets/public/insee_cog_2025/manifest.json --zone-brute data/raw --sortie data/processed/insee_cog
+DATABASE_URL=postgresql://... python scripts/charger_cog_postgresql.py data/processed/insee_cog
+```
+
+Aucun DDL : migrations 011 et 013 de la PR #44. **Le lot est l'unité** : les cinq sorties du manifeste sont enregistrées (`infra.register_lot_artifact`, SHA-256 identique au manifeste), `infra.finish_lot` les déclare conformes, puis `dw.apply_commune_snapshot` (2024 puis 2025) et `dw.apply_commune_movements` s'appliquent dans **une seule transaction**, chaque cible est réconciliée (`infra.finish_load`) et `infra.mark_lot_applied` clôt le lot. Une erreur sur une cible annule les trois ; l'échec est journalisé ensuite (`infra.record_load_failure`) dans une transaction séparée, d'où l'identité d'extraction validée avant. Les artefacts départements et écarts sont contrôlés (SHA, effectifs) mais **hors DW** (arbitrage de la PR #44).
+
+| Choix | Détail | À confirmer |
+|---|---|---|
+| Identité des 3 extractions | `COG_INSEE_OCCITANIE_COMMUNES` 2024 et 2025, `COG_INSEE_OCCITANIE_MOUVEMENTS` 2025 ; `file_sha256` = SHA-256 du CSV source de Maeva ; `scope_hash` canonique par source ; `extracted_at` = `date_collecte_utc` du manifeste ; `tls_status` = `unknown` | Ludovic |
+| Lot | `source_code` = `COG_INSEE_OCCITANIE`, `manifest_sha256` = SHA-256 du manifeste de Maeva (déclaré, non promu), `expected_artifacts` = les cinq SHA du manifeste | Ludovic |
+| Complétude | les trois extractions sont déclarées `complete` parce que le Staging a vérifié : 13 départements par millésime, effectifs égaux au manifeste, écarts égaux à leur recalcul. La complétude des mouvements est celle de la règle de sélection de la collecte (non revérifiée contre l'INSEE) | Maeva, Chantal |
+| Lot déjà appliqué | aucune écriture, mais contenu recomparé au staging en base : une différence bloque (`CONFLIT_DE_CONTENU`) | Ludovic |
+| Millésimes | uniquement 2024 puis 2025 (contraintes de la migration 011) ; tout autre lot est refusé | Ludovic |
+| Validité métier | aucune : `snapshot_only`, `business_valid_from/to` NULL ; `observed_to` du snapshot 2024 = 2025-01-01 posé par la fonction de Ludovic | Ludovic |
+
+Tests : `tests/test_charger_cog_postgresql.py`, 18 tests (8 sans base, 10 d'intégration), tous OK sur PostgreSQL 16 jetable (migrations 001 à 014, commit `959db40`) : lot appliqué en une transaction (29 communes, 4 mouvements, 3 extractions, 5 artefacts, 3 journaux `RECONCILED`), artefacts départements et écarts enregistrés sans cible, codes texte et périodes d'observation, rejeu `DEJA_APPLIQUE` sans écriture, contenu modifié sous un lot appliqué bloqué, **erreur après le snapshot 2024 : tout annulé** (0 ligne `stg`/`dw`, 0 lot, 3 journaux `FAILED`) puis reprise aboutie, application hors lot refusée par la base.
+
+**Lot réel** (PR #30, collecte du 27/11/2026, base locale jetable supprimée) : `dw.dim_commune` 4 453 (2024) et 4 446 (2025), 4 446 `is_latest_observed`, snapshot 2024 clos au 2025-01-01 ; 26 mouvements du 2024-03-04 au 2025-01-01 (14 extrémités `COM`, 12 `COMD`) ; 15 écarts enregistrés ; journaux `RECONCILED` ×3 sans conflit ; lot `APPLIED` ; rejeu `DEJA_APPLIQUE`. La commune disparue `09287` reste dans le snapshot 2024 (observée jusqu'au 2025-01-01) et n'existe pas en 2025.
+
+**Limites** : mouvements non recoupés avec les écarts ; raccords annuel et à date non matérialisés (le chargement ne fait que conserver les relations et leur date d'effet) ; tests d'intégration hors CI actuelle ; verrou testé séquentiellement ; base locale jetable uniquement.
