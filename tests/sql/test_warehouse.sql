@@ -546,6 +546,111 @@ CROSS JOIN (VALUES
 ) AS v(row_number, code, dep, label, hash_char)
 WHERE x.source_uri = 'fixture://cog-communes-2025';
 
+-- Mouvement officiel conservé comme relation avant/après, sans jointure directe
+-- aux faits et sans fabriquer une correspondance 1:1.
+INSERT INTO stg.cog_commune_movement
+    (extraction_sk, source_year, source_row_number, date_effect, mod,
+     typecom_av, code_insee_av, libelle_av, typecom_ap, code_insee_ap,
+     libelle_ap, source_payload, payload_sha256)
+SELECT extraction_sk, 2025, 1, DATE '2025-01-01', '32',
+       'COM', '09287', 'Senconac', 'COM', '09088',
+       'Caychax-et-Senconac',
+       '{"fixture":true,"DATE_EFF":"2025-01-01","COM_AV":"09287","COM_AP":"09088"}'::jsonb,
+       repeat('f', 64)
+FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-mouvements-2025';
+
+DO $block$
+DECLARE
+    v_extraction BIGINT;
+    v_journal BIGINT;
+    v_count BIGINT;
+    v_effect DATE;
+    v_lot BIGINT;
+    v_lot_status TEXT;
+BEGIN
+    SELECT extraction_sk INTO v_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-mouvements-2025';
+
+    v_journal := infra.begin_load(v_extraction, 'dw.ref_commune_movement',
+                                  repeat('a', 64), 'cog-fixture-1', 1);
+    v_count := dw.apply_commune_movements(v_extraction);
+    PERFORM infra.finish_load(v_journal, v_count, v_count, 0, 0);
+
+    SELECT date_effect INTO v_effect
+    FROM dw.ref_commune_movement WHERE extraction_sk = v_extraction;
+
+    SELECT load_lot_sk INTO v_lot
+    FROM infra.load_lot WHERE source_code = 'COG_INSEE_OCCITANIE_LOT';
+    PERFORM infra.mark_lot_applied(v_lot);
+
+    SELECT status INTO v_lot_status
+    FROM infra.load_lot WHERE load_lot_sk = v_lot;
+
+    IF v_count <> 1 OR v_effect <> DATE '2025-01-01'
+       OR v_lot_status <> 'APPLIED' THEN
+        RAISE EXCEPTION 'Le mouvement INSEE ou la publication atomique du lot COG a échoué';
+    END IF;
+END;
+$block$;
+
+-- Le lot COG n'est publiable qu'après conformité des cinq sorties du manifeste.
+DO $block$
+DECLARE
+    v_lot BIGINT;
+    v_extraction_2024 BIGINT;
+    v_extraction_2025 BIGINT;
+    v_extraction_mvt BIGINT;
+    v_expected JSONB := jsonb_build_object(
+        'occitanie_communes_2024.csv', repeat('a', 64),
+        'occitanie_communes_2025.csv', repeat('b', 64),
+        'occitanie_departements_2025.csv', repeat('c', 64),
+        'mouvements_communes_2024_2025.csv', repeat('d', 64),
+        'ecarts_communes_2024_2025.csv', repeat('e', 64)
+    );
+BEGIN
+    SELECT extraction_sk INTO v_extraction_2024
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-communes-2024';
+    SELECT extraction_sk INTO v_extraction_2025
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-communes-2025';
+    SELECT extraction_sk INTO v_extraction_mvt
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-mouvements-2025';
+
+    v_lot := infra.begin_lot(
+        'COG_INSEE_OCCITANIE_LOT', repeat('9', 64), repeat('8', 64), v_expected
+    );
+
+    PERFORM infra.register_lot_artifact(
+        v_lot, 'occitanie_communes_2024.csv', repeat('a', 64), 2,
+        'CONFORME', v_extraction_2024, 'dw.dim_commune'
+    );
+    PERFORM infra.register_lot_artifact(
+        v_lot, 'occitanie_communes_2025.csv', repeat('b', 64), 2,
+        'CONFORME', v_extraction_2025, 'dw.dim_commune'
+    );
+    PERFORM infra.register_lot_artifact(
+        v_lot, 'occitanie_departements_2025.csv', repeat('c', 64), 13,
+        'CONFORME', NULL, NULL
+    );
+    PERFORM infra.register_lot_artifact(
+        v_lot, 'mouvements_communes_2024_2025.csv', repeat('d', 64), 1,
+        'CONFORME', v_extraction_mvt, 'dw.ref_commune_movement'
+    );
+
+    BEGIN
+        PERFORM infra.finish_lot(v_lot);
+        RAISE EXCEPTION 'Un lot COG incomplet a été publié';
+    EXCEPTION WHEN check_violation THEN
+        NULL;
+    END;
+
+    PERFORM infra.register_lot_artifact(
+        v_lot, 'ecarts_communes_2024_2025.csv', repeat('e', 64), 1,
+        'CONFORME', NULL, NULL
+    );
+    PERFORM infra.finish_lot(v_lot);
+END;
+$block$;
+
 DO $block$
 DECLARE
     v_extraction BIGINT;
@@ -593,42 +698,7 @@ BEGIN
 END;
 $block$;
 
--- Mouvement officiel conservé comme relation avant/après, sans jointure directe
--- aux faits et sans fabriquer une correspondance 1:1.
-INSERT INTO stg.cog_commune_movement
-    (extraction_sk, source_year, source_row_number, date_effect, mod,
-     typecom_av, code_insee_av, libelle_av, typecom_ap, code_insee_ap,
-     libelle_ap, source_payload, payload_sha256)
-SELECT extraction_sk, 2025, 1, DATE '2025-01-01', '32',
-       'COM', '09287', 'Senconac', 'COM', '09088',
-       'Caychax-et-Senconac',
-       '{"fixture":true,"DATE_EFF":"2025-01-01","COM_AV":"09287","COM_AP":"09088"}'::jsonb,
-       repeat('f', 64)
-FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-mouvements-2025';
 
-DO $block$
-DECLARE
-    v_extraction BIGINT;
-    v_journal BIGINT;
-    v_count BIGINT;
-    v_effect DATE;
-BEGIN
-    SELECT extraction_sk INTO v_extraction
-    FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-mouvements-2025';
-
-    v_journal := infra.begin_load(v_extraction, 'dw.ref_commune_movement',
-                                  repeat('a', 64), 'cog-fixture-1', 1);
-    v_count := dw.apply_commune_movements(v_extraction);
-    PERFORM infra.finish_load(v_journal, v_count, v_count, 0, 0);
-
-    SELECT date_effect INTO v_effect
-    FROM dw.ref_commune_movement WHERE extraction_sk = v_extraction;
-
-    IF v_count <> 1 OR v_effect <> DATE '2025-01-01' THEN
-        RAISE EXCEPTION 'Le mouvement INSEE n''a pas été conservé';
-    END IF;
-END;
-$block$;
 
 
 -- Promotion d'une nouvelle photographie pour le même scope : remplacement atomique
