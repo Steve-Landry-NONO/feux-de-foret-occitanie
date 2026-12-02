@@ -64,3 +64,18 @@ Les commits de correction décrivent l'assistance à la rédaction ; ils ne cert
 **Méthode pour les entrées futures :** consigner date, auteur, fait ou preuve, décision, responsable, échéance, statut et lien vers livrable. Ne jamais inscrire « terminé » pour une tâche dont la preuve manque. Les propositions de la coordination restent « à valider » jusqu'à confirmation de l'équipe.
 
 **Références vérifiées :** [aide à l'export BDIFF](https://bdiff.agriculture.gouv.fr/aide/recherche) ; [BDIFF, précautions sur l'exhaustivité](https://bdiff.agriculture.gouv.fr/aide/generalites) ; [jeu « Surface »](https://www.data.gouv.fr/datasets/surface).
+
+
+## 2 décembre 2026 — convergence PostgreSQL / Staging (#39)
+
+- **Synchronisation :** la branche feat/39-entrepot-postgresql a intégré main après fusion des PR #30 (COG) et #35 (couche brute), par un commit de convergence à deux parents. Aucun force push et aucun merge de PR.
+- **Répartition :** Stéphane conserve les CSV, manifestes, chargeur Python et transactions ; Ludovic conserve les migrations, DDL, dimensions, faits, contraintes et vues ; Chantal valide les portes de qualité et la recette.
+- **Identité d'extraction :** source + année + scope_hash canonique + SHA-256 du fichier brut. extracted_at vient du manifeste de collecte ; output_sha256 du CSV consolidé est journalisé séparément.
+- **Staging MDF :** la clé source_row_number doit rester stable à travers les deux lignes J+1/J+2 issues d'une même ligne source. L'unicité physique inclut echeance. Le CSV actuel doit encore exposer source_year et source_row_number ou fournir un sidecar déterministe ; ce point est demandé à Stéphane sur #39.
+- **Chargement :** infra.load_journal et fonctions begin_load/finish_load/record_load_failure ; même clé + même hash = rejeu identique ; hash divergent = conflit et rollback ; promotion en référence après réconciliation seulement.
+- **Couverture :** dw.f_source_coverage distingue complete/partial/unknown par département et période. Les scopes sélectionnés qui se chevauchent sont refusés.
+- **KPI :** Q2 est non calculable (NULL) si BDIFF n'est pas couvert pour toute la cohorte ; Q3 reste calculable sur les prévisions disponibles. Aucune valeur MAX(niveau_danger) n'est utilisée pour masquer une ambiguïté.
+- **COG SCD2 :** les snapshots 2024/2025 et mouvements sont pris en charge par les tables staging et DW. observed_from/observed_to sont des périodes d'observation des snapshots, pas des dates de validité juridique. business_valid_from/to restent NULL tant qu'une date d'effet officielle n'établit pas l'intervalle.
+- **Tests :** fixtures SQL écrites pour deux échéances d'une même ligne, rejeu, conflit, rollback, couverture BDIFF absente, périmètres chevauchants, extraction partielle et COG. La suite Python est verte sur le commit courant ; le workflow PostgreSQL 16 est déclenché et doit être vérifié avant de déclarer les migrations réussies.
+- **Limites :** aucune donnée réelle MDF/BDIFF/COG n'est réputée chargée par cette contribution ; la réconciliation 413/472 et 159/208 attend le chargement autorisé et reproductible.
+- **Livrable :** PR #44 en brouillon, liée à #39/#16/#6. Revue demandée à Stéphane (Killroy27), Steve et Chantal. La PR #43 reste en brouillon sur sa branche et n'est pas modifiée.
