@@ -61,6 +61,24 @@ BEGIN
 END;
 $$;
 
+DO $
+DECLARE
+    v_complete BIGINT;
+BEGIN
+    SELECT extraction_sk INTO v_complete
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://bdiff-complete';
+
+    BEGIN
+        UPDATE dw.dim_extraction
+           SET completeness_status = 'partial'
+         WHERE extraction_sk = v_complete;
+        RAISE EXCEPTION 'Une extraction de référence a pu être déclassée';
+    EXCEPTION WHEN check_violation THEN
+        NULL;
+    END;
+END;
+$;
+
 -- Deux versions territoriales adjacentes : [2020, 2025) et [2025, infini).
 INSERT INTO dw.dim_departement
     (code_departement, libelle, code_region, valid_from, valid_to, is_current)
