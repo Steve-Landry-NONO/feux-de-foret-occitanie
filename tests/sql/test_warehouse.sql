@@ -137,7 +137,10 @@ SELECT s.source_sk, x.extraction_sk, 2024, d.departement_sk,
        repeat('f', 64)
 FROM dw.dim_source s
 JOIN dw.dim_extraction x ON x.source_sk = s.source_sk
-JOIN dw.dim_departement d ON d.code_departement = '31'
+JOIN dw.dim_departement d
+  ON d.code_departement = '31'
+ AND DATE '2024-07-01' >= d.valid_from
+ AND (d.valid_to IS NULL OR DATE '2024-07-01' < d.valid_to)
 WHERE s.source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F'
   AND x.source_uri = 'fixture://bdiff-partial';
 
@@ -201,7 +204,9 @@ CROSS JOIN (VALUES
     (DATE '2024-07-03', DATE '2024-07-02', 'J+1', 3)
 ) AS v(date_validite, date_reference, echeance, niveau)
 WHERE s.source_code = 'MDF_ARCHIVES_OCCITANIE'
-  AND x.source_uri = 'fixture://mdf-complete';
+  AND x.source_uri = 'fixture://mdf-complete'
+  AND v.date_validite >= d.valid_from
+  AND (d.valid_to IS NULL OR v.date_validite < d.valid_to);
 
 DO $
 DECLARE
