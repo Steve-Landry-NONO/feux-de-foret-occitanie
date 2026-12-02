@@ -4,7 +4,7 @@ BEGIN;
 
 DO $block$
 BEGIN
-    IF dw.ensure_date_range(DATE '2024-06-29', DATE '2025-01-02') <> 189 THEN
+    IF dw.ensure_date_range(DATE '2024-06-29', DATE '2025-01-02') <> 188 THEN
         RAISE EXCEPTION 'La dimension date ne contient pas l''intervalle attendu';
     END IF;
 END;
