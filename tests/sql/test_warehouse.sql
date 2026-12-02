@@ -154,7 +154,10 @@ BEGIN
       INTO v_source, v_extraction, v_departement
       FROM dw.dim_source s
       JOIN dw.dim_extraction x ON x.source_sk = s.source_sk
-      JOIN dw.dim_departement d ON d.code_departement = '31'
+      JOIN dw.dim_departement d
+        ON d.code_departement = '31'
+       AND DATE '2024-07-01' >= d.valid_from
+       AND (d.valid_to IS NULL OR DATE '2024-07-01' < d.valid_to)
      WHERE s.source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F'
        AND x.source_uri = 'fixture://bdiff-complete'
      LIMIT 1;
