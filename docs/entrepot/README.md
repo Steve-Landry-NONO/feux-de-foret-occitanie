@@ -63,7 +63,7 @@ Sur le commit 7c266d6472e70d7e486239cdc827f06e42b292e2, les quatre contrôles on
 - [Migrations et invariants PostgreSQL 16 — pull request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/46955924441)
 - [Migrations et invariants PostgreSQL 16 — push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/46955916044)
 
-Les migrations 001 à 011 et les fixtures d'intégration ont été exécutées sur PostgreSQL 16.16. La migration 012 rend l'horodatage UTC MDF obligatoire et attend son run CI. Cette preuve porte sur le DDL et les fixtures synthétiques ; elle ne constitue pas un chargement des sources réelles MDF, BDIFF ou COG.
+Les migrations 001 à 012 et les fixtures d'intégration ont été exécutées sur PostgreSQL 16.16. Les quatre contrôles CI sont réussis sur le commit ef0dfc0dc14359f52debb957113dd0a1f0e75e68. Cette preuve porte sur le DDL et les fixtures synthétiques ; elle ne constitue pas un chargement des sources réelles MDF, BDIFF ou COG.
 
 ## Journal de chargement et promotion
 
