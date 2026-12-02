@@ -53,3 +53,49 @@ class TestBDIFF(unittest.TestCase):
         for manifest, bad, expected in [(True,False,(0,'CONFORME_SUR_REGLES_BLOQUANTES')),(True,True,(1,'ECHEC')),(False,False,(2,'NON_CONTROLE'))]:
             with self.subTest(manifest=manifest,bad=bad):
                 self.assertEqual(self.run_case([self.row()],manifest,bad,cli=True),expected)
+
+    def test_somme_inconnue_et_zero(self):
+        col = 'Surface forêt (m2)'
+        r = self.run_case([self.row()])
+        self.assertIsNone(r['surfaces'][col]['somme'])
+        self.assertEqual(r['surfaces'][col]['valides'], 0)
+        row = self.row(); row[6] = '0'
+        r = self.run_case([row])
+        self.assertEqual(r['surfaces'][col]['somme'], '0')
+        self.assertEqual(r['surfaces'][col]['valides'], 1)
+        self.assertEqual(r['surfaces'][col]['zeros'], 1)
+
+    def test_composante_superieure_avertissement(self):
+        row = self.row(); row[6] = '11'
+        r = self.run_case([row])
+        self.assertEqual(r['statut'], 'CONFORME_SUR_REGLES_BLOQUANTES')
+        self.assertEqual(r['avertissements']['composantes_superieures_total']['Surface forêt (m2)'], 1)
+
+    def test_decimal_degrade_json(self):
+        row = self.row(); row[6] = '1e999999999'
+        r = self.run_case([row])
+        self.assertEqual(r['statut'], 'ECHEC')
+        json.dumps(r, allow_nan=False)
+
+    def test_manifestes_invalides_et_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)/'bdiff_2024.zip'
+            m = Path(tmp)/'manifest.json'
+            e = {'fichier': p.name, 'sha256': 'a'*64}
+            cmd = [sys.executable, 'scripts/controler_qualite_bdiff.py']
+            base = [str(p), '--commit-source', 'synthetique']
+            for raw in ['{', '[]', '{}', '{"extractions":[]}', json.dumps({'extractions':[{}]}),
+                        json.dumps({'extractions':[e,e]}), json.dumps({'extractions':[dict(e,sha256='x')]}),
+                        json.dumps({'extractions':[e], 'sorties_sha256':{}}),
+                        '{"extractions":[],"extractions":[]}']:
+                with self.subTest(raw=raw):
+                    m.write_text(raw, encoding='utf-8')
+                    result = subprocess.run(cmd+base+['--manifest',str(m)], capture_output=True,text=True)
+                    self.assertEqual(result.returncode,1)
+                    self.assertEqual(json.loads(result.stdout)['code_sortie'],1)
+            for args in [[], [str(p)], [str(p.with_name('bad.zip')), '--commit-source','x'],
+                         base+[str(p)], base+['--manifest',str(m.with_name('absent.json'))], base]:
+                with self.subTest(args=args):
+                    result = subprocess.run(cmd+args,capture_output=True,text=True)
+                    self.assertEqual(result.returncode,1)
+                    self.assertEqual(json.loads(result.stdout)['code_sortie'],1)
