@@ -1,84 +1,115 @@
-# Contrat SQL commun — ingestion vers entrepôt
+# Contrat SQL commun — convergence Staging / entrepôt
 
-**Ticket :** #39 (socle), #16 (entrepôt historisé)  
-**Responsabilités proposées :** Stéphane pilote collecte, parsing et chargement du staging ; Ludovic pilote dimensions, faits, clés, contraintes, vues et règles analytiques.  
-**Statut :** proposition technique à valider conjointement avant le premier chargement réel.
+**Tickets :** #38, #39, #16  
+**Répartition :** Stéphane = fichiers CSV, manifestes, chargeur Python et transactions ; Ludovic = DDL, migrations, dimensions, faits, contraintes et vues ; Chantal = portes de qualité et recette.  
+**Statut :** mapping technique aligné sur l'arbitrage du 02/12 ; validation d'exécution conjointe encore attendue.
 
-## 1. Architecture et frontières
+## 1. Frontière de responsabilité
 
-| Couche | Schéma / support | Responsabilité | Règle |
-|---|---|---|---|
-| Brut | Fichiers source immuables et manifestes ; schéma réservé \`raw\` | Ingestion (Stéphane) | Conserver octets, URL, date, SHA-256, filtres, licence et preuve TLS. Pas de correction silencieuse. |
-| Staging | \`stg\` | Interface SQL commune | Données parsées, typées, une ligne par observation source ; rejouable et isolé par \`extraction_sk\`. |
-| Entrepôt | \`dw\` | Modèle (Ludovic) | Dimensions conformes, versions élémentaires et clés résolues. |
-| Restitution | \`mart\` | Modèle/KPI (Ludovic) | Vues analytiques sur les seules extractions de référence complètes. |
+- Un seul chargeur Python, maintenu par Stéphane. Aucun chargeur concurrent n'est créé dans la PR #44.
+- Les migrations SQL créent et font évoluer les schémas **stg**, **dw**, **infra** et **mart**.
+- Le chargeur ne crée/modifie jamais de structure ; il utilise les tables et fonctions versionnées.
+- Les sources brutes et leurs manifestes restent immuables. La normalisation MDF est produite par **scripts/consolider_meteo.py**, pas par le chargeur PostgreSQL.
+- Les erreurs de chargement sont annulées dans la transaction de données puis enregistrées dans **infra.load_journal** par une transaction séparée.
 
-Le présent incrément ne crée aucun deuxième chargeur Python. Les tables \`stg.bdiff_event\` et \`stg.mdf_prevision\` sont le contrat d'interface ; Stéphane conserve le pilotage des scripts d'ingestion. Le SQL de migration et les vues ne téléchargent aucune source.
+## 2. Identité d'une extraction
 
-## 2. Ordre de chargement
+La clé métier d'une extraction est :
 
-1. Créer \`dw.dim_source\` : codes canoniques proposés \`BDIFF_OFFICIEL_OCCITANIE_TYPE_F\` et \`MDF_ARCHIVES_OCCITANIE\`.
-2. Créer \`dw.dim_extraction\` avant tout dépôt en staging : une ligne par fichier/lot, avec année source, empreinte du fichier, hash de périmètre, URL, date de collecte, version du parseur, complétude et statut TLS.
-3. Sélectionner une extraction de référence uniquement après contrôle de complétude, par insertion dans \`dw.dim_extraction_reference\`. Le trigger refuse les extractions partielles ou inconnues.
-4. Alimenter \`dw.dim_date\` avec \`dw.ensure_date_range(date_min, date_max)\`.
-5. Résoudre chaque code département à une et une seule version de \`dw.dim_departement\` sur la date métier. Les non-raccordés vont en quarantaine ; pas de rattachement arbitraire à la version courante.
-6. Charger les lignes normalisées dans \`stg\`, puis contrôler cardinalités et unicités.
-7. Insérer les faits dans \`dw\` dans une transaction idempotente.
-8. Exécuter les contrôles de rapprochement avant d'exposer les vues \`mart\`.
+**(source_code, source_year, scope_hash, file_sha256)**
 
-## 3. Contrat BDIFF — \`stg.bdiff_event\`
+- **source_code** : code canonique de **dw.dim_source** (MDF_ARCHIVES_OCCITANIE, BDIFF_OFFICIEL_OCCITANIE_TYPE_F, COG_INSEE_OCCITANIE_COMMUNES, etc.).
+- **source_year** : millésime indiqué dans le manifeste, pas l'année de relance du chargeur.
+- **scope_hash** : SHA-256 d'un JSON canonique versionné contenant au minimum la source, la liste triée des départements, le filtre géographique, le filtre métier et la définition de couverture. Pour MDF, le premier périmètre SQL est explicitement les 13 départements d'Occitanie ; le fichier brut national est conservé.
+- **file_sha256** : SHA-256 du fichier source brut original, pas le SHA de la table consolidée.
+- **extracted_at** : date de collecte réelle issue du manifeste ; jamais now() ni la date d'une relance.
+- **output_sha256** : SHA-256 du CSV consolidé livré au chargeur ; il est conservé dans **infra.load_journal**, distinct du SHA de chaque archive source.
 
-| Colonne | Type | Obligatoire | Sens |
-|---|---|---:|---|
-| \`extraction_sk\` | BIGINT | oui | Extraction déjà enregistrée dans \`dw.dim_extraction\` |
-| \`source_year\` | SMALLINT | oui | Année de l'archive / événement selon le manifeste |
-| \`source_row_number\` | BIGINT | oui | Numéro de ligne source, stable dans l'extraction |
-| \`numero_source\` | TEXT | oui | Identifiant événement source, conservé en texte |
-| \`code_departement_source\` | VARCHAR(3) | oui | Code brut, zéros initiaux conservés |
-| \`code_insee_source\` | VARCHAR(5) | non | Code commune brut ; NULL si absent, jamais inventé |
-| \`date_premiere_alerte\` | DATE | oui | Date locale de première alerte |
-| \`source_payload\` | JSONB | oui | Colonnes source retenues, sans métadonnées de chargement |
-| \`payload_sha256\` | CHAR(64) | oui | Hash de la représentation canonique du payload |
+La contrainte **uq_extraction_identity** de **dw.dim_extraction** applique cette identité. Les lignes MDF du CSV consolidé sont rattachées à l'extraction de leur archive d'origine par **sha256_source + source_year + scope_hash**, puis à son **extraction_sk**.
 
-**Unicité dans une extraction :** \`(extraction_sk, source_year, numero_source)\`. Une collision est une erreur bloquante, pas un doublon à éliminer automatiquement. \`payload_sha256\` doit être stable pour une même représentation canonique.
+## 3. Mapping CSV MDF vers stg.mdf_prevision
 
-## 4. Contrat météo — \`stg.mdf_prevision\`
+Fichier normalisé : **data/processed/meteo/prevision_meteo.csv** ; manifeste : **prevision_meteo.manifest.json**.
 
-| Colonne | Type | Obligatoire | Sens |
-|---|---|---:|---|
-| \`extraction_sk\` | BIGINT | oui | Extraction enregistrée |
-| \`source_year\` | SMALLINT | oui | Millésime de l'archive |
-| \`source_row_number\` | BIGINT | oui | Ligne source |
-| \`code_departement_source\` | VARCHAR(3) | oui | Code département texte |
-| \`date_reference\` | DATE | oui | Champ date des archives, sous réserve de corroboration avec Reference_time |
-| \`date_validite\` | DATE | oui | Jour visé par la prévision |
-| \`echeance\` | VARCHAR(3) | oui | J+1 ou J+2 |
-| \`niveau_danger\` | SMALLINT | oui | Niveau de 1 à 4 |
-| \`source_reference_at\` | TIMESTAMPTZ | non | Horodatage producteur s'il existe réellement |
-| \`source_payload\` | JSONB | oui | Colonnes source retenues |
+| CSV consolidé | Colonne SQL | Règle |
+|---|---|---|
+| departement | code_departement_source | Texte ; zéros et codes spéciaux conservés |
+| date_reference | date_reference | Valeur calculée par le pipeline ; hypothèse MDF-10 conservée |
+| date_validite_calculee | date_validite | Date de validité calculée par le pipeline |
+| echeance | echeance | J+1 ou J+2 |
+| niveau | niveau_danger | Entier 1 à 4 ; aucune imputation |
+| horodatage_reference_utc | source_reference_at | Horodatage UTC archivé ; ne pas le présenter comme heure producteur confirmée |
+| ligne source originale | source_row_number | Numéro stable de ligne dans l'archive source ; identique pour les deux échéances de la ligne |
+| manifeste | source_year | Millésime de l'archive source |
+| identité d'extraction | extraction_sk | Résolution via source + année + scope_hash + SHA-256 source |
+| colonnes originales de la ligne | source_payload | Objet JSON des valeurs sources, avec date_source, fichier_source et sha256_source conservés |
+| hash canonique du payload | payload_sha256 | SHA-256 calculé de façon déterministe sur les champs source retenus |
 
-La contrainte proposée impose \`date_validite = date_reference + 1\` pour J+1 et \`+ 2\` pour J+2. C'est l'hypothèse déjà employée dans les calculs historiques ; elle doit rester explicitement signalée tant que le champ d'archive \`date\` n'est pas formellement rapproché de \`Reference_time\`.
+**Adaptation CSV/manifest à fournir par le pipeline :** le CSV actuel expose fichier_source et sha256_source, mais ne transporte pas encore explicitement source_year ni source_row_number. Le chargeur doit recevoir ces deux valeurs par colonnes supplémentaires ou par un sidecar/manifest mapping déterministe. Il ne doit pas reconstituer le numéro de ligne à partir de la position après tri/concaténation.
 
-**Unicité :** \`(extraction_sk, code_departement_source, date_validite, echeance)\`. Une ligne par département, jour de validité et échéance dans une extraction.
+La date de validité est contrôlée par date_validite = date_reference + 1 pour J+1 et + 2 pour J+2. Le fuseau UTC est conservé dans source_reference_at. La conversion de la date civile métier en Europe/Paris reste une hypothèse à valider avec les tests de frontière minuit et la comparaison aux résultats historiques ; aucune conversion silencieuse n'est faite par SQL.
 
-## 5. Règles de transaction et de reprise
+### Clés et cardinalités
 
-- Une extraction est créée une fois, avec une clé d'identification et un périmètre stables.
-- Un rejeu du même fichier/SHA-256 et du même périmètre est idempotent.
-- Une extraction nouvelle est conservée comme nouvelle photographie ; les faits historiques ne sont jamais écrasés.
-- Un lot partiel ou de complétude inconnue ne peut pas devenir la référence analytique.
-- Le passage staging → entrepôt est atomique : soit les lignes et les contrôles passent ensemble, soit la transaction est annulée.
-- Les erreurs de parsing, clés inconnues, doublons et lignes rejetées sont comptabilisées et conservées dans le journal d'ingestion par le pipeline.
-- La sélection de la photographie complète se fait au niveau source × année × périmètre, jamais par un \`MAX(extraction_sk)\` indépendant pour chaque événement.
+- **UNIQUE (extraction_sk, source_row_number, echeance)** : autorise deux échéances issues d'une même ligne source.
+- **UNIQUE (extraction_sk, code_departement_source, date_validite, echeance)** : interdit deux productions ambiguës sur le même grain dans une extraction V1.
+- **dw.f_prevision_danger** conserve l'extraction et interdit plusieurs valeurs concurrentes sur le même département × date de validité × échéance × extraction.
+- Aucune agrégation MAX(niveau_danger) n'est utilisée pour masquer une ambiguïté. Un doublon divergent est rejeté.
 
-## 6. Points à confirmer avec Stéphane
+## 4. Couverture et sélection des références
 
-1. Identifiant d'extraction partagé : usage direct de \`extraction_sk\` après création par le pipeline, ou table de correspondance technique côté ingestion.
-2. Convention de calcul du hash de périmètre (\`scope_hash\`) et du payload canonique.
-3. Noms exacts des colonnes et format des codes dans les fichiers BDIFF officiels.
-4. Provenance et schéma exact des archives météo, notamment date de référence.
-5. Gestion des quarantaines et journal de lignes rejetées.
-6. Qui exécute la transaction finale staging → \`dw\`, avec quel contrat d'idempotence.
-7. Contrat de disponibilité des fichiers bruts sur main ou via artefacts/branche source ; le dépôt main actuel ne contient pas les ZIP BDIFF ni les archives météo du lot exploratoire.
+**dw.f_source_coverage** porte explicitement, pour chaque extraction et département, une période semi-ouverte [début, fin[ et un statut complete, partial ou unknown.
 
-**Aucun chargement réel n'est réputé validé avant accord écrit sur ces points et preuve d'une exécution reproductible.**
+- Une extraction n'est promue que si **dw.dim_extraction.completeness_status = complete**, si le journal de chargement de la cible attendue est **RECONCILED**, et si une déclaration de couverture existe.
+- Le journal est créé par **infra.begin_load**, puis clôturé par **infra.finish_load** dans la transaction de chargement.
+- **finish_load** exige : lignes staging = lignes attendues ; lignes insérées + lignes déjà présentes identiques = lignes staging ; zéro conflit.
+- Un SHA de sortie différent pour la même extraction et la même cible déclenche un conflit.
+- La sélection de référence est impossible avant chargement et réconciliation.
+- Les périodes de couverture de références sélectionnées ne peuvent pas se chevaucher pour un même producteur et département, même entre millésimes.
+- La couverture devient immuable après sélection de référence.
+
+Une extraction BDIFF techniquement complète n'est pas automatiquement exhaustive sur chaque jour et département : seul un enregistrement **coverage_status = complete** autorise à interpréter l'absence d'événement comme zéro.
+
+## 5. KPI Q2 et Q3
+
+- **Q2** : taux de journées avec feu couvert par un niveau météo supérieur ou égal au seuil, sur la cohorte admissible. Si la couverture BDIFF n'est pas complète pour toutes les journées de la cohorte, le numérateur et le dénominateur Q2 sont NULL ; le statut et le pourcentage de couverture BDIFF restent affichés.
+- **Q3** : nombre de journées départementales de surveillance (niveau >= seuil) calculé sur les prévisions disponibles, indépendamment de la couverture BDIFF. Les sous-comptes « avec feu » et « sans feu observé » restent NULL tant que la couverture BDIFF n'est pas complète.
+- Les cohortes J+1/J+2 sont construites par jointure explicite des deux échéances de la même extraction, sans MAX(niveau_danger).
+
+## 6. Rejeu, conflits et journal
+
+Pour chaque couple extraction × cible :
+
+1. Le chargeur appelle **infra.begin_load(extraction_sk, target_table, output_sha256, parser_version, expected_rows)**.
+2. Il charge staging et faits dans une transaction unique, avec un verrou transactionnel sur l'identité de lot.
+3. Une clé existante avec le même payload_sha256 est un rejeu identique : ON CONFLICT DO NOTHING, puis comparaison du hash existant.
+4. Une clé existante avec un hash différent est un conflit : exception et rollback ; aucun UPDATE silencieux de fait.
+5. Le chargeur appelle **infra.finish_load(...)** après rapprochement des cardinalités.
+6. En cas d'échec, il annule la transaction, puis appelle **infra.record_load_failure(...)** hors transaction annulée.
+
+Statuts : **LOADING**, **RECONCILED**, **FAILED**. Un lot RECONCILED de même SHA est déjà chargé et ne doit pas être rejoué en écriture. Un nouveau SHA crée une nouvelle extraction et conserve les versions historiques.
+
+## 7. COG INSEE — snapshots et mouvements
+
+Les fichiers versionnés dans main sont :
+
+- **occitanie_communes_2024.csv** : 4 453 communes actives au 1er janvier 2024 ;
+- **occitanie_communes_2025.csv** : 4 446 communes actives au 1er janvier 2025 ;
+- **mouvements_communes_2024_2025.csv** : relations avant/après avec DATE_EFF, MOD, TYPECOM_AV, COM_AV, TYPECOM_AP, COM_AP.
+
+**stg.cog_commune_snapshot** reçoit les snapshots (TYPECOM=COM uniquement). **stg.cog_commune_movement** conserve chaque relation de mouvement, y compris les lignes COMD ; elles ne deviennent pas des communes actives et ne sont jamais jointes directement aux faits.
+
+**dw.dim_commune** conserve une version par code et millésime. observed_from/observed_to décrivent seulement la succession des snapshots annuels ; ils ne sont pas des dates de validité juridique. business_valid_from/business_valid_to restent NULL avec validity_evidence='snapshot_only' tant qu'une date d'effet officielle et une interprétation non ambiguë ne justifient pas une période métier. Les mouvements restent traçables dans **dw.ref_commune_movement**.
+
+Le chargement est séquentiel 2024 puis 2025 via **dw.apply_commune_snapshot(extraction_sk)**. Le chargement des mouvements passe par **dw.apply_commune_movements(extraction_sk)**.
+
+## 8. Points de validation conjointe
+
+1. Stéphane : confirmer l'ajout de source_year et source_row_number au CSV ou au sidecar de mapping.
+2. Stéphane : confirmer que sha256_source identifie le fichier brut source de chaque ligne et que le manifeste expose le scope canonique.
+3. Stéphane : confirmer que horodatage_reference_utc est bien le champ archive conservé, sans l'étiqueter comme heure de production Météo-France.
+4. Ludovic : confirmer les clés physiques et les appels aux fonctions de journalisation/promotion.
+5. Chantal : valider les preuves de couverture et la règle Q2 inconnu si couverture incomplète.
+6. Équipe : exécuter le test conjoint PostgreSQL 16 (deux horizons même ligne, rejeu, conflit, rollback) avant le premier chargement réel.
+
+**Aucun chargement réel ni aucune validation collective n'est déclaré dans ce document.**
