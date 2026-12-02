@@ -100,6 +100,10 @@ Statuts : **LOADING**, **RECONCILED**, **FAILED**. Un lot RECONCILED de même SH
 
 ## 7. COG INSEE — snapshots et mouvements
 
+Le manifeste COG déclare cinq sorties obligatoires dans sorties_sha256 : communes 2024, communes 2025, départements 2025, mouvements 2024–2025 et écarts 2024–2025. Les cinq SHA et statuts CONFORME sont enregistrés dans infra.load_lot_artifact ; infra.finish_lot refuse toute publication si une sortie manque ou diffère du manifeste. Les CSV départements et écarts sont des artefacts de contrôle dans ce premier incrément ; ils ne sont pas chargés dans DW tant que leur usage dimensionnel et leurs règles temporelles ne sont pas arbitrés.
+
+L'application DW du lot est une seule transaction SQL : appliquer les deux snapshots avec dw.apply_commune_snapshot, appliquer les mouvements avec dw.apply_commune_movements, réconcilier les trois cibles via infra.finish_load, puis appeler infra.mark_lot_applied avant COMMIT. Une erreur sur l'une des cibles annule les trois publications ; l'échec est journalisé après rollback.
+
 Les fichiers versionnés dans main sont :
 
 - **occitanie_communes_2024.csv** : 4 453 communes actives au 1er janvier 2024 ;
