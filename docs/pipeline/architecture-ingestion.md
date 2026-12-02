@@ -120,12 +120,31 @@ Essai sur les 3 archives réelles (MDF 2024 à 2026) : 71 232 lignes, 96 départ
 
 **Limites :** les contrôles MDF ne portent que sur l'Occitanie, d'où la validation du niveau ajoutée pour les autres départements ; `date_reference` est la date UTC de la colonne `date`, supposée être la date de référence Météo-France (MDF-10 non confirmé) ; pas de journal de chargement propre à cette couche (le manifeste fait office de lignage) ; le verrou `<sortie>/.verrou` couvre la publication complète du lot (table, manifeste, rapport de rejets) et refuse une seconde exécution (`VerrouPris`, code 1), mais il est local et ne se reprend pas seul après un arrêt brutal.
 
-### 4.2 Autres tables (proposées)
+### 4.2 Tables COG INSEE `commune_cog`, `departement_cog`, `mouvement_commune` (implémentées)
+
+```sh
+python scripts/ingerer_brut.py datasets/public/insee_cog_2025/*.csv --source insee_cog \
+  --manifeste datasets/public/insee_cog_2025/manifest.json --zone data/raw
+python scripts/consolider_cog.py datasets/public/insee_cog_2025/manifest.json \
+  --zone-brute data/raw --source insee_cog --sortie data/processed/insee_cog
+```
+
+- **Lot complet ou refusé :** le manifeste de la collecte (`sorties_sha256`, PR #30) désigne les cinq fichiers par nom et empreinte ; chacun doit être dans `data/raw/insee_cog/<sha256>/<fichier>` et promouvable (`CONFORME`). Un fichier manquant, altéré ou `NON_CONTROLEE`, un fichier inattendu, ou un lot sans mouvements, écarts, deux millésimes de communes et départements refuse tout le lot. Le manifeste lui-même n'est **pas promu** (aucune empreinte attendue pour lui) : son SHA-256 est déclaré dans le manifeste Staging.
+- **Grains et clés :** `commune_cog` = millésime × code commune ; `departement_cog` = millésime × code département ; `mouvement_commune` = date d'effet × code de mouvement × (type, code) avant × (type, code) après.
+- **Codes en texte :** `09001` reste `09001`, `09` reste `09`. Une commune disparue (par exemple `09287`) reste dans son millésime d'origine et n'existe pas dans le suivant ; le code historique n'est jamais réécrit. Les mouvements portent `millesime_avant` / `millesime_apres` (millésimes du fichier source), `date_effet` (date ISO) et les deux extrémités, y compris les communes déléguées (`COMD`).
+- **Portes bloquantes :** en-têtes exacts ; lignes complètes ; code commune `\d{2}\d{3}` (ou `2A`/`2B`) cohérent avec son département ; département dans les 13 d'Occitanie ; région `76` ; type `COM` ; libellé non vide ; date d'effet ISO réelle ; type de mouvement connu ; tables non vides ; unicité des clés ; chaque millésime couvre les 13 départements ; effectifs par département égaux à ceux du manifeste ; fichier des écarts égal à son **recalcul** depuis les deux millésimes ; mouvements non vides si des écarts existent.
+- **Publication, verrou, récupération :** mêmes mécanismes que la météo (lot de quatre fichiers : trois tables et `cog.manifest.json`, restauration au moindre échec, réparation d'un arrêt brutal, rapport `_rejets/dernier_rejet.json`).
+- **Lignage :** chaque ligne porte `ligne_source`, `fichier_source`, `sha256_source`. Le manifeste Staging donne les empreintes source et sortie, les effectifs par millésime et par département, le nombre de mouvements par code et les écarts.
+
+Essai sur le lot réel (PR #30, collecté le 27/11/2026) : 4 453 communes en 2024, 4 446 en 2025, 13 départements, 26 mouvements (code 32 : 24, code 10 : 1, code 50 : 1) ; écarts recalculés : 1 apparu, 6 modifiés, 8 disparus, identiques au fichier fourni ; relance `INCHANGE`.
+
+**Limites :** la cohérence des mouvements avec les écarts n'est pas vérifiée (un mouvement non lié à un écart n'est pas signalé) ; le raccord **annuel** (code 2024 → code 2025 par millésime) et le raccord **à date** (selon `date_effet`) ne sont pas encore des tables de jointure : seules les données sont normalisées ; seuls les types `COM`, `COMD`, `COMA`, `ARM` sont acceptés pour les mouvements ; le filtre régional est celui de la collecte (région 76, type `COM`) et n'est pas revérifié contre la source INSEE.
+
+### 4.3 Autres tables (proposées)
 
 | Table | Grain et clé | Transformations | Porte de qualité |
 |---|---|---|---|
 | `evenement_feu` | année × numéro BDIFF | Préambule retiré, codes en texte, surfaces en m² | `controler_qualite_bdiff.py` (PR #31) |
-| `commune` | millésime × code INSEE | Sortie de la PR #30 | Unicité, 13 départements |
 
 Un contrôle bloquant en échec interdit la publication de la table ; la dernière version valide reste en place et le journal le signale. Chaque table porte l'empreinte du fichier brut d'origine (lignage).
 

@@ -162,6 +162,7 @@ Le chargeur Python (lecture des fichiers, vérification des empreintes, appels S
 ## 11. Limites
 
 - Proposition non validée ; types logiques ; aucun test contre une vraie base.
-- BDIFF et COG : contrat à compléter après leurs Staging (promotion du **lot COG complet** : tous les fichiers de `sorties_sha256` présents et `CONFORME`, code historique conservé, raccord annuel distinct du raccord à date ; jointures BDIFF au département × jour avant la jointure météo).
+- BDIFF : contrat à compléter après son Staging (jointures BDIFF au département × jour avant la jointure météo).
+- COG : le Staging existe (`scripts/consolider_cog.py`, architecture § 4.2) mais **aucune table `stg` n'est encore définie dans le contrat de Ludovic** : à ajouter côté DDL. Proposition : `stg.cog_commune` (clé `millesime`, `code_commune`), `stg.cog_departement` (clé `millesime`, `code_departement`), `stg.cog_mouvement` (clé = les six champs de `mouvement_commune.csv`), colonnes identiques aux fichiers, tous les codes en `text`, `date_effet` en `date`, `ligne_source` et `sha256_source` conservés. Le lot est chargé **en une seule transaction** (les trois tables ou aucune), avec une ligne de journal `infra.chargement` par fichier source ; l'idempotence et la détection de conflit de contenu suivent le § 6. Le raccord annuel (code `millesime_avant` → `millesime_apres`) et le raccord à date (selon `date_effet`) restent à définir avec Ludovic pour la dimension commune.
 - La date d'extraction demandée par le document de contrôle qualité de Chantal (PR #41) vit dans `infra.chargement.debut_at`, pas dans les fichiers Staging, qui restent déterministes.
 - `source_reference_at` et la règle de sélection restent ouverts (points A et § 8).
