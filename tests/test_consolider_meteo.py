@@ -263,6 +263,234 @@ class TestPorteDeQualiteEtRejets(Base):
         self.assertEqual(self.consolider([brute])["statut"], "ECHEC")
 
 
+class BaseTexte(Base):
+    def charger_texte(self, nom, texte):
+        """Archive brute dont le contenu exact est choisi (fichiers malformés)."""
+        fichier = self.depot / nom
+        fichier.write_bytes(gzip.compress(texte.encode("utf-8")))
+        empreinte = hashlib.sha256(fichier.read_bytes()).hexdigest()
+        return self.zone / ingerer(fichier, SOURCE, self.zone, empreinte)["chemin_brut"]
+
+    def motifs(self, brute):
+        r = self.consolider([brute])
+        self.assertEqual(r["statut"], "ECHEC", r)
+        return " ".join(r["motifs"])
+
+
+class TestEntreesInvalides(BaseTexte):
+    def test_lot_sans_fichier_refuse(self):
+        r = self.consolider([])
+        self.assertEqual(r["statut"], "ECHEC")
+        self.assertIn("aucun fichier", " ".join(r["motifs"]))
+
+    def test_archive_vide_ou_sans_ligne_de_donnees_refusee(self):
+        self.assertIn("vide", self.motifs(self.charger_texte("a.csv.gz", "")))
+        self.assertIn("aucune ligne", self.motifs(self.charger_texte("b.csv.gz", ENTETE_2024 + "\n")))
+        self.assertFalse((self.sortie / "prevision_meteo.csv").exists())
+
+    def test_en_tetes_invalides_refuses(self):
+        ligne = "2024-06-03T16:00:00Z,31,1,1,Test\n"
+        cas = {"colonne manquante": "date,num_dep,niveau_j1,nom_dep\n" + ligne,
+               "colonne dupliquée": "date,num_dep,niveau_j1,niveau_j1,niveau_j2\n" + ligne,
+               "aucune colonne attendue": "a,b,c\n" + ligne}
+        for nom, texte in cas.items():
+            with self.subTest(nom):
+                self.assertIn("en-tête", self.motifs(self.charger_texte(f"{abs(hash(nom))}.csv.gz", texte)))
+
+    def test_ligne_csv_malformee_rejetee_avec_son_numero(self):
+        texte = ENTETE_2024 + "\n2024-06-03T16:00:00Z,31,1,1,Test\n2024-06-03T16:00:00Z,75,1,1,Test,en trop\n"
+        self.motifs(self.charger_texte("m.csv.gz", texte))
+        rejet = [x for x in self.rejets()["rejets"] if x["champ"] == "ligne"][0]
+        self.assertEqual(rejet["ligne"], 3)
+        self.assertIn("colonnes", rejet["motif"])
+
+    def test_ligne_trop_courte_rejetee(self):
+        texte = ENTETE_2024 + "\n2024-06-03T16:00:00Z,31,1,1,Test\n2024-06-03T16:00:00Z,75,1\n"
+        self.motifs(self.charger_texte("c.csv.gz", texte))
+        self.assertIn("ligne", {x["champ"] for x in self.rejets()["rejets"]})
+
+    def test_guillemet_non_ferme_refuse_sans_exception(self):
+        texte = ENTETE_2024 + '\n2024-06-03T16:00:00Z,31,1,1,"Test\n'
+        r = self.consolider([self.charger_texte("q.csv.gz", texte)])
+        self.assertEqual(r["statut"], "ECHEC")
+
+    def test_codes_departementaux_invalides_rejetes(self):
+        for code in ("ZZ", "99", "20", "971", "", "3A", "100"):
+            with self.subTest(code=code):
+                texte = ENTETE_2024 + f"\n2024-06-03T16:00:00Z,31,1,1,Test\n2024-06-03T16:00:00Z,{code},1,1,Test\n"
+                self.motifs(self.charger_texte(f"d{abs(hash(code))}.csv.gz", texte))
+                rejet = [x for x in self.rejets()["rejets"] if x["champ"] == "num_dep"]
+                self.assertEqual([x["valeur"] for x in rejet], [code])
+
+    def test_codes_corses_et_codes_a_un_chiffre_acceptes(self):
+        texte = ENTETE_2024 + "".join(f"\n2024-06-03T16:00:00Z,{c},1,1,T" for c in ("31", "2A", "2b", "7", "95"))
+        self.assertEqual(self.consolider([self.charger_texte("ok.csv.gz", texte)])["statut"], "ECRIT")
+        self.assertEqual({x["departement"] for x in self.table()}, {"31", "2A", "2B", "07", "95"})
+
+
+class TestCouvertureEtLacunes(BaseTexte):
+    def test_departement_sans_une_date_que_les_autres_ont_bloque(self):
+        texte = ENTETE_2024 + "\n".join([
+            "", "2024-06-03T16:00:00Z,31,1,1,T", "2024-06-04T16:00:00Z,31,1,1,T",
+            "2024-06-03T16:00:00Z,75,1,1,T"])
+        motif = self.motifs(self.charger_texte("c.csv.gz", texte))
+        self.assertIn("couverture", motif)
+        self.assertIn("75", motif)
+        self.assertFalse((self.sortie / "prevision_meteo.csv").exists())
+
+    def test_couverture_complete_acceptee(self):
+        texte = ENTETE_2024 + "\n".join([
+            "", "2024-06-03T16:00:00Z,31,1,1,T", "2024-06-04T16:00:00Z,31,1,1,T",
+            "2024-06-03T16:00:00Z,75,1,1,T", "2024-06-04T16:00:00Z,75,2,1,T"])
+        self.assertEqual(self.consolider([self.charger_texte("c.csv.gz", texte)])["statut"], "ECRIT")
+
+    def test_lacune_calendaire_signalee_sans_bloquer_et_jamais_comblee(self):
+        texte = ENTETE_2024 + "\n".join([
+            "", "2024-06-03T16:00:00Z,31,1,1,T", "2024-06-04T16:00:00Z,31,1,1,T",
+            "2024-06-08T16:00:00Z,31,2,2,T"])
+        self.assertEqual(self.consolider([self.charger_texte("l.csv.gz", texte)])["statut"], "ECRIT")
+        m = self.manifeste()["metriques"]
+        self.assertEqual(m["lacunes_calendaires"], [{"du": "2024-06-05", "au": "2024-06-07", "jours": 3}])
+        self.assertEqual(m["periodes_couvertes"], [{"du": "2024-06-03", "au": "2024-06-04"},
+                                                   {"du": "2024-06-08", "au": "2024-06-08"}])
+        self.assertEqual(len(self.table()), 6, "aucune ligne n'est inventée pour combler la lacune")
+
+    def test_aucune_lacune_dans_une_periode_continue(self):
+        self.consolider([self.entree])
+        self.assertEqual(self.manifeste()["metriques"]["lacunes_calendaires"], [])
+
+
+class TestGrainHistoriqueEtDates(BaseTexte):
+    def test_deux_versions_de_prevision_pour_un_meme_jour_de_validite_sont_conservees(self):
+        a = self.charger_texte("v1.csv.gz", ENTETE_2024 + "\n2024-06-03T14:00:00Z,31,1,2,T\n")
+        b = self.charger_texte("v2.csv.gz", ENTETE_2024 + "\n2024-06-03T16:00:00Z,31,3,4,T\n")
+        self.assertEqual(self.consolider([a, b])["statut"], "ECRIT")
+        lignes = [x for x in self.table() if x["echeance"] == "J+1"]
+        self.assertEqual([(x["horodatage_reference_utc"], x["niveau"]) for x in lignes],
+                         [("2024-06-03T14:00:00Z", "1"), ("2024-06-03T16:00:00Z", "3")])
+        self.assertEqual({x["date_validite_calculee"] for x in lignes}, {"2024-06-04"})
+        self.assertEqual(self.manifeste()["metriques"]["jours_de_validite_a_versions_multiples"], 2)
+        self.assertEqual(self.manifeste()["cle"], ["departement", "horodatage_reference_utc", "echeance"])
+
+    def test_versions_independantes_de_l_ordre_des_entrees(self):
+        a = self.charger_texte("v1.csv.gz", ENTETE_2024 + "\n2024-06-03T14:00:00Z,31,1,2,T\n")
+        b = self.charger_texte("v2.csv.gz", ENTETE_2024 + "\n2024-06-03T16:00:00Z,31,3,4,T\n")
+        self.consolider([a, b])
+        premier = (self.sortie / "prevision_meteo.csv").read_bytes()
+        self.consolider([b, a])
+        self.assertEqual((self.sortie / "prevision_meteo.csv").read_bytes(), premier)
+
+    def test_meme_prevision_dans_deux_extractions_bloque_meme_si_identique(self):
+        a = self.charger_texte("v1.csv.gz", ENTETE_2024 + "\n2024-06-03T16:00:00Z,31,1,2,T\n")
+        b = self.charger_texte("v2.csv.gz", ENTETE_2024 + "\n2024-06-03T16:00:00Z,31,1,2,T\n")
+        r = self.consolider([a, b])
+        self.assertEqual(r["statut"], "ECHEC")
+        self.assertIn("doublon", " ".join(r["motifs"]))
+
+    def test_horodatage_utc_conserve_et_heures_utc_publiees(self):
+        a = self.charger_texte("h.csv.gz", ENTETE_2024 + "\n2024-06-03T14:00:00Z,31,1,2,T\n")
+        self.consolider([a])
+        self.assertEqual(self.table()[0]["horodatage_reference_utc"], "2024-06-03T14:00:00Z")
+        self.assertEqual(self.manifeste()["metriques"]["heures_utc"], {"14": 1})
+        self.assertEqual(self.manifeste()["metriques"]["horodatages_apres_22h_utc"], 0)
+
+    def test_horodatage_tardif_signale_car_la_date_civile_de_paris_peut_differer(self):
+        a = self.charger_texte("t.csv.gz", ENTETE_2024 + "\n2024-06-03T23:30:00Z,31,1,2,T\n")
+        self.consolider([a])
+        self.assertEqual(self.table()[0]["date_reference"], "2024-06-03", "la date de référence reste la date UTC")
+        self.assertEqual(self.manifeste()["metriques"]["horodatages_apres_22h_utc"], 1)
+        self.assertIn("Europe/Paris", " ".join(self.manifeste()["hypotheses"]))
+
+
+class TestPublicationGroupee(Base):
+    NOMS = ("prevision_meteo.csv", "prevision_meteo.manifest.json")
+
+    def lot_a(self):
+        self.consolider([self.entree])
+        return self.figer()
+
+    def lot_b(self):
+        return self.charger("mdf_2025.csv.gz", ["2025-06-03T16:00:00Z,31,4,4,Test"])
+
+    def echouer_sur_le_manifeste(self):
+        from unittest import mock
+        reel = __import__("os").replace
+
+        def remplacer(src, dst, *a, **k):
+            if str(dst).endswith("prevision_meteo.manifest.json") and str(src).endswith(".nouveau"):
+                raise OSError("coupure simulée à la deuxième écriture")
+            return reel(src, dst, *a, **k)
+        return mock.patch("os.replace", side_effect=remplacer)
+
+    def restes(self):
+        return sorted(p.name for p in self.sortie.iterdir() if p.name.endswith((".nouveau", ".precedent")))
+
+    def test_echec_a_la_deuxieme_ecriture_conserve_le_dernier_lot_valide(self):
+        valide = self.lot_a()
+        with self.echouer_sur_le_manifeste():
+            with self.assertRaises(OSError):
+                self.consolider([self.entree, self.lot_b()])
+        self.assertEqual(self.figer(), valide, "table et manifeste identiques au dernier lot valide")
+        self.assertEqual(self.restes(), [])
+        self.assertFalse((self.sortie / ".verrou").exists())
+        self.assertEqual(self.consolider([self.entree])["statut"], "INCHANGE")
+
+    def test_echec_de_la_premiere_publication_ne_laisse_ni_table_ni_manifeste(self):
+        with self.echouer_sur_le_manifeste():
+            with self.assertRaises(OSError):
+                self.consolider([self.entree])
+        self.assertEqual(self.figer(), {})
+        self.assertEqual(self.restes(), [])
+
+    def test_apres_l_echec_la_relance_publie_le_nouveau_lot(self):
+        self.lot_a()
+        lot_b = self.lot_b()
+        with self.echouer_sur_le_manifeste():
+            with self.assertRaises(OSError):
+                self.consolider([self.entree, lot_b])
+        self.assertEqual(self.consolider([self.entree, lot_b])["statut"], "ECRIT")
+        self.assertEqual(self.manifeste()["lignes_sortie"], 6)
+
+    def test_les_deux_fichiers_sont_toujours_coherents_entre_eux(self):
+        self.lot_a()
+        self.consolider([self.entree, self.lot_b()])
+        self.assertEqual(self.manifeste()["sha256_sortie"],
+                         hashlib.sha256((self.sortie / self.NOMS[0]).read_bytes()).hexdigest())
+
+    def test_reprise_apres_arret_entre_les_deux_remplacements(self):
+        valide = self.lot_a()
+        # Etat laissé par un arrêt brutal : table remplacée, manifeste ancien, sauvegardes présentes.
+        for nom in self.NOMS:
+            (self.sortie / (nom + ".precedent")).write_bytes(valide[nom])
+        (self.sortie / self.NOMS[0]).write_bytes(b"table incomplete du nouveau lot\n")
+        self.assertEqual(self.consolider([self.entree])["statut"], "INCHANGE")
+        self.assertEqual(self.figer(), valide)
+        self.assertEqual(self.restes(), [])
+
+    def test_reprise_apres_arret_apres_les_deux_remplacements_garde_le_nouveau_lot(self):
+        self.lot_a()
+        self.consolider([self.entree, self.lot_b()])
+        nouveau = self.figer()
+        for nom in self.NOMS:
+            (self.sortie / (nom + ".precedent")).write_bytes(b"ancienne version\n")
+        self.assertEqual(self.consolider([self.entree, self.lot_b()])["statut"], "INCHANGE")
+        self.assertEqual(self.figer(), nouveau)
+        self.assertEqual(self.restes(), [])
+
+    def test_fichiers_temporaires_orphelins_nettoyes(self):
+        self.lot_a()
+        (self.sortie / (self.NOMS[0] + ".nouveau")).write_bytes(b"reste d'une coupure")
+        self.assertEqual(self.consolider([self.entree])["statut"], "INCHANGE")
+        self.assertEqual(self.restes(), [])
+
+    def test_sauvegarde_incomplete_avec_lot_incoherent_refuse_de_deviner(self):
+        valide = self.lot_a()
+        (self.sortie / (self.NOMS[0] + ".precedent")).write_bytes(valide[self.NOMS[0]])  # une seule sauvegarde
+        (self.sortie / self.NOMS[1]).write_bytes(b"{}\n")
+        with self.assertRaisesRegex(ValueError, "intervention manuelle"):
+            self.consolider([self.entree])
+
+
 class TestSerialisationDeLaPublication(Base):
     def test_verrou_present_refuse_la_publication_sans_rien_ecrire(self):
         self.sortie.mkdir()
