@@ -1,6 +1,12 @@
 -- Publication COG atomique : les cinq sorties du manifeste doivent être présentes,
 -- conformes et hashées avant toute application dans le DW.
 
+CREATE OR REPLACE FUNCTION infra.jsonb_object_count(p_object JSONB)
+RETURNS INTEGER
+LANGUAGE SQL IMMUTABLE PARALLEL SAFE AS $
+    SELECT COUNT(*)::INTEGER FROM jsonb_object_keys(p_object)
+$;
+
 CREATE TABLE IF NOT EXISTS infra.load_lot (
     load_lot_sk BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     source_code TEXT NOT NULL,
@@ -16,7 +22,7 @@ CREATE TABLE IF NOT EXISTS infra.load_lot (
     CONSTRAINT ck_load_lot_manifest_hash CHECK (manifest_sha256 ~ '^[0-9a-f]{64}$'),
     CONSTRAINT ck_load_lot_expected_artifacts CHECK (
         jsonb_typeof(expected_artifacts) = 'object'
-        AND jsonb_object_length(expected_artifacts) = 5
+        AND infra.jsonb_object_count(expected_artifacts) = 5
         AND expected_artifacts ?& ARRAY[
             'occitanie_communes_2024.csv',
             'occitanie_communes_2025.csv',
@@ -75,7 +81,7 @@ BEGIN
        OR p_scope_hash !~ '^[0-9a-f]{64}$'
        OR p_manifest_sha256 !~ '^[0-9a-f]{64}$'
        OR jsonb_typeof(p_expected_artifacts) <> 'object'
-       OR jsonb_object_length(p_expected_artifacts) <> 5 THEN
+       OR infra.jsonb_object_count(p_expected_artifacts) <> 5 THEN
         RAISE EXCEPTION 'Identité ou manifeste de lot COG invalide'
             USING ERRCODE = 'check_violation';
     END IF;
@@ -209,7 +215,7 @@ BEGIN
       FROM infra.load_lot_artifact
      WHERE load_lot_sk = p_load_lot_sk;
 
-    IF v_count <> jsonb_object_length(v_expected)
+    IF v_count <> infra.jsonb_object_count(v_expected)
        OR EXISTS (
            SELECT 1
              FROM jsonb_each_text(v_expected) e
