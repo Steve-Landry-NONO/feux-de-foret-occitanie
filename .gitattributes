@@ -1,0 +1,20 @@
+# Fins de ligne stables : l'empreinte SHA-256 d'un fichier doit être la même
+# sur Windows, macOS et Linux, quel que soit core.autocrlf (audit PR #3, R3).
+* text=auto
+
+# Code, documents et configuration : toujours LF dans le dossier de travail.
+.gitattributes text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.ipynb text eol=lf
+
+# Binaires : jamais convertis.
+*.zip binary
+*.gz binary
+*.pdf binary
+
+# Données versionnées : aucune conversion, pour que les empreintes des
+# manifestes restent exactes. Cette règle doit rester la dernière.
+datasets/** -text
