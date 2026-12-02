@@ -53,7 +53,7 @@ Les assertions couvrent :
 - rollback d'une transaction en erreur ;
 - scopes BDIFF chevauchants ;
 - Q2 inconnu sans couverture BDIFF, Q3 calculable sur les prévisions ;
-- snapshots COG et mouvements avec dates d'effet conservées ;
+- lot COG refusé si une des cinq sorties du manifeste manque ou diffère ; snapshots et mouvements publiés atomiquement ;
 - absence de validité métier inventée pour les snapshots seuls.
 
 ## Preuve CI PostgreSQL 16
