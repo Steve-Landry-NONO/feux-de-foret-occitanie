@@ -4,7 +4,7 @@
 
 **Assistance :** conçu et codé avec Claude Code (Anthropic) à la demande du référent, qui doit relire et s'approprier le contenu.
 
-Constats de départ : audit des scripts de la PR #3 (`docs/pipeline/audit-pr3.md`, branche `docs/12-audit-pr3`).
+Constats de départ : audit des scripts de la PR #3 (`docs/pipeline/audit-pr3.md`, fusionné dans `main`).
 
 ## 1. Vue d'ensemble
 
@@ -50,7 +50,16 @@ python scripts/ingerer_brut.py datasets/public/meteo_des_forets/mdf_2024.csv.gz 
 
 Les fichiers de cet exemple sont dans la PR #3, pas encore sur `main`.
 
-Une ligne de journal par tentative, dans `data/raw/_journal/chargements.jsonl` :
+Manifestes acceptés, un seul format par fichier (sinon refus) :
+
+| Format | Source | Lecture |
+|---|---|---|
+| `{"extractions": [{"fichier", "sha256"}]}` | MDF, BDIFF | Nom de fichier, séparateurs `/` ou `\` |
+| `{"sorties_sha256": {"nom.csv": "<sha256>"}}` | COG INSEE (PR #30) | Adaptateur : même contrôle, même journal |
+
+Sont refusés : les deux formats ensemble, aucun des deux, un nom de fichier répété (même dans des dossiers différents), une entrée qui n'est pas un objet, une empreinte qui n'est pas un SHA-256 hexadécimal. Une extraction sans `sha256` reste lisible et son fichier est rejeté au chargement.
+
+Une ligne de journal par tentative, dans `data/raw/_journal/chargements.jsonl`, **validée à chaque lecture** (champs exacts, types, domaines, cohérence statut / empreinte / chemin) :
 
 | Champ | Sens |
 |---|---|
@@ -69,13 +78,21 @@ Une ligne de journal par tentative, dans `data/raw/_journal/chargements.jsonl` :
 | Coupure pendant l'écriture | `ECHEC` ; pas de fichier partiel ; la relance suffit |
 | Copie présente sans ligne `CHARGE` | `CHARGE` avec motif de reprise |
 | Copie brute altérée | `ECHEC` ; jamais écrasée |
-| Journal illisible | Arrêt avant tout chargement |
+| Journal illisible ou de schéma invalide (ligne terminée) | Arrêt avant tout chargement, avec le numéro de ligne |
+| Dernière ligne de journal tronquée (coupure pendant l'écriture) | Fragment isolé dans `_journal/fragments_interrompus.txt`, journal tronqué à la dernière ligne complète, chargement poursuivi |
+| Verrou `_journal/.verrou` présent | Refus (`VerrouPris`, code 1) ; rien n'est écrit ; le verrou n'est jamais supprimé automatiquement |
 
-Codes de sortie, comme les contrôles qualité existants : `0` conforme, `1` rejet ou échec, `2` intégrité non contrôlée.
+**Sérialisation.** Un chargement prend le verrou par création exclusive du fichier `_journal/.verrou`, le libère à la fin (succès ou erreur) et ne l'attend pas : un second chargement simultané est refusé. Après un arrêt brutal du processus, le verrou reste ; l'opérateur vérifie qu'aucun chargement ne tourne puis supprime le fichier. Le verrou protège un même système de fichiers local, pas un partage réseau.
+
+**Promotion vers Staging.** `controler_promotion(chemin, zone)` est l'unique porte de sortie de la couche brute : elle exige que la copie ait bien l'empreinte de son dossier et qu'une ligne `CHARGE` ou `DEJA_PRESENT` soit `CONFORME`. Une entrée `NON_CONTROLEE` est refusée ; elle devient promouvable si le même fichier est rechargé avec son manifeste. Le code de sortie `2` signale cet état.
+
+**Erreurs.** Les messages et le journal ne contiennent que le nom du fichier concerné, jamais le chemin local.
+
+Codes de sortie, comme les contrôles qualité existants : `0` conforme, `1` rejet, échec, verrou pris ou entrée invalide, `2` intégrité non contrôlée.
 
 Une empreinte conforme prouve que le fichier est celui du manifeste, **pas** que son téléchargement initial était authentique (réserve TLS BDIFF).
 
-**Limites :** pas de verrou (un seul chargement à la fois) ; journal local, non partagé entre membres ; une ligne de journal tronquée demande une réparation manuelle ; aucun contrôle du contenu métier à ce stade.
+**Limites :** verrou local seulement (pas de reprise automatique d'un verrou orphelin) ; journal local, non partagé entre membres ; une ligne corrompue au milieu du journal demande une réparation manuelle ; aucun contrôle du contenu métier à ce stade.
 
 ## 4. Couche consolidée (proposée)
 
