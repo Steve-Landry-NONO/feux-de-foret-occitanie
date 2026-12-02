@@ -290,13 +290,13 @@ SELECT x.extraction_sk, 2024, v.row_number, v.department_code,
        repeat(v.hash_char, 64)
 FROM dw.dim_extraction x
 CROSS JOIN (VALUES
-    (40::BIGINT, '31', DATE '2024-06-29', DATE '2024-07-01', 'J+2', 2, 'c'),
-    (42::BIGINT, '31', DATE '2024-06-30', DATE '2024-07-01', 'J+1', 3, 'd'),
-    (42::BIGINT, '31', DATE '2024-06-30', DATE '2024-07-02', 'J+2', 4, 'e'),
-    (43::BIGINT, '31', DATE '2024-07-01', DATE '2024-07-02', 'J+1', 1, 'f'),
-    (44::BIGINT, '32', DATE '2024-06-30', DATE '2024-07-01', 'J+1', 3, '1'),
-    (45::BIGINT, '32', DATE '2024-06-29', DATE '2024-07-01', 'J+2', 2, '2')
-) AS v(row_number, department_code, reference_date, validity_date,
+    (40::BIGINT, '31', DATE '2024-06-29', DATE '2024-07-01', TIMESTAMPTZ '2024-06-29 17:00:00+00', 'J+2', 2, 'c'),
+    (42::BIGINT, '31', DATE '2024-06-30', DATE '2024-07-01', TIMESTAMPTZ '2024-06-30 17:00:00+00', 'J+1', 3, 'd'),
+    (42::BIGINT, '31', DATE '2024-06-30', DATE '2024-07-02', TIMESTAMPTZ '2024-06-30 17:00:00+00', 'J+2', 4, 'e'),
+    (43::BIGINT, '31', DATE '2024-07-01', DATE '2024-07-02', TIMESTAMPTZ '2024-07-01 17:00:00+00', 'J+1', 1, 'f'),
+    (44::BIGINT, '32', DATE '2024-06-30', DATE '2024-07-01', TIMESTAMPTZ '2024-06-30 17:00:00+00', 'J+1', 3, '1'),
+    (45::BIGINT, '32', DATE '2024-06-29', DATE '2024-07-01', TIMESTAMPTZ '2024-06-29 17:00:00+00', 'J+2', 2, '2')
+) AS v(row_number, department_code, reference_date, validity_date, reference_at,
        horizon, level, hash_char)
 WHERE x.source_uri = 'fixture://mdf-complete';
 
