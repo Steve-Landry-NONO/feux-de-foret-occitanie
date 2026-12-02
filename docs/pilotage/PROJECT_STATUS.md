@@ -34,9 +34,10 @@ Les snapshots INSEE décrivent les états aux 1er janvier 2024 et 2025. Les colo
 
 ## CI et tests
 
-- La suite Python du dépôt a été relancée sur le dernier commit et a réussi.
-- Le workflow PostgreSQL 16 est déclenché sur la branche ; son résultat doit être vérifié avant de déclarer les migrations/tests réussis.
-- Aucun PostgreSQL local n'est disponible dans l'environnement de contribution.
+- Sur le commit 7c266d6472e70d7e486239cdc827f06e42b292e2, les quatre contrôles GitHub Actions sont réussis : tests unitaires Ubuntu, tests unitaires Windows, PostgreSQL 16 sur push et PostgreSQL 16 sur pull_request.
+- Les migrations 001 à 011 et les fixtures SQL ont été exécutées réellement sur PostgreSQL 16.16 en CI.
+- Les fixtures couvrent deux échéances d'une même ligne source, rejeu identique, conflits de SHA/payload, rollback, référence avant/après réconciliation, extraction partielle, scopes chevauchants, absence de couverture BDIFF, Q3 indépendant, COG SCD2, mouvements et remplacement de photographie.
+- Aucun PostgreSQL local n'est disponible dans l'environnement de contribution ; la preuve d'exécution est la CI.
 - Aucun chargement réel ni aucune réconciliation des 413/472 et 159/208 n'est revendiqué à ce stade.
 
 ## Responsabilités
