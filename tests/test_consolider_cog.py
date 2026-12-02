@@ -79,6 +79,8 @@ class Base(unittest.TestCase):
         octets = {nom: texte.encode("utf-8") for nom, texte in textes.items()}
         manifeste = {
             "producteur": "Insee",
+            "date_collecte_utc": "2026-11-27T20:47:30Z",
+            "licence_catalogue": "Licence Ouverte (fr-lo)",
             "communes_par_dep_2024": compter(FICHIERS["occitanie_communes_2024.csv"]),
             "communes_par_dep_2025": compter(FICHIERS["occitanie_communes_2025.csv"]),
             "sorties_sha256": {nom: hashlib.sha256(c).hexdigest() for nom, c in octets.items()},
@@ -156,7 +158,7 @@ class TestTables(Base):
         self.assertEqual(ligne["fichier_source"], "occitanie_departements_2025.csv")
         self.assertEqual(ligne["sha256_source"],
                          hashlib.sha256(DEPARTEMENTS_2025.encode("utf-8")).hexdigest())
-        self.assertEqual(ligne["ligne_source"], "2")
+        self.assertEqual(ligne["source_row_number"], "2")
 
     def test_mouvements_gardent_date_d_effet_type_et_codes_avant_apres(self):
         self.consolider()
@@ -190,6 +192,56 @@ class TestTables(Base):
         r = self.consolider()
         self.assertEqual(r["statut"], "INCHANGE")
         self.assertEqual(self.figer(), avant)
+
+
+class TestContratDeChargementSql(Base):
+    """Interface avec l'entrepôt (#39) : payload canonique, numéro de ligne, collecte, effectifs."""
+
+    def test_payload_canonique_des_valeurs_originales_de_chaque_table(self):
+        self.consolider()
+        sha = hashlib.sha256(COMMUNES_2024.encode("utf-8")).hexdigest()
+        commune = next(x for x in self.lire("commune_cog.csv")
+                       if x["millesime"] == "2024" and x["code_commune"] == "09287")
+        attendu = {"COM": "09287", "DEP": "09", "REG": "76", "TYPECOM": "COM", "LIBELLE": "Senconac",
+                   "NCC": "SENCONAC", "fichier_source": "occitanie_communes_2024.csv", "sha256_source": sha}
+        self.assertEqual(json.loads(commune["source_payload"]), attendu)
+        canonique = json.dumps(attendu, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        self.assertEqual(commune["source_payload"], canonique)
+        self.assertEqual(commune["payload_sha256"], hashlib.sha256(canonique.encode("utf-8")).hexdigest())
+        for table in ("departement_cog.csv", "mouvement_commune.csv"):
+            ligne = self.lire(table)[0]
+            self.assertEqual(ligne["payload_sha256"],
+                             hashlib.sha256(ligne["source_payload"].encode("utf-8")).hexdigest())
+            self.assertNotIn("ligne_source", ligne)
+
+    def test_payload_des_mouvements_distinct_pour_chaque_relation(self):
+        self.consolider()
+        hachages = [x["payload_sha256"] for x in self.lire("mouvement_commune.csv")]
+        self.assertEqual(len(hachages), len(set(hachages)))
+
+    def test_manifeste_staging_donne_collecte_et_entrees_avec_effectifs(self):
+        self.consolider()
+        m = self.manifeste_staging()
+        self.assertEqual(m["collecte"]["date_collecte_utc"], "2026-11-27T20:47:30Z")
+        self.assertEqual(m["collecte"]["licence"], "Licence Ouverte (fr-lo)")
+        entrees = {e["fichier"]: e for e in m["entrees"]}
+        self.assertEqual(set(entrees), set(FICHIERS))
+        self.assertEqual(entrees["occitanie_communes_2024.csv"]["lignes"], 15)
+        self.assertEqual(entrees["ecarts_communes_2024_2025.csv"]["lignes"], 2)
+        self.assertEqual(entrees["mouvements_communes_2024_2025.csv"]["sha256"],
+                         hashlib.sha256(MOUVEMENTS.encode("utf-8")).hexdigest())
+
+    def test_date_de_collecte_absente_ou_invalide_refusee(self):
+        for valeur in (None, "hier", "2026-11-27"):
+            def fixer(m, v=valeur):
+                if v is None:
+                    del m["date_collecte_utc"]
+                else:
+                    m["date_collecte_utc"] = v
+            self.manifeste = self.preparer(modifier_manifeste=fixer)
+            r = self.consolider()
+            self.assertEqual(r["statut"], "ECHEC", valeur)
+            self.assertTrue(any("date_collecte_utc" in m for m in r["motifs"]), (valeur, r["motifs"]))
 
 
 class TestPromotion(Base):

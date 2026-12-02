@@ -38,14 +38,15 @@ import os
 import re
 import sys
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
 if str(RACINE) not in sys.path:  # permet « python scripts/consolider_cog.py » depuis n'importe où
     sys.path.insert(0, str(RACINE))
 
-from scripts.consolider_meteo import ecrire_si_different, json_stable, publier_lot  # noqa: E402
+from scripts.consolider_meteo import (ecrire_si_different, empreinte_payload, json_stable,  # noqa: E402
+                                      payload_canonique, publier_lot)
 from scripts.ingerer_brut import (ZONE_PAR_DEFAUT, VerrouPris, controler_promotion,  # noqa: E402
                                   decrire_erreur, lire_json, lire_manifeste, verrou_dossier)
 
@@ -75,12 +76,14 @@ ENTETES = {
 }
 COLONNES = {
     "commune_cog.csv": ["millesime", "code_commune", "code_departement", "code_region", "type_commune",
-                        "libelle", "nom_majuscule", "ligne_source", "fichier_source", "sha256_source"],
+                        "libelle", "nom_majuscule", "source_row_number", "fichier_source", "sha256_source",
+                        "source_payload", "payload_sha256"],
     "departement_cog.csv": ["millesime", "code_departement", "code_region", "libelle", "nom_majuscule",
-                            "ligne_source", "fichier_source", "sha256_source"],
+                            "source_row_number", "fichier_source", "sha256_source", "source_payload", "payload_sha256"],
     "mouvement_commune.csv": ["date_effet", "code_mouvement", "type_avant", "code_avant", "libelle_avant",
                               "type_apres", "code_apres", "libelle_apres", "millesime_avant",
-                              "millesime_apres", "ligne_source", "fichier_source", "sha256_source"],
+                              "millesime_apres", "source_row_number", "fichier_source", "sha256_source", "source_payload",
+                              "payload_sha256"],
 }
 CLES = {
     "commune_cog.csv": ["millesime", "code_commune"],
@@ -198,6 +201,24 @@ def ecarts_attendus(avant, apres, millesimes):
     return resultat
 
 
+def _provenance(ligne, nom, empreinte):
+    """source_payload (JSON canonique des colonnes d'origine) et son SHA-256 pour une ligne source."""
+    payload = payload_canonique({**ligne, "fichier_source": nom, "sha256_source": empreinte})
+    return {"source_payload": payload, "payload_sha256": empreinte_payload(payload)}
+
+
+def date_de_collecte(racine):
+    """Date de collecte du manifeste (ISO avec fuseau) ; ValueError si absente ou invalide."""
+    valeur = racine.get("date_collecte_utc")
+    try:
+        if not isinstance(valeur, str) or datetime.fromisoformat(valeur.replace("Z", "+00:00")).tzinfo is None:
+            raise ValueError
+    except ValueError:
+        raise ValueError("manifeste : date_collecte_utc absente ou invalide (extracted_at requis, "
+                         "ISO avec fuseau)") from None
+    return valeur
+
+
 def lot_coherent(sortie):
     """Vrai si les trois tables en place correspondent aux empreintes du manifeste en place."""
     try:
@@ -257,6 +278,7 @@ def _consolider(manifeste, sortie, zone, source):
         racine = lire_json(octets_manifeste.decode("utf-8"))
         if "sorties_sha256" not in racine:
             raise ValueError("manifeste : le format « sorties_sha256 » est requis pour le COG")
+        collecte = date_de_collecte(racine)
     except (OSError, ValueError, UnicodeDecodeError) as exc:
         return _refuser(sortie, [f"manifeste illisible ou invalide : {decrire_erreur(exc)}"], [], [])
     classes, motifs_lot = classer(attendus)
@@ -301,15 +323,16 @@ def _consolider(manifeste, sortie, zone, source):
                 sorties["commune_cog.csv"].append({
                     "millesime": str(millesime), "code_commune": x["COM"], "code_departement": x["DEP"],
                     "code_region": x["REG"], "type_commune": x["TYPECOM"], "libelle": x["LIBELLE"],
-                    "nom_majuscule": x["NCC"], "ligne_source": str(numero), "fichier_source": nom,
-                    "sha256_source": sources[nom]})
+                    "nom_majuscule": x["NCC"], "source_row_number": str(numero), "fichier_source": nom,
+                    "sha256_source": sources[nom], **_provenance(x, nom, sources[nom])})
             par_millesime[millesime] = [x for _, x in lignes_par_nom[nom]]
         elif genre == "departements":
             for numero, x in lignes_par_nom[nom]:
                 sorties["departement_cog.csv"].append({
                     "millesime": str(millesimes[0]), "code_departement": x["DEP"],
                     "code_region": x["REG"], "libelle": x["LIBELLE"], "nom_majuscule": x["NCC"],
-                    "ligne_source": str(numero), "fichier_source": nom, "sha256_source": sources[nom]})
+                    "source_row_number": str(numero), "fichier_source": nom, "sha256_source": sources[nom],
+                    **_provenance(x, nom, sources[nom])})
         elif genre == "mouvements":
             for numero, x in lignes_par_nom[nom]:
                 sorties["mouvement_commune.csv"].append({
@@ -318,7 +341,8 @@ def _consolider(manifeste, sortie, zone, source):
                     "libelle_avant": x["LIBELLE_AV"], "type_apres": x["TYPECOM_AP"],
                     "code_apres": x["COM_AP"], "libelle_apres": x["LIBELLE_AP"],
                     "millesime_avant": str(avant), "millesime_apres": str(apres),
-                    "ligne_source": str(numero), "fichier_source": nom, "sha256_source": sources[nom]})
+                    "source_row_number": str(numero), "fichier_source": nom, "sha256_source": sources[nom],
+                    **_provenance(x, nom, sources[nom])})
 
     for table, lignes in sorties.items():
         identites = [tuple(x[c] for c in CLES[table]) for x in lignes]
@@ -361,7 +385,7 @@ def _consolider(manifeste, sortie, zone, source):
 
     contenus = {}
     for table in TABLES:
-        sorties[table].sort(key=lambda x: tuple(x[c] for c in CLES[table]) + (int(x["ligne_source"]),))
+        sorties[table].sort(key=lambda x: tuple(x[c] for c in CLES[table]) + (int(x["source_row_number"]),))
         flux = io.StringIO(newline="")
         ecrivain = csv.DictWriter(flux, fieldnames=COLONNES[table], lineterminator="\n")
         ecrivain.writeheader()
@@ -373,6 +397,10 @@ def _consolider(manifeste, sortie, zone, source):
         "tables": list(TABLES),
         "cles": CLES,
         "colonnes": COLONNES,
+        "collecte": {"date_collecte_utc": collecte, "producteur": racine.get("producteur"),
+                     "catalogue": racine.get("catalogue"), "licence": racine.get("licence_catalogue"),
+                     "mode": racine.get("mode")},
+        "entrees": sorted(entrees, key=lambda e: e["fichier"]),
         "sources": dict(sorted(sources.items())),
         "sha256_manifeste_source": hashlib.sha256(octets_manifeste).hexdigest(),
         "sha256_sorties": {t: hashlib.sha256(contenus[t]).hexdigest() for t in TABLES},
