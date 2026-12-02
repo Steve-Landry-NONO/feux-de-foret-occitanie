@@ -157,6 +157,121 @@ class TestManifestes(unittest.TestCase):
             lire_manifeste(self.chemin)
 
 
+class TestClesJsonRepetees(Base):
+    """Une clé répétée est refusée dès le parsing : sinon la dernière valeur écrase les autres."""
+
+    def ecrire_manifeste(self, texte):
+        chemin = self.racine / "m.json"
+        chemin.write_text(texte, encoding="utf-8")
+        return chemin
+
+    def test_manifeste_avec_cle_repetee_refuse_a_tous_les_niveaux(self):
+        cas = {
+            "racine": '{"extractions": [], "extractions": []}',
+            "entree": '{"extractions": [{"fichier": "x.csv", "sha256": "%s", "sha256": "%s"}]}'
+                      % (EMPREINTE, "1" * 64),
+            "nom de fichier": '{"extractions": [{"fichier": "x.csv", "fichier": "y.csv", "sha256": "%s"}]}'
+                              % EMPREINTE,
+            "sorties_sha256": '{"sorties_sha256": {"x.csv": "%s", "x.csv": "%s"}}' % (EMPREINTE, "1" * 64),
+        }
+        for nom, texte in cas.items():
+            with self.subTest(nom), self.assertRaisesRegex(ValueError, "clé répétée"):
+                lire_manifeste(self.ecrire_manifeste(texte))
+
+    def test_manifeste_sans_repetition_toujours_lu(self):
+        texte = '{"extractions": [{"fichier": "x.csv", "sha256": "%s"}]}' % EMPREINTE
+        self.assertEqual(lire_manifeste(self.ecrire_manifeste(texte)), {"x.csv": EMPREINTE})
+
+    def test_ligne_de_commande_refuse_le_manifeste_et_ne_charge_rien(self):
+        chemin = self.ecrire_manifeste('{"sorties_sha256": {"mdf_2024.csv": "%s", "mdf_2024.csv": "%s"}}'
+                                       % (EMPREINTE, "1" * 64))
+        code, erreur = self.lancer(self.fichier, "--source", "meteo", "--zone", self.zone,
+                                   "--manifeste", chemin)
+        self.assertEqual(code, 1)
+        self.assertIn("clé répétée", erreur)
+        self.assertNotIn(self.racine.name, erreur)
+        self.assertFalse(self.zone.exists())
+
+    def test_ligne_de_journal_avec_cle_repetee_refusee(self):
+        valide = self.charger()
+        texte = json.dumps(valide)
+        doublon = texte[:-1] + ', "statut": "REJETE"}'
+        self.journal.write_text(doublon + "\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "journal ligne 1.*clé répétée"):
+            lire_journal(self.zone)
+
+
+class TestInterruptionAuMilieuD_UnCaractere(Base):
+    """Écriture coupée au milieu d'un caractère UTF-8 : seul le fragment final est isolé."""
+
+    def charger_deux_fois_avec_accents(self):
+        fichier = self.racine / "météo_2024.csv"
+        fichier.write_bytes(CONTENU)
+        ingerer(fichier, "meteo", self.zone, EMPREINTE)
+        ingerer(fichier, "meteo", self.zone, EMPREINTE)
+        return fichier
+
+    def fragment_coupe(self, caractere):
+        ligne = ('{"id_chargement": "abc", "motif": "' + caractere + 'fin"}').encode("utf-8")
+        return ligne[:ligne.index(caractere.encode("utf-8")) + 1]  # un seul octet du caractère
+
+    def test_lecture_seule_ignore_le_fragment_final_et_garde_les_lignes_valides(self):
+        self.charger_deux_fois_avec_accents()
+        with self.journal.open("ab") as f:
+            f.write(self.fragment_coupe("é"))
+        self.assertEqual([x["statut"] for x in lire_journal(self.zone)], ["CHARGE", "DEJA_PRESENT"])
+
+    def test_chargement_suivant_isole_le_fragment_sans_toucher_aux_lignes_valides(self):
+        fichier = self.charger_deux_fois_avec_accents()
+        avant = self.journal.read_bytes()
+        fragment = self.fragment_coupe("é")
+        with self.journal.open("ab") as f:
+            f.write(fragment)
+        r = ingerer(fichier, "meteo", self.zone, EMPREINTE)
+        self.assertEqual(r["statut"], "DEJA_PRESENT")
+        apres = self.journal.read_bytes()
+        self.assertTrue(apres.startswith(avant), "les lignes valides doivent rester identiques")
+        self.assertEqual(len(lire_journal(self.zone)), 3)
+        isole = (self.zone / "_journal" / "fragments_interrompus.txt").read_bytes()
+        self.assertEqual(isole, fragment + b"\n", "le fragment est conservé octet pour octet")
+
+    def test_caractere_sur_quatre_octets_coupe(self):
+        self.charger()
+        with self.journal.open("ab") as f:
+            f.write(self.fragment_coupe("😀"))
+        self.assertEqual(self.charger()["statut"], "DEJA_PRESENT")
+        self.assertEqual(self.statuts(), ["CHARGE", "DEJA_PRESENT"])
+
+    def test_ligne_terminee_mais_non_utf8_reste_bloquante_et_n_est_pas_reparee(self):
+        self.charger()
+        valide = self.journal.read_bytes()
+        self.journal.write_bytes(valide + b'{"motif": "\xc3"}\n')
+        with self.assertRaisesRegex(ValueError, "journal ligne 2.*UTF-8"):
+            lire_journal(self.zone)
+        with self.assertRaises(ValueError):
+            self.charger()
+        self.assertEqual(self.journal.read_bytes(), valide + b'{"motif": "\xc3"}\n')
+        self.assertFalse((self.zone / "_journal" / "fragments_interrompus.txt").exists())
+
+    def test_dernier_octet_valide_sans_fin_de_ligne_est_complete_pas_isole(self):
+        self.charger()
+        brut = self.journal.read_bytes()
+        self.journal.write_bytes(brut.rstrip(b"\n"))  # ligne complète à qui il manque la fin de ligne
+        self.assertEqual(self.charger()["statut"], "DEJA_PRESENT")
+        self.assertEqual(self.statuts(), ["CHARGE", "DEJA_PRESENT"])
+        self.assertFalse((self.zone / "_journal" / "fragments_interrompus.txt").exists())
+
+    def test_deux_interruptions_successives_conservent_les_deux_fragments(self):
+        self.charger()
+        for numero in (1, 2):
+            with self.journal.open("ab") as f:
+                f.write(self.fragment_coupe("é").replace(b"abc", b"ab%d" % numero))
+            self.charger()
+        isole = (self.zone / "_journal" / "fragments_interrompus.txt").read_bytes()
+        self.assertEqual(isole.count(b"\n"), 2)
+        self.assertEqual(len(lire_journal(self.zone)), 3)
+
+
 class TestPromotionVersStaging(Base):
     def test_entree_conforme_promouvable(self):
         self.charger()
