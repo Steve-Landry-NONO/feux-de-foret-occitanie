@@ -559,39 +559,7 @@ SELECT extraction_sk, 2025, 1, DATE '2025-01-01', '32',
        repeat('f', 64)
 FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-mouvements-2025';
 
-DO $block$
-DECLARE
-    v_extraction BIGINT;
-    v_journal BIGINT;
-    v_count BIGINT;
-    v_effect DATE;
-    v_lot BIGINT;
-    v_lot_status TEXT;
-BEGIN
-    SELECT extraction_sk INTO v_extraction
-    FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-mouvements-2025';
 
-    v_journal := infra.begin_load(v_extraction, 'dw.ref_commune_movement',
-                                  repeat('a', 64), 'cog-fixture-1', 1);
-    v_count := dw.apply_commune_movements(v_extraction);
-    PERFORM infra.finish_load(v_journal, v_count, v_count, 0, 0);
-
-    SELECT date_effect INTO v_effect
-    FROM dw.ref_commune_movement WHERE extraction_sk = v_extraction;
-
-    SELECT load_lot_sk INTO v_lot
-    FROM infra.load_lot WHERE source_code = 'COG_INSEE_OCCITANIE_LOT';
-    PERFORM infra.mark_lot_applied(v_lot);
-
-    SELECT status INTO v_lot_status
-    FROM infra.load_lot WHERE load_lot_sk = v_lot;
-
-    IF v_count <> 1 OR v_effect <> DATE '2025-01-01'
-       OR v_lot_status <> 'APPLIED' THEN
-        RAISE EXCEPTION 'Le mouvement INSEE ou la publication atomique du lot COG a échoué';
-    END IF;
-END;
-$block$;
 
 -- Le lot COG n'est publiable qu'après conformité des cinq sorties du manifeste.
 DO $block$
@@ -700,6 +668,40 @@ $block$;
 
 
 
+
+DO $block$
+DECLARE
+    v_extraction BIGINT;
+    v_journal BIGINT;
+    v_count BIGINT;
+    v_effect DATE;
+    v_lot BIGINT;
+    v_lot_status TEXT;
+BEGIN
+    SELECT extraction_sk INTO v_extraction
+    FROM dw.dim_extraction WHERE source_uri = 'fixture://cog-mouvements-2025';
+
+    v_journal := infra.begin_load(v_extraction, 'dw.ref_commune_movement',
+                                  repeat('a', 64), 'cog-fixture-1', 1);
+    v_count := dw.apply_commune_movements(v_extraction);
+    PERFORM infra.finish_load(v_journal, v_count, v_count, 0, 0);
+
+    SELECT date_effect INTO v_effect
+    FROM dw.ref_commune_movement WHERE extraction_sk = v_extraction;
+
+    SELECT load_lot_sk INTO v_lot
+    FROM infra.load_lot WHERE source_code = 'COG_INSEE_OCCITANIE_LOT';
+    PERFORM infra.mark_lot_applied(v_lot);
+
+    SELECT status INTO v_lot_status
+    FROM infra.load_lot WHERE load_lot_sk = v_lot;
+
+    IF v_count <> 1 OR v_effect <> DATE '2025-01-01'
+       OR v_lot_status <> 'APPLIED' THEN
+        RAISE EXCEPTION 'Le mouvement INSEE ou la publication atomique du lot COG a échoué';
+    END IF;
+END;
+$block$;
 
 -- Promotion d'une nouvelle photographie pour le même scope : remplacement atomique
 -- de la référence après réconciliation. Les versions et faits historiques restent.
