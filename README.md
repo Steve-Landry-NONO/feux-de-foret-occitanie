@@ -39,6 +39,18 @@ Les liens ci-dessous proviennent de l'[inventaire des sources](docs/sources/inve
 - **Historique du 19 novembre :** [dossier de travail A–F](docs/kpi/atelier-01-2026-11-19.md) · [supports et versions initiales sur Drive](https://drive.google.com/drive/folders/1iMk2890zeldg9ekIcnssBmdgeEZ9YF-J). Le document historique ne remplace pas le rendu calculé.
 - **Dépendances techniques :** [PR n° 32](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/32) (atelier, en revue) et [PR n° 3](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/3) (sources et pipeline, non fusionnée). Le notebook présent dans l'espace enseignant ne peut pas être exécuté sur `main` sans ces dépendances.
 
+## Entrepôt décisionnel — convergence PostgreSQL / Staging
+
+La [PR #44](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/44) porte le socle PostgreSQL 16 et son alignement avec le Staging MDF/COG. Elle intègre la synchronisation avec les PR #30 et #35, le journal de chargement, la couverture explicite des sources, les KPI Q2/Q3 et le début du référentiel communal SCD2.
+
+- [Guide PostgreSQL, migrations et tests](docs/entrepot/README.md)
+- [Dictionnaire physique](docs/entrepot/dictionnaire-v0.md)
+- [Contrat SQL commun Staging / DW](docs/entrepot/contrat-staging.md)
+
+**Responsabilités :** Stéphane conserve le chargeur Python et les manifestes ; Ludovic conserve les migrations, contraintes, dimensions, faits et vues. Le mapping MDF nécessite encore la confirmation de source_year et source_row_number dans le CSV ou un sidecar déterministe.
+
+**Réserve territoriale :** les dates d'observation des snapshots COG ne sont pas assimilées à des dates de validité juridique. Les dates d'effet métier ne sont renseignées que si les mouvements INSEE les justifient.
+
 ## Notre mission
 
 La Haute-Garonne prépare la saison des feux de forêt 2027 avec un risque d'activité comparable ou supérieur à 2026. Le SDIS ne peut pas renforcer toutes les patrouilles partout, tout l'été. Il doit répondre à deux décisions :
