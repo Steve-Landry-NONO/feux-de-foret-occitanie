@@ -23,7 +23,7 @@
 | dw.dim_extraction | Source × année × scope_hash × file_sha256 | Identité immuable, complétude, date de collecte réelle, parseur, TLS, métadonnées |
 | dw.dim_extraction_reference | Une photographie sélectionnée par source × année × scope | FK composite ; promotion seulement après journal RECONCILED ; pas de scopes temporels chevauchants |
 | dw.dim_date | Une date civile | PK date_key ; fonction ensure_date_range |
-| dw.dim_departement | Code département × période observée | PK technique ; code texte ; intervalles semi-ouverts et exclusion anti-chevauchement |
+| dw.dim_departement | Code département × période métier prouvée | PK technique ; code texte ; intervalles semi-ouverts ; validity_evidence/source obligatoires pour résoudre un fait ; exclusion anti-chevauchement |
 | dw.dim_commune | Code INSEE × millésime COG | SCD2 des observations 2024/2025 ; intervalles observés distincts des validités métier |
 | dw.f_source_coverage | Extraction × département × période | Statut complete/partial/unknown ; preuve de couverture ; périodes non chevauchantes par extraction |
 
