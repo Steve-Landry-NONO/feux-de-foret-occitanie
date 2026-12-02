@@ -34,6 +34,7 @@ Les deux exécutions du 2 décembre ont produit un JSON identique octet pour oct
 | Fichier | SHA-256 |
 | --- | --- |
 | `controler_qualite_bdiff.py` | `40bd838e290be627f03acb54f7f75212ace8d40d8ac52e2d10f481723ff534a8` |
+| `test_controle_qualite_bdiff.py` | `e7e86796050771dbc3f9875a6d89bb5604ef192922b61578775c70dad89ced54` |
 | `manifest.json` | `0a8f865d5d41cb1923de419371eb7976a214d76b49c0e93f79e311401581d679` |
 | `bdiff_occitanie_2024.zip` | `a4b7bf48dc032788746247f6f4878740b80f43da4b2a3a28c86024bf9259d6a2` |
 | `bdiff_occitanie_2025.zip` | `393f8bc15f9c4c803310eefd94c86cad9b81e8a5bd08440a3f5f1403b5e3f282` |
