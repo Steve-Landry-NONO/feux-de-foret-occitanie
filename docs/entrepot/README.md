@@ -36,6 +36,7 @@ Migrations actuelles :
 - 011 : snapshots communaux COG 2024/2025 et mouvements INSEE.
 - 012 : horodatage UTC MDF obligatoire en staging et dans le fait.
 - 013 : contrôle des cinq sorties COG et publication atomique des snapshots/mouvements.
+- 014 : filtre strict des 13 départements Occitanie et preuve obligatoire de validité départementale.
 
 ## Tests PostgreSQL 16
 
