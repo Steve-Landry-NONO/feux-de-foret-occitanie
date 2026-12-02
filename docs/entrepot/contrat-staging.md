@@ -70,6 +70,15 @@ La date de validité est contrôlée par date_validite = date_reference + 1 pour
 
 Une extraction BDIFF techniquement complète n'est pas automatiquement exhaustive sur chaque jour et département : seul un enregistrement **coverage_status = complete** autorise à interpréter l'absence d'événement comme zéro.
 
+Pour remplacer une photographie déjà référencée par une nouvelle extraction du même scope, le chargeur effectue une promotion atomique dans une seule transaction :
+1. vérifier que le nouveau lot est RECONCILED ;
+2. supprimer la ligne de référence précédente pour le même source + année + scope ;
+3. insérer la couverture de la nouvelle extraction ;
+4. insérer la nouvelle ligne de référence ;
+5. valider la transaction.
+
+Les faits et couvertures de l'ancienne extraction restent conservés ; seules les vues courantes basculent sur la nouvelle photographie. Un scope différent qui recouvre une période/département déjà sélectionné reste interdit.
+
 ## 5. KPI Q2 et Q3
 
 - **Q2** : taux de journées avec feu couvert par un niveau météo supérieur ou égal au seuil, sur la cohorte admissible. Si la couverture BDIFF n'est pas complète pour toutes les journées de la cohorte, le numérateur et le dénominateur Q2 sont NULL ; le statut et le pourcentage de couverture BDIFF restent affichés.
