@@ -2,13 +2,13 @@
 -- Aucune ligne de ce fichier ne doit être chargée comme donnée métier.
 BEGIN;
 
-DO $$
+DO $block$block$
 BEGIN
     IF dw.ensure_date_range(DATE '2024-06-29', DATE '2024-07-03') <> 5 THEN
         RAISE EXCEPTION 'La dimension date ne contient pas les cinq dates attendues';
     END IF;
 END;
-$$;
+$block$;
 
 INSERT INTO dw.dim_source (source_code, source_name, producer, distributor)
 VALUES
@@ -42,7 +42,7 @@ SELECT source_sk, source_year, scope_hash, extraction_sk
 FROM dw.dim_extraction
 WHERE source_uri IN ('fixture://bdiff-complete', 'fixture://mdf-complete');
 
-DO $$
+DO $block$block$
 DECLARE
     v_partial BIGINT;
     v_source BIGINT;
@@ -59,9 +59,9 @@ BEGIN
         NULL;
     END;
 END;
-$$;
+$block$;
 
-DO $
+DO $block$
 DECLARE
     v_complete BIGINT;
 BEGIN
@@ -77,7 +77,7 @@ BEGIN
         NULL;
     END;
 END;
-$;
+$block$;
 
 -- Deux versions territoriales adjacentes : [2020, 2025) et [2025, infini).
 INSERT INTO dw.dim_departement
@@ -86,7 +86,7 @@ VALUES
     ('31', 'Haute-Garonne fixture', '76', DATE '2020-01-01', DATE '2025-01-01', FALSE),
     ('31', 'Haute-Garonne fixture', '76', DATE '2025-01-01', NULL, TRUE);
 
-DO $$
+DO $block$block$
 BEGIN
     BEGIN
         INSERT INTO dw.dim_departement
@@ -106,7 +106,7 @@ BEGIN
         NULL;
     END;
 END;
-$$;
+$block$;
 
 INSERT INTO dw.f_bdiff_event_version
     (source_sk, extraction_sk, source_year, departement_sk,
@@ -144,7 +144,7 @@ JOIN dw.dim_departement d
 WHERE s.source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F'
   AND x.source_uri = 'fixture://bdiff-partial';
 
-DO $$
+DO $block$block$
 DECLARE
     v_source BIGINT;
     v_extraction BIGINT;
@@ -185,7 +185,7 @@ BEGIN
         NULL;
     END;
 END;
-$$;
+$block$;
 
 -- Quatre jours prévisionnels : deux jours J1+J2 communs, puis un J1 isolé.
 INSERT INTO dw.f_prevision_danger
@@ -208,7 +208,7 @@ WHERE s.source_code = 'MDF_ARCHIVES_OCCITANIE'
   AND v.date_validite >= d.valid_from
   AND (d.valid_to IS NULL OR v.date_validite < d.valid_to);
 
-DO $
+DO $block$
 DECLARE
     v_source BIGINT;
     v_extraction BIGINT;
@@ -237,9 +237,9 @@ BEGIN
         NULL;
     END;
 END;
-$;
+$block$;
 
-DO $
+DO $block$
 DECLARE
     v_events INTEGER;
     v_days INTEGER;
@@ -269,6 +269,6 @@ BEGIN
             v_eligible, v_fire, v_covered;
     END IF;
 END;
-$$;
+$block$;
 
 ROLLBACK;
