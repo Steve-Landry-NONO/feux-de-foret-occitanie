@@ -6,6 +6,7 @@ import io
 import json
 import re
 import zipfile
+import zlib
 from collections import Counter
 from datetime import datetime, timezone
 from decimal import Decimal, DecimalException, InvalidOperation
@@ -15,6 +16,7 @@ OCC = set('09 11 12 30 31 32 34 46 48 65 66 81 82'.split())
 REQUIRED = {'Année', 'Numéro', 'Département', 'Code INSEE', 'Date de première alerte', 'Surface parcourue (m2)'}
 TOTAL = 'Surface parcourue (m2)'
 ANNEXES = {'Incendies.csv', 'Mention légales.pdf', 'Définitions.pdf'}
+NOM_ARCHIVE = re.compile(r'bdiff_(?:occitanie_)?([0-9]{4})\.zip')
 
 
 def controler(path, entry, year):
@@ -83,7 +85,8 @@ def controler(path, entry, year):
                         if c != TOTAL and n > nums[TOTAL]: coherence[c] += 1
             errors['BDF-01_doublons'] = sum(n-1 for n in keys.values())
             r.update(identifiants_uniques=len(keys), departements=dict(sorted(deps.items())), dates=[min(dates),max(dates)] if dates else [], valeurs_manquantes={c:missing[c] for c in header}, composantes_superieures_total=dict(coherence))
-    except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, csv.Error, StopIteration, RuntimeError, DecimalException) as exc:
+    except (OSError, ValueError, zipfile.BadZipFile, csv.Error, StopIteration,
+            RuntimeError, DecimalException, EOFError, zlib.error) as exc:
         errors['BDF-06_lecture'] += 1; r['detail_lecture'] = type(exc).__name__
     for s in r.get('surfaces', {}).values():
         s['somme'] = str(s['somme']) if s['valides'] and not errors.get('BDF-06_lecture') else None
@@ -93,8 +96,11 @@ def controler(path, entry, year):
     return r
 
 
-def nom_valide(nom):
-    return isinstance(nom, str) and re.fullmatch(r'bdiff_(?:occitanie_)?[0-9]{4}\.zip', nom) is not None
+def annee_archive(nom):
+    match = NOM_ARCHIVE.fullmatch(nom) if isinstance(nom, str) else None
+    if not match or int(match[1]) == 0:
+        raise ValueError('Nom archive invalide')
+    return int(match[1])
 
 
 def objet_unique(paires):
@@ -106,16 +112,27 @@ def objet_unique(paires):
     return objet
 
 
+def constante_json_invalide(valeur):
+    raise ValueError(f'Constante JSON invalide : {valeur}')
+
+
 def lire_manifeste(path):
-    data = json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=objet_unique)
+    data = json.loads(path.read_text(encoding='utf-8-sig'),
+                      object_pairs_hook=objet_unique, parse_constant=constante_json_invalide)
     if not isinstance(data, dict) or 'sorties_sha256' in data or not isinstance(data.get('extractions'), list) or not data['extractions']:
         raise ValueError('Structure manifeste invalide')
     entries = {}
+    annees, empreintes = set(), set()
     for e in data['extractions']:
-        if not isinstance(e, dict) or not nom_valide(e.get('fichier')) or not isinstance(e.get('sha256'), str) or not re.fullmatch(r'[0-9a-f]{64}', e['sha256']):
+        if not isinstance(e, dict) or not isinstance(e.get('sha256'), str) or not re.fullmatch(r'[0-9a-f]{64}', e['sha256']):
             raise ValueError('Entrée manifeste invalide')
-        if e['fichier'] in entries or any(x['sha256'] == e['sha256'] for x in entries.values()):
+        annee = annee_archive(e.get('fichier'))
+        if 'annee' in e and (type(e['annee']) is not int or e['annee'] != annee):
+            raise ValueError('Millésime manifeste incohérent')
+        if annee in annees or e['sha256'] in empreintes:
             raise ValueError('Entrée manifeste ambiguë')
+        annees.add(annee)
+        empreintes.add(e['sha256'])
         entries[e['fichier']] = e
     return entries
 
@@ -138,13 +155,14 @@ def main():
         rapport['commit_source'] = a.commit_source
         if not a.commit_source.strip():
             raise ValueError('Commit source vide')
-        noms = [f.name for f in a.archives]
-        if not all(nom_valide(n) for n in noms) or len(set(noms)) != len(noms):
-            raise ValueError('Noms archives invalides ou dupliqués')
+        annees = [annee_archive(f.name) for f in a.archives]
+        if len(set(annees)) != len(annees):
+            raise ValueError('Millésimes archives dupliqués')
         entries = None if a.manifest is None else lire_manifeste(a.manifest)
-        for f in a.archives:
-            rapport['resultats'].append(controler(f, None if entries is None else entries.get(f.name, {}), int(re.search(r'(\d{4})\.zip$', f.name).group(1))))
-    except (OSError, ValueError, UnicodeError) as exc:
+        for f, annee in zip(a.archives, annees):
+            entry = None if entries is None else entries.get(f.name, {})
+            rapport['resultats'].append(controler(f, entry, annee))
+    except (OSError, ValueError, RecursionError) as exc:
         rapport['erreurs_globales'].append(type(exc).__name__)
         rapport['resultats'] = [{'statut': 'ECHEC', 'erreurs': {'BDF-entree': 1}}]
     results = rapport['resultats']

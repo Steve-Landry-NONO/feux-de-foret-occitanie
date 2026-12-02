@@ -2,6 +2,7 @@ import csv
 import hashlib
 import io
 import json
+import struct
 import subprocess
 import sys
 import tempfile
@@ -54,6 +55,27 @@ class TestBDIFF(unittest.TestCase):
             with self.subTest(manifest=manifest,bad=bad):
                 self.assertEqual(self.run_case([self.row()],manifest,bad,cli=True),expected)
 
+    def test_flux_zip_corrompu_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'bdiff_2024.zip'
+            with zipfile.ZipFile(p, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+                for name in ['Incendies.csv', 'Définitions.pdf', 'Mention légales.pdf']:
+                    archive.writestr(name, 'contenu')
+            raw = bytearray(p.read_bytes())
+            nom, champ = struct.unpack_from('<HH', raw, 26)
+            raw[30 + nom + champ] = 0xff  # Type de bloc DEFLATE réservé.
+            p.write_bytes(raw)
+            result = subprocess.run(
+                [sys.executable, 'scripts/controler_qualite_bdiff.py', str(p),
+                 '--commit-source', 'synthetique'],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stderr, '')
+            rapport = json.loads(result.stdout)
+            self.assertEqual(rapport['code_sortie'], 1)
+            self.assertEqual(rapport['resultats'][0]['erreurs'], {'BDF-06_lecture': 1})
+
     def test_somme_inconnue_et_zero(self):
         col = 'Surface forêt (m2)'
         r = self.run_case([self.row()])
@@ -74,8 +96,9 @@ class TestBDIFF(unittest.TestCase):
     def test_decimal_degrade_json(self):
         row = self.row(); row[6] = '1e999999999'
         r = self.run_case([row])
-        self.assertEqual(r['statut'], 'ECHEC')
-        json.dumps(r, allow_nan=False)
+        self.assertEqual(r['erreurs']['BDF-06_lecture'], 1)
+        self.assertTrue(all(surface['somme'] is None for surface in r['surfaces'].values()))
+        self.assertEqual(self.run_case([row], cli=True), (1, 'ECHEC'))
 
     def test_manifestes_invalides_et_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -86,6 +109,11 @@ class TestBDIFF(unittest.TestCase):
             base = [str(p), '--commit-source', 'synthetique']
             for raw in ['{', '[]', '{}', '{"extractions":[]}', json.dumps({'extractions':[{}]}),
                         json.dumps({'extractions':[e,e]}), json.dumps({'extractions':[dict(e,sha256='x')]}),
+                        json.dumps({'extractions':[e, dict(e, fichier='bdiff_occitanie_2024.zip', sha256='b'*64)]}),
+                        json.dumps({'extractions':[e, dict(e, fichier='bdiff_2025.zip')]}),
+                        json.dumps({'extractions':[dict(e, annee=2025)]}),
+                        json.dumps({'extractions':[e], 'invalide':float('nan')}),
+                        '{"extractions":' + '['*2000 + '0' + ']'*2000 + '}',
                         json.dumps({'extractions':[e], 'sorties_sha256':{}}),
                         '{"extractions":[],"extractions":[]}']:
                 with self.subTest(raw=raw):
@@ -94,8 +122,12 @@ class TestBDIFF(unittest.TestCase):
                     self.assertEqual(result.returncode,1)
                     self.assertEqual(json.loads(result.stdout)['code_sortie'],1)
             for args in [[], [str(p)], [str(p.with_name('bad.zip')), '--commit-source','x'],
-                         base+[str(p)], base+['--manifest',str(m.with_name('absent.json'))], base]:
+                         base+[str(p)], base+[str(p.with_name('bdiff_occitanie_2024.zip'))],
+                         [str(p.with_name('bdiff_0000.zip')), '--commit-source', 'x'],
+                         base+['--manifest',str(m.with_name('absent.json'))], base]:
                 with self.subTest(args=args):
                     result = subprocess.run(cmd+args,capture_output=True,text=True)
                     self.assertEqual(result.returncode,1)
-                    self.assertEqual(json.loads(result.stdout)['code_sortie'],1)
+                    rapport = json.loads(result.stdout)
+                    self.assertEqual(rapport['code_sortie'],1)
+                    self.assertEqual(bool(rapport['erreurs_globales']), args != base)
