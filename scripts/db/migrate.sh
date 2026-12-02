@@ -40,7 +40,7 @@ for file in "\${migrations[@]}"; do
   version="$(basename "$file")"
   checksum="$(hash_file "$file")"
   applied="$(psql "$DATABASE_URL" -At -v ON_ERROR_STOP=1 \
-    -c "SELECT checksum FROM infra.schema_migrations WHERE version = '$version'")"
+    -c "SELECT rtrim(checksum) FROM infra.schema_migrations WHERE version = '$version'")"
 
   if [[ -n "$applied" ]]; then
     if [[ "$applied" != "$checksum" ]]; then
