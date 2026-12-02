@@ -36,7 +36,7 @@ Les snapshots INSEE décrivent les états aux 1er janvier 2024 et 2025. Les colo
 ## CI et tests
 
 - Sur le commit 7c266d6472e70d7e486239cdc827f06e42b292e2, les quatre contrôles GitHub Actions sont réussis : tests unitaires Ubuntu, tests unitaires Windows, PostgreSQL 16 sur push et PostgreSQL 16 sur pull_request.
-- Les migrations 001 à 011 et les fixtures SQL ont été exécutées réellement sur PostgreSQL 16.16 en CI ; la migration 012 est en attente de son run.
+- Sur le commit ef0dfc0dc14359f52debb957113dd0a1f0e75e68, les quatre contrôles CI ont réussi : tests unitaires Ubuntu, tests unitaires Windows, PostgreSQL 16 sur push et PostgreSQL 16 sur pull_request. Les migrations 001 à 012 et les fixtures SQL ont été exécutées réellement sur PostgreSQL 16.16.
 - Les fixtures couvrent deux échéances d'une même ligne source, rejeu identique, conflits de SHA/payload, rollback, référence avant/après réconciliation, extraction partielle, scopes chevauchants, absence de couverture BDIFF, Q3 indépendant, COG SCD2, mouvements et remplacement de photographie.
 - Aucun PostgreSQL local n'est disponible dans l'environnement de contribution ; la preuve d'exécution est la CI.
 - Aucun chargement réel ni aucune réconciliation des 413/472 et 159/208 n'est revendiqué à ce stade.
