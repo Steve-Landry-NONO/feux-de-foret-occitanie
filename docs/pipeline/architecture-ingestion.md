@@ -100,17 +100,19 @@ Une empreinte conforme prouve que le fichier est celui du manifeste, **pas** que
 
 ```sh
 python scripts/consolider_meteo.py data/raw/meteo_des_forets/<sha256>/mdf_2024.csv.gz [...] \
-  --sortie data/processed/meteo
+  --zone-brute data/raw --sortie data/processed/meteo
 ```
 
 - **Grain et clé :** département × `date_validite_calculee` × échéance (`J+1`, `J+2`). Une ligne source donne deux lignes.
-- **Colonnes :** `departement`, `date_reference`, `horodatage_reference_utc`, `echeance`, `date_validite_calculee`, `niveau`, `fichier_source`.
+- **Colonnes :** `departement` (texte), `date_source` (valeur d'origine), `date_reference`, `horodatage_reference_utc`, `echeance`, `date_validite_calculee`, `niveau`, `fichier_source`, `sha256_source` (extraction d'origine).
 - **Transformations :** séparateur détecté, alias `dep_nom`, code département sur 2 caractères, date de validité = date de référence + 1 ou + 2 jours. Les 96 départements sont conservés.
-- **Porte de qualité :** les contrôles bloquants de `controler_qualite_mdf.py` (MDF-01, 03, 04, 05, 06) puis la vérification de l'empreinte du dossier brut, l'unicité de la clé entre fichiers et la validité du niveau pour **tous** les départements. Au moindre échec, rien n'est écrit et la dernière version valide reste en place (code de sortie 1).
+- **Portes, dans l'ordre :** (1) promotion : `controler_promotion` de la couche brute, une entrée `NON_CONTROLEE` ou altérée est refusée ; (2) contrôles bloquants de `controler_qualite_mdf.py` (MDF-01, 03, 04, 05, 06), appelés sans les dupliquer ; (3) validité de chaque ligne pour **tous** les départements : date lisible avec fuseau, niveau présent et de 1 à 4 ; (4) unicité de la clé entre fichiers.
+- **Absence :** un niveau vide est rejeté, jamais converti en zéro.
+- **Échec :** rien n'est écrit sauf `_rejets/dernier_rejet.json` (motifs, et pour chaque ligne rejetée : fichier, empreinte, numéro de ligne, département, champ, valeur, motif). La dernière table valide reste identique ; le rapport disparaît après un lot valide. Code de sortie 1.
 - **Déterminisme :** mêmes entrées, mêmes octets, quel que soit l'ordre des fichiers ; aucune date d'exécution. Une relance identique renvoie `INCHANGE`.
-- **Lignage :** `prevision_meteo.manifest.json` donne les empreintes SHA-256 des entrées et de la sortie.
+- **Lignage et métriques :** `prevision_meteo.manifest.json` donne les empreintes SHA-256 des entrées et de la sortie, et les métriques du lot (lignes source et sortie, départements, plage de dates, effectifs par niveau et échéance).
 
-Essai sur les 3 archives réelles (MDF 2024 à 2026) : 71 232 lignes, 96 départements, clés uniques, même empreinte de sortie sur deux zones distinctes. Les horodatages de référence observés sont à 14 h et 16 h UTC.
+Essai sur les 3 archives réelles (MDF 2024 à 2026) : 71 232 lignes, 96 départements, clés uniques, même empreinte de sortie sur deux zones distinctes. Les horodatages de référence observés sont à 14 h et 16 h UTC. Essai refait avec la porte de promotion (archives chargées avec leur manifeste) : mêmes 71 232 lignes, relance `INCHANGE` ; la même archive chargée sans manifeste est refusée (code 1, aucune table).
 
 **Limites :** les contrôles MDF ne portent que sur l'Occitanie, d'où la validation du niveau ajoutée pour les autres départements ; `date_reference` est la date UTC de la colonne `date`, supposée être la date de référence Météo-France (MDF-10 non confirmé) ; pas de journal de chargement propre à cette couche (le manifeste fait office de lignage) ; pas de verrou entre exécutions simultanées.
 
