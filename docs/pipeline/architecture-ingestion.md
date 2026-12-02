@@ -57,7 +57,7 @@ Manifestes acceptés, un seul format par fichier (sinon refus) :
 | `{"extractions": [{"fichier", "sha256"}]}` | MDF, BDIFF | Nom de fichier, séparateurs `/` ou `\` |
 | `{"sorties_sha256": {"nom.csv": "<sha256>"}}` | COG INSEE (PR #30) | Adaptateur : même contrôle, même journal |
 
-Sont refusés : les deux formats ensemble, aucun des deux, un nom de fichier répété (même dans des dossiers différents), une entrée qui n'est pas un objet, une empreinte qui n'est pas un SHA-256 hexadécimal. Une extraction sans `sha256` reste lisible et son fichier est rejeté au chargement.
+Sont refusés : une **clé JSON répétée** à n'importe quel niveau (dès le parsing : sinon la dernière valeur écraserait silencieusement les autres, y compris dans `sorties_sha256`), les deux formats ensemble, aucun des deux, un nom de fichier répété (même dans des dossiers différents), une entrée qui n'est pas un objet, une empreinte qui n'est pas un SHA-256 hexadécimal. Une extraction sans `sha256` reste lisible et son fichier est rejeté au chargement.
 
 Une ligne de journal par tentative, dans `data/raw/_journal/chargements.jsonl`, **validée à chaque lecture** (champs exacts, types, domaines, cohérence statut / empreinte / chemin) :
 
@@ -79,7 +79,8 @@ Une ligne de journal par tentative, dans `data/raw/_journal/chargements.jsonl`, 
 | Copie présente sans ligne `CHARGE` | `CHARGE` avec motif de reprise |
 | Copie brute altérée | `ECHEC` ; jamais écrasée |
 | Journal illisible ou de schéma invalide (ligne terminée) | Arrêt avant tout chargement, avec le numéro de ligne |
-| Dernière ligne de journal tronquée (coupure pendant l'écriture) | Fragment isolé dans `_journal/fragments_interrompus.txt`, journal tronqué à la dernière ligne complète, chargement poursuivi |
+| Dernière ligne de journal tronquée (coupure pendant l'écriture, y compris au milieu d'un caractère UTF-8) | Les lignes valides précédentes sont lues et conservées octet pour octet, sans erreur de décodage ; seul le fragment final est isolé dans `_journal/fragments_interrompus.txt` (octets conservés tels quels), le journal est tronqué à la dernière ligne complète et le chargement se poursuit |
+| Ligne terminée par une fin de ligne mais non UTF-8, ou avec une clé répétée | Arrêt avant tout chargement, avec le numéro de ligne ; aucune réparation automatique |
 | Verrou `_journal/.verrou` présent | Refus (`VerrouPris`, code 1) ; rien n'est écrit ; le verrou n'est jamais supprimé automatiquement |
 
 **Sérialisation.** Un chargement prend le verrou par création exclusive du fichier `_journal/.verrou`, le libère à la fin (succès ou erreur) et ne l'attend pas : un second chargement simultané est refusé. Après un arrêt brutal du processus, le verrou reste ; l'opérateur vérifie qu'aucun chargement ne tourne puis supprime le fichier. Le verrou protège un même système de fichiers local, pas un partage réseau.
