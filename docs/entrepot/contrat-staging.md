@@ -178,3 +178,16 @@ Dès qu'un journal passe à `RECONCILED`, les lignes de staging et de cible de c
 Exception SCD2 contrôlée : lors de l'application du snapshot communal suivant, `dw.apply_commune_snapshot` peut uniquement fermer `observed_to` et basculer `is_latest_observed` sur la version précédemment observée. Le payload, le code INSEE, le rattachement départemental, le millésime et les champs de validité métier ne sont pas modifiables par ce chemin.
 
 Les métadonnées des cinq artefacts COG sont immuables après conformité. L'attestation des artefacts de contrôle est liée à l'artefact déjà enregistré : même extraction, SHA de fichier, effectif source et SHA du manifeste. La publication compare également le SHA de sortie du journal au SHA de l'artefact avant `APPLIED`.
+
+
+## 11. Concurrence des promotions et couvertures (migration 017)
+
+Les promotions d'une même source sont sérialisées par `dw.lock_reference_source_scope(source_sk)`, verrou advisory transactionnel. Le verrou est acquis avant :
+
+- INSERT/UPDATE d'une couverture ;
+- INSERT/UPDATE d'une référence ;
+- DELETE d'une référence dans le remplacement atomique d'une photographie.
+
+Le contrôle des périodes chevauchantes est exécuté après acquisition du verrou. Deux transactions qui tentent de promouvoir simultanément des scopes qui se recouvrent ne peuvent donc pas toutes deux valider leur test d'absence de conflit sur un état ancien. La seconde attend la première, puis réévalue le périmètre ; si les périodes se chevauchent, elle est rejetée. Le verrou est libéré au COMMIT/ROLLBACK.
+
+Le remplacement d'une photographie reste séquentiel et atomique dans une seule transaction : suppression de l'ancienne référence, couverture de la nouvelle extraction, insertion de la nouvelle référence. Toute erreur restaure l'ancienne photographie par rollback.
