@@ -139,7 +139,7 @@ END;
 $$;
 
 -- Après promotion, même l'ajout d'une période de couverture est interdit.
-DO $
+DO $$
 DECLARE
     v_source BIGINT;
     v_extraction BIGINT;
@@ -194,7 +194,7 @@ BEGIN
         RAISE EXCEPTION 'La couverture d''une référence n''est pas immuable';
     END IF;
 END;
-$;
+$$;
 
 -- Le contrat de production COG exige les cinq correspondances exactes.
 DO $$
