@@ -84,3 +84,37 @@ Les colonnes business_valid_from/business_valid_to restent NULL et validity_evid
 - L'hypothèse MDF-10 sur la sémantique de la date des archives reste à confirmer.
 - Les données BDIFF réelles et la provenance des ZIP doivent être autorisées et accessibles avant rapprochement.
 - Les référentiels IGN et les données SDIS restent hors du modèle physique tant que leurs sources ne sont pas disponibles.
+
+
+## 9. Qualification finale — migration 015
+
+| Objet | Grain / rôle | Garantie |
+|---|---|---|
+| infra.cog_artifact_contract | Un contrat par artefact COG obligatoire | Source, année et cible attendues pour chacun des cinq fichiers |
+| infra.cog_artifact_validation | Une attestation par artefact de contrôle et extraction | SHA source, SHA manifeste, effectif du fichier et preuve de validation ; cible journalisée |
+| infra.actual_load_cardinality | Extraction × cible (fonction) | Compte réel des lignes staging et DW pour MDF, BDIFF, COG et attestations |
+
+**Réconciliation :** `infra.finish_load` refuse désormais un écart entre le nombre attendu, le nombre réellement présent en staging, le nombre réellement présent dans la cible et la somme insérées + identiques. Les nombres déclarés par le chargeur ne suffisent plus à eux seuls.
+
+**Protection temporelle :** une mise à jour ou suppression de `dw.dim_departement` est refusée si elle rendrait un fait BDIFF/MDF existant hors intervalle, changerait son code département ou retirerait sa preuve. Les périodes restent semi-ouvertes `[valid_from, valid_to)`.
+
+**Couverture :** après promotion, INSERT, UPDATE et DELETE sont interdits sur `dw.f_source_coverage`. La couverture fait partie de la définition de la référence et ne peut pas évoluer indépendamment des faits sélectionnés.
+
+**COG :** pour le lot de production `COG_INSEE_OCCITANIE`, chaque fichier doit correspondre à un couple extraction/cible imposé par `infra.cog_artifact_contract`. Les cinq journaux doivent être RECONCILED avant `APPLIED`. Pour les deux artefacts de contrôle, le journal porte une attestation (une ligne) tandis que `source_row_count` conserve le nombre réel de lignes du fichier source.
+
+## 10. Commandes reproductibles
+
+```bash
+cp .env.example .env
+docker compose up -d db
+bash scripts/db/migrate.sh
+bash scripts/db/test-integration.sh
+```
+
+Après autorisation et chargement réel :
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-real-data.sql
+```
+
+Le schéma conceptuel V1 repris dans la PR #51 est identique au blob de la PR #3, mais conserve son statut « proposition non approuvée ». Les migrations 001–015 décrivent le schéma physique exécutable ; elles ne valent pas approbation métier du modèle conceptuel.
