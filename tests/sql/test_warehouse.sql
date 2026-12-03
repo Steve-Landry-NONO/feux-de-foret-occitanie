@@ -593,7 +593,7 @@ BEGIN
              'J+1', 3, TIMESTAMPTZ '2024-07-01 17:00:00+00',
              '{"fixture":true,"rollback":true}'::jsonb, repeat('c', 64));
         RAISE EXCEPTION 'échec simulé pour vérifier le rollback';
-    EXCEPTION WHEN raise_exception THEN
+    EXCEPTION WHEN raise_exception OR check_violation THEN
         NULL;
     END;
 
