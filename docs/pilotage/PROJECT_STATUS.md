@@ -117,3 +117,8 @@ Les migrations 001–016 sont appliquées sur PostgreSQL 16.16 dans les jobs d'i
 - Head courant : `6b4226d7e9542e02b6751f0317e21850b020d98f` ; PR #44 ouverte, draft, mergeable ; base `main` ; comparaison avec main : 0 commit derrière.
 - CI du head courant : **4/4 succès** — [Ubuntu/Windows](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47202897279), [PostgreSQL 16 pull_request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47202897262), [PostgreSQL 16 push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47202882162).
 - Les scripts `reconcile-j1-j2.sql` et `reconcile-q3.sql` sont des recettes de données réelles et ne sont pas exécutés par la CI ; ils restent à lancer sur la base partagée après chargement autorisé.
+
+
+### Audit Q2/Q3 — portée de la preuve CI
+
+Les scripts `reconcile-j1-j2.sql` et `reconcile-q3.sql` sont inclus dans `test_warehouse.sql` et exécutés par la CI sur les fixtures synthétiques. Cela valide les requêtes et les garde-fous SQL ; les sorties synthétiques sont annulées et ne constituent pas une preuve de KPI réel. L'exécution sur la base partagée avec les extractions autorisées reste à faire.
