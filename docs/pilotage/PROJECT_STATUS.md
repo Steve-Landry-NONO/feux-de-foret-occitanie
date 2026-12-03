@@ -103,3 +103,10 @@ Les migrations 001–016 sont appliquées sur PostgreSQL 16.16 dans les jobs d'i
 - Aucun chargement réel MDF/BDIFF/COG n'est revendiqué comme validé dans la base de recette de #44.
 
 **Décision : PR #44 maintenue en brouillon. Aucun KPI définitif tant que MDF-10, la cohorte et la couverture nécessaire ne sont pas confirmés.**
+
+
+### Complément de recette — migration 017 et audit J+1/J+2
+
+- Migration **017** ajoutée : verrou advisory transactionnel par source pour sérialiser les modifications de couverture et les promotions/suppressions de références. Le contrôle des chevauchements est rejoué après acquisition du verrou.
+- Recette SQL ajoutée : `scripts/db/reconcile-j1-j2.sql` produit E, A, B, A∩B, les différences et le détail département-jour ; le rapport `docs/resultats/intersection_j1_j2_feux.md` précise que les nombres 159/208 présents dans la proposition conceptuelle ne sont pas validés dans cette PR tant que le calcul n'est pas reproduit sur la base partagée.
+- Q3 reste préparé dans `scripts/db/reconcile-q3.sql`, non exécuté sur les données météo autorisées de la base de recette.
