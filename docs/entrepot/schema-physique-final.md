@@ -113,6 +113,8 @@ Après chargement réel autorisé uniquement :
 
 ```bash
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-real-data.sql
+# Contrôle Q3 technique, après chargement météo autorisé et promotion :
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-q3.sql
 ```
 
 ## Statut de recette
