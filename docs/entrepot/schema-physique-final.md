@@ -86,7 +86,7 @@ flowchart LR
 ## Invariants de qualification
 
 1. **Réconciliation :** `infra.finish_load` recompte les lignes réelles en staging et dans la cible ; les nombres transmis par le chargeur ne suffisent pas.
-2. **Rejeu :** même identité et même contenu = opération sans doublon ; hash divergent = conflit et rollback.
+2. **Idempotence et conflits :** même identité et même contenu = opération sans doublon ; hash divergent = conflit et rollback.
 3. **Référence :** extraction complète, journal de la cible attendue RECONCILED et couverture déclarée avant promotion.
 4. **Couverture :** après sélection de référence, aucun ajout, changement ou retrait de couverture.
 5. **Historique départemental :** une modification d'intervalle qui rend un fait existant invisible, change son code ou retire sa preuve est refusée.
