@@ -95,6 +95,8 @@ Les fichiers versionnés dans main décrivent les snapshots au 1er janvier 2024 
 Après chargement réel autorisé, lancer :
 
     psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-real-data.sql
+# Contrôle Q3 technique, après chargement météo autorisé et promotion :
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-q3.sql
 
 La recette attend, sous les hypothèses et le périmètre documentés, 413 événements BDIFF en 2024, 472 en 2025, puis les intersections de journées feu J+1/J+2 159 et 208. Cette réconciliation n'est pas déclarée réussie tant que le chargement réel et le script n'ont pas été exécutés.
 
