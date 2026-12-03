@@ -70,8 +70,8 @@ Cet addendum remplace les états précédents lorsqu'ils divergent ; les section
 
 ## État actuel des PR
 
-- **PR #44** : ouverte, en brouillon, ciblée sur `main`, head qualifié `ebf43682ffcf16c11ac96dd3e0fb2b9ebcb20fe3`. Aucun merge, aucune modification directe de `main`.
-- **PR #43 (MDF)** : base désormais `main`. Les champs `source_year` et `source_row_number` sont présents dans le contrat de chargement. Les deux tests unitaires CI sont verts ; le test conjoint du chargeur réel avec les migrations 001–016 reste à exécuter. Le chemin de rejeu rapide a été relevé en revue.
+- **PR #44** : ouverte, en brouillon, ciblée sur `main`, head courant `cdb12d9e3c9a0febd4a05ff0d46bc9725c405d65`. Aucun merge, aucune modification directe de `main`.
+- **PR #43 (MDF)** : base désormais `main`. Les champs `source_year` et `source_row_number` sont présents dans le contrat de chargement. Les deux tests unitaires CI sont verts ; le test conjoint du chargeur réel avec les migrations 001–017 reste à exécuter. Le chemin de rejeu rapide a été relevé en revue.
 - **PR #50 (COG)** : deux tests unitaires CI verts. Le chargeur actuel ne crée que trois extractions/cibles et laisse les artefacts départements/écarts sans extraction/cible/journal. Il doit être adapté au contrat strict 015 avant publication ; revue publiée sur la PR #50.
 - **PR #51** : le blob de `docs/modelisation/modele-decisionnel-v1-ludovic.md` est identique à celui de la PR #3 (SHA `16bbf87b85a689a9c415a7a99291348855985629`). Reprise fidèle, mais proposition conceptuelle non approuvée.
 
@@ -79,26 +79,27 @@ Cet addendum remplace les états précédents lorsqu'ils divergent ; les section
 
 - **015 — qualification finale** : cardinalités staging/cible recalculées depuis PostgreSQL ; couverture immuable après promotion ; protection des intervalles départementaux contre l'invisibilisation de faits ; contrat obligatoire des cinq artefacts COG.
 - **016 — scellement** : staging et faits immuables après `RECONCILED` ; correction par nouvelle extraction ; attestation COG liée au SHA, au manifeste et à l'effectif ; métadonnées des artefacts immuables après conformité ; fermeture d'observation communale réservée à la fonction SCD2.
+- **017 — concurrence** : verrou advisory transactionnel par source pour sérialiser les modifications de couverture et les promotions/suppressions de références.
 - Dictionnaire, contrat staging et schéma physique final mis à jour dans `docs/entrepot/`.
 - `tests/sql/test_dw_final.sql` ajouté et appelé depuis `scripts/db/test-integration.sh`.
-- `scripts/db/reconcile-q3.sql` préparé pour le contrôle SQL Q3 sur les prévisions météo sélectionnées en référence.
+- `scripts/db/reconcile-q3.sql` et `scripts/db/reconcile-j1-j2.sql` exécutés en CI sur des fixtures synthétiques ; l'exécution sur les données météo/BDIFF réelles autorisées reste à faire.
 
 ## Preuve CI actuelle
 
-Sur le head `ebf43682ffcf16c11ac96dd3e0fb2b9ebcb20fe3`, les quatre contrôles sont verts :
-- [Tests unitaires Ubuntu + Windows](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47201709448)
-- [PostgreSQL 16 — pull_request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47201709458)
-- [PostgreSQL 16 — push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47201698164)
+Sur le head `cdb12d9e3c9a0febd4a05ff0d46bc9725c405d65`, les quatre contrôles sont verts :
+- [Tests unitaires Ubuntu + Windows](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47203679381)
+- [PostgreSQL 16 — pull_request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47203679596)
+- [PostgreSQL 16 — push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47203671464)
 
-Les migrations 001–016 sont appliquées sur PostgreSQL 16.16 dans les jobs d'intégration ; `test_warehouse.sql` et `test_dw_final.sql` terminent chacun par `ROLLBACK`. Les données de ces scénarios sont synthétiques.
+Les migrations 001–017 sont appliquées sur PostgreSQL 16.16 dans les jobs d'intégration ; `test_warehouse.sql` et `test_dw_final.sql` terminent chacun par `ROLLBACK`. Les données de ces scénarios sont synthétiques.
 
 ## Blocages avant KPI définitif
 
 - Le chargeur COG #50 doit ajouter les extractions et journaux des deux artefacts de contrôle, puis contrôler les cibles DW au rejeu.
-- Le test conjoint MDF #43 avec migrations 015–016 n'a pas encore eu lieu.
+- Le test conjoint MDF #43 avec migrations 015–017 n'a pas encore eu lieu.
 - MDF-10 et la cohorte métier restent non confirmés.
 - La couverture BDIFF réelle n'a pas été qualifiée ; Q2 reste non calculable en l'absence de couverture complète de la cohorte.
-- Q3 SQL est préparé mais pas exécuté sur une base partagée avec les prévisions météo autorisées.
+- Q3 SQL est testé sur fixtures en CI, mais pas exécuté sur une base partagée avec les prévisions météo autorisées.
 - Les rapprochements BDIFF 413/472 et intersections 159/208 restent à exécuter.
 - Aucun chargement réel MDF/BDIFF/COG n'est revendiqué comme validé dans la base de recette de #44.
 
@@ -114,9 +115,9 @@ Les migrations 001–016 sont appliquées sur PostgreSQL 16.16 dans les jobs d'i
 
 ### Vérification du head final de la PR #44
 
-- Head courant : `6b4226d7e9542e02b6751f0317e21850b020d98f` ; PR #44 ouverte, draft, mergeable ; base `main` ; comparaison avec main : 0 commit derrière.
-- CI du head courant : **4/4 succès** — [Ubuntu/Windows](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47202897279), [PostgreSQL 16 pull_request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47202897262), [PostgreSQL 16 push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47202882162).
-- Les scripts `reconcile-j1-j2.sql` et `reconcile-q3.sql` sont des recettes de données réelles et ne sont pas exécutés par la CI ; ils restent à lancer sur la base partagée après chargement autorisé.
+- Head courant : `cdb12d9e3c9a0febd4a05ff0d46bc9725c405d65` ; PR #44 ouverte, draft, mergeable ; base `main` ; comparaison avec main : 0 commit derrière.
+- CI du head courant : **4/4 succès** — [Ubuntu/Windows](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47203679381), [PostgreSQL 16 pull_request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47203679596), [PostgreSQL 16 push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47203671464).
+- Les scripts `reconcile-j1-j2.sql` et `reconcile-q3.sql` sont exécutés par la CI sur les fixtures synthétiques ; ils restent à lancer sur la base partagée après chargement autorisé.
 
 
 ### Audit Q2/Q3 — portée de la preuve CI
