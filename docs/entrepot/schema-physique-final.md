@@ -125,5 +125,5 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-j1-j2.sql
 
 - Les tests SQL de `tests/sql/test_warehouse.sql` et `tests/sql/test_dw_final.sql` sont des fixtures synthétiques isolées et annulées.
 - Les migrations 015–016 rendent volontairement incompatible l'ancien chemin COG de la PR #50 tant que les deux artefacts de contrôle ne possèdent pas leurs extractions et journaux.
-- Le test conjoint du chargeur MDF réel, le test COG avec les cinq correspondances, la réconciliation BDIFF réelle et la validation MDF-10 restent des critères de recette avant KPI définitif.
+- Le test conjoint du chargeur MDF réel, le test COG avec les cinq correspondances, la réconciliation BDIFF réelle et la validation MDF-10 restent des critères de recette avant KPI définitif. Les scripts d'audit SQL ne sont pas encore exécutés sur les données réelles autorisées.
 - Le modèle conceptuel V1 repris dans la PR #51 est conservé comme proposition non approuvée ; ce schéma physique ne vaut pas validation métier du modèle conceptuel.
