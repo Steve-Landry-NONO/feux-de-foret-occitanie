@@ -40,6 +40,35 @@ BEGIN
          'J+1', 3, TIMESTAMPTZ '2024-01-02 08:00:00+00',
          '{"fixture":true}'::jsonb, repeat('c', 64));
 
+    INSERT INTO stg.mdf_prevision
+        (extraction_sk, source_year, source_row_number, code_departement_source,
+         date_reference, date_validite, echeance, niveau_danger, source_reference_at,
+         source_payload, payload_sha256)
+    VALUES
+        (v_extraction, 2024, 1, '31', DATE '2024-01-02', DATE '2024-01-03',
+         'J+1', 3, TIMESTAMPTZ '2024-01-02 08:00:00+00',
+         '{"fixture":true}'::jsonb, repeat('c', 64));
+
+    v_journal := infra.begin_load(v_extraction, 'dw.f_prevision_danger',
+                                  repeat('c',64), 'dw-final-1', 1);
+    PERFORM infra.finish_load(v_journal, 1, 1, 0, 0);
+
+    -- Le même contenu ne peut plus être modifié après réconciliation.
+    BEGIN
+        UPDATE dw.f_prevision_danger SET niveau_danger = 4
+         WHERE extraction_sk = v_extraction;
+        RAISE EXCEPTION 'Un fait réconcilié a été modifié';
+    EXCEPTION WHEN check_violation THEN
+        NULL;
+    END;
+    BEGIN
+        UPDATE stg.mdf_prevision SET niveau_danger = 4
+         WHERE extraction_sk = v_extraction;
+        RAISE EXCEPTION 'Un staging réconcilié a été modifié';
+    EXCEPTION WHEN check_violation THEN
+        NULL;
+    END;
+
     -- Réduire la borne haute au jour du fait rendrait celui-ci hors intervalle [from,to).
     BEGIN
         UPDATE dw.dim_departement
@@ -132,6 +161,7 @@ DECLARE
         jsonb_build_object('artifact','ecarts_communes_2024_2025.csv','source','COG_INSEE_OCCITANIE_ECARTS','year',2025,'target','infra.cog_artifact_validation','sha',repeat('e',64),'rows',15)
     );
     v_missing_journal_rejected BOOLEAN := FALSE;
+    v_mutation_rejected BOOLEAN := FALSE;
 BEGIN
     v_lot := infra.begin_lot('COG_INSEE_OCCITANIE', repeat('9',64), repeat('8',64), v_expected);
 
@@ -212,6 +242,32 @@ BEGIN
     PERFORM infra.mark_lot_applied(v_lot);
     IF (SELECT status FROM infra.load_lot WHERE load_lot_sk = v_lot) <> 'APPLIED' THEN
         RAISE EXCEPTION 'Le lot COG n''a pas atteint APPLIED après réconciliation complète';
+    END IF;
+
+    BEGIN
+        UPDATE infra.cog_artifact_validation
+           SET source_row_count = source_row_count + 1
+         WHERE artifact_name = 'occitanie_departements_2025.csv';
+        RAISE EXCEPTION 'Une attestation COG réconciliée a été modifiée';
+    EXCEPTION WHEN check_violation THEN
+        v_mutation_rejected := TRUE;
+    END;
+    IF NOT v_mutation_rejected THEN
+        RAISE EXCEPTION 'Le contenu d''une attestation COG réconciliée n''est pas scellé';
+    END IF;
+
+    v_mutation_rejected := FALSE;
+    BEGIN
+        UPDATE infra.load_lot_artifact
+           SET row_count = row_count + 1
+         WHERE load_lot_sk = v_lot
+           AND artifact_name = 'occitanie_departements_2025.csv';
+        RAISE EXCEPTION 'Un lien d''artefact COG conforme a été modifié';
+    EXCEPTION WHEN check_violation THEN
+        v_mutation_rejected := TRUE;
+    END;
+    IF NOT v_mutation_rejected THEN
+        RAISE EXCEPTION 'Le contrat d''artefact COG n''est pas immuable après conformité';
     END IF;
 END;
 $$;
