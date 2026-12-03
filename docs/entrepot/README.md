@@ -100,3 +100,37 @@ La recette attend, sous les hypothèses et le périmètre documentés, 413 évé
 - Les sources IGN et SDIS ne sont pas simulées.
 - Les ZIP BDIFF ne sont pas copiés dans main ; provenance et autorisation d'usage restent à vérifier.
 - Aucun chargement réel n'est réputé validé par les seules fixtures.
+
+
+## Qualification finale DW-FINAL-01 — migration 015
+
+La migration additive **015_qualification_finale_entrepot.sql** renforce le socle sans modifier 001–014 :
+
+- `infra.finish_load` compare les cardinalités déclarées aux lignes réellement présentes en staging et dans la cible ;
+- la couverture d'une extraction référencée ne peut plus être modifiée, y compris par ajout d'une nouvelle période ;
+- les intervalles DIM_DEPARTEMENT ne peuvent plus être modifiés si cela exclut un fait existant ou retire sa preuve de validité ;
+- les cinq artefacts du lot COG de production doivent être rattachés à l'extraction, à la cible prévue et à un journal RECONCILED ;
+- départements et écarts disposent d'une cible d'attestation `infra.cog_artifact_validation` avec SHA, manifeste et effectif source.
+
+La migration 015 exige donc une adaptation du chargeur COG de la PR #50 : créer les deux extractions d'attestation (départements et écarts), persister une attestation par fichier et réconcilier chacune via `infra.cog_artifact_validation`. Tant que cette adaptation n'est pas faite, la publication COG réelle est volontairement refusée.
+
+La recette complémentaire est dans `tests/sql/test_dw_final.sql`, exécutée par `scripts/db/test-integration.sh` après `test_warehouse.sql`. Les deux fichiers utilisent des fixtures synthétiques annulées par ROLLBACK.
+
+### Commandes de migration et de recette
+
+```bash
+cp .env.example .env
+# renseigner DATABASE_URL et le mot de passe local
+
+docker compose up -d db
+bash scripts/db/migrate.sh
+bash scripts/db/test-integration.sh
+```
+
+Le script de migration applique toute migration non encore enregistrée, dans l'ordre lexical, puis vérifie son SHA-256. Ne pas exécuter manuellement une migration déjà enregistrée et ne jamais modifier un fichier 001–014 déjà appliqué. Après chargement réel autorisé seulement :
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-real-data.sql
+```
+
+La réconciliation réelle 413/472 événements et 159/208 intersections reste une recette à exécuter, pas un résultat déjà validé.
