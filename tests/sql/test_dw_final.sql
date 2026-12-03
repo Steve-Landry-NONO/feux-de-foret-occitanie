@@ -9,10 +9,21 @@ DECLARE
     v_department BIGINT;
     v_journal BIGINT;
     v_reference_rejected BOOLEAN := FALSE;
+    v_lock_before INTEGER;
+    v_lock_after INTEGER;
 BEGIN
     INSERT INTO dw.dim_source (source_code, source_name)
     VALUES ('DW_FINAL_MDF', 'Fixture DW-FINAL-01')
     RETURNING source_sk INTO v_source;
+
+    SELECT COUNT(*) INTO v_lock_before
+      FROM pg_locks WHERE locktype = 'advisory' AND pid = pg_backend_pid();
+    PERFORM dw.lock_reference_source_scope(v_source);
+    SELECT COUNT(*) INTO v_lock_after
+      FROM pg_locks WHERE locktype = 'advisory' AND pid = pg_backend_pid();
+    IF v_lock_after <= v_lock_before THEN
+        RAISE EXCEPTION 'Le verrou transactionnel de promotion par source n''a pas été acquis';
+    END IF;
 
     INSERT INTO dw.dim_extraction
         (source_sk, source_year, scope_hash, file_sha256, source_uri,
