@@ -4,6 +4,11 @@
 
 ## Pré-requis
 
+- [Schéma physique final et relations](schema-physique-final.md)
+- [Dictionnaire physique](dictionnaire-v0.md)
+- [Contrat staging / DW](contrat-staging.md)
+
+
 - Docker Engine/Desktop et Docker Compose v2.
 - Client psql 16 (Bash ou Git Bash sous Windows).
 - Aucun service cloud ni Airflow.
@@ -37,12 +42,13 @@ Migrations actuelles :
 - 012 : horodatage UTC MDF obligatoire en staging et dans le fait.
 - 013 : contrôle des cinq sorties COG et publication atomique des snapshots/mouvements.
 - 014 : filtre strict des 13 départements Occitanie et preuve obligatoire de validité départementale.
+- 015 : réconciliation sur cardinalités réelles, couverture immuable après promotion, protection des intervalles départementaux et correspondance stricte des cinq artefacts COG.
 
 ## Tests PostgreSQL 16
 
     bash scripts/db/test-integration.sh
 
-Le script applique toutes les migrations puis exécute tests/sql/test_warehouse.sql. Les fixtures sont synthétiques, créées dans une transaction et annulées par ROLLBACK.
+Le script applique toutes les migrations puis exécute tests/sql/test_warehouse.sql et tests/sql/test_dw_final.sql. Les fixtures sont synthétiques, créées dans une transaction et annulées par ROLLBACK.
 
 Les assertions couvrent :
 - migration et dimension date ;
