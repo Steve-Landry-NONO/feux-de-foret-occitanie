@@ -43,6 +43,7 @@ Migrations actuelles :
 - 013 : contrôle des cinq sorties COG et publication atomique des snapshots/mouvements.
 - 014 : filtre strict des 13 départements Occitanie et preuve obligatoire de validité départementale.
 - 015 : réconciliation sur cardinalités réelles, couverture immuable après promotion, protection des intervalles départementaux et correspondance stricte des cinq artefacts COG.
+- 016 : scellement des contenus après RECONCILED, contrôle du SHA de chaque journal COG et protection des attestations après conformité.
 
 ## Tests PostgreSQL 16
 
@@ -120,7 +121,7 @@ La migration additive **015_qualification_finale_entrepot.sql** renforce le socl
 - les cinq artefacts du lot COG de production doivent être rattachés à l'extraction, à la cible prévue et à un journal RECONCILED ;
 - départements et écarts disposent d'une cible d'attestation `infra.cog_artifact_validation` avec SHA, manifeste et effectif source.
 
-La migration 015 exige donc une adaptation du chargeur COG de la PR #50 : créer les deux extractions d'attestation (départements et écarts), persister une attestation par fichier et réconcilier chacune via `infra.cog_artifact_validation`. Tant que cette adaptation n'est pas faite, la publication COG réelle est volontairement refusée.
+Les migrations 015–016 exigent donc une adaptation du chargeur COG de la PR #50 : créer les deux extractions d'attestation (départements et écarts), persister une attestation par fichier et réconcilier chacune via `infra.cog_artifact_validation`. Tant que cette adaptation n'est pas faite, la publication COG réelle est volontairement refusée.
 
 La recette complémentaire est dans `tests/sql/test_dw_final.sql`, exécutée par `scripts/db/test-integration.sh` après `test_warehouse.sql`. Les deux fichiers utilisent des fixtures synthétiques annulées par ROLLBACK.
 
