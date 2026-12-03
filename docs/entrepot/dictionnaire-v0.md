@@ -1,6 +1,6 @@
 # Dictionnaire physique — convergence PostgreSQL / Staging
 
-**Version :** 0.2 — 2 décembre 2026  
+**Version :** 0.3 — 3 décembre 2026  
 **Moteur :** PostgreSQL 16  
 **Référence conceptuelle :** PR #29, commit 4eb95bf470031aabfdac76cf389acdc771e0878d, sections 10.1 à 10.8.  
 **Branche :** feat/39-entrepot-postgresql — PR #44.
@@ -118,3 +118,8 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-real-data.sql
 ```
 
 Le schéma conceptuel V1 repris dans la PR #51 est identique au blob de la PR #3, mais conserve son statut « proposition non approuvée ». Les migrations 001–015 décrivent le schéma physique exécutable ; elles ne valent pas approbation métier du modèle conceptuel.
+
+
+### Complément migration 016 — scellement du rejeu
+
+Après `RECONCILED`, les lignes de staging et de faits sont immuables. Une correction doit produire une nouvelle extraction et un nouveau hash ; le rejeu de même SHA ne peut plus être rendu trompeur par une modification directe des lignes déjà réconciliées. Les snapshots `dw.dim_commune` ne peuvent être fermés qu'au travers de `dw.apply_commune_snapshot`, qui autorise uniquement la transition d'observation SCD2. Les artefacts COG deviennent immuables après conformité ; les attestations doivent correspondre au SHA de l'artefact, à l'effectif source et au SHA du manifeste du lot.
