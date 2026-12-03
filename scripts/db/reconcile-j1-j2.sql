@@ -1,6 +1,5 @@
 -- Intersection réelle BDIFF × prévisions J+1/J+2, sur les références sélectionnées.
 -- Le résultat est une recette de cohorte ; il ne publie pas un KPI définitif.
-BEGIN;
 
 DO $$
 BEGIN
@@ -89,4 +88,3 @@ FROM tmp_j1_j2_intersection
 WHERE NOT (has_j1 AND has_j2)
 ORDER BY source_year, code_departement, date_feu;
 
-COMMIT;
