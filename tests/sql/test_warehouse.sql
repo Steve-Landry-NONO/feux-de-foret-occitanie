@@ -840,6 +840,11 @@ BEGIN
 END;
 $block$;
 
+-- Exécuter les scripts d'audit Q2/Q3 sur les fixtures sélectionnées en référence.
+-- Ces résultats sont uniquement des tests de mécanique SQL, jamais des KPI réels.
+\i scripts/db/reconcile-j1-j2.sql
+\i scripts/db/reconcile-q3.sql
+
 -- Promotion d'une nouvelle photographie pour le même scope : remplacement atomique
 -- de la référence après réconciliation. Les versions et faits historiques restent.
 DO $block$
