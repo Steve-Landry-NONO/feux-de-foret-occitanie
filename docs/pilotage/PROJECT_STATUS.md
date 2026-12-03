@@ -110,3 +110,10 @@ Les migrations 001–016 sont appliquées sur PostgreSQL 16.16 dans les jobs d'i
 - Migration **017** ajoutée : verrou advisory transactionnel par source pour sérialiser les modifications de couverture et les promotions/suppressions de références. Le contrôle des chevauchements est rejoué après acquisition du verrou.
 - Recette SQL ajoutée : `scripts/db/reconcile-j1-j2.sql` produit E, A, B, A∩B, les différences et le détail département-jour ; le rapport `docs/resultats/intersection_j1_j2_feux.md` précise que les nombres 159/208 présents dans la proposition conceptuelle ne sont pas validés dans cette PR tant que le calcul n'est pas reproduit sur la base partagée.
 - Q3 reste préparé dans `scripts/db/reconcile-q3.sql`, non exécuté sur les données météo autorisées de la base de recette.
+
+
+### Vérification du head final de la PR #44
+
+- Head courant : `6b4226d7e9542e02b6751f0317e21850b020d98f` ; PR #44 ouverte, draft, mergeable ; base `main` ; comparaison avec main : 0 commit derrière.
+- CI du head courant : **4/4 succès** — [Ubuntu/Windows](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47202897279), [PostgreSQL 16 pull_request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47202897262), [PostgreSQL 16 push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47202882162).
+- Les scripts `reconcile-j1-j2.sql` et `reconcile-q3.sql` sont des recettes de données réelles et ne sont pas exécutés par la CI ; ils restent à lancer sur la base partagée après chargement autorisé.
