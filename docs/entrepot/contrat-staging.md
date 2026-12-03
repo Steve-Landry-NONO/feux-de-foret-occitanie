@@ -130,3 +130,42 @@ Le chargement est séquentiel 2024 puis 2025 via **dw.apply_commune_snapshot(ext
 6. Équipe : exécuter le test conjoint PostgreSQL 16 (deux horizons même ligne, rejeu, conflit, rollback) avant le premier chargement réel.
 
 **Aucun chargement réel ni aucune validation collective n'est déclaré dans ce document.**
+
+
+## 9. Contrat renforcé DW-FINAL-01 (migration 015)
+
+### Réconciliation de cardinalité réelle
+
+Le chargeur transmet toujours les comptes attendus, insérés et identiques, mais `infra.finish_load` ne leur fait plus confiance isolément. La fonction recompte directement :
+
+- `stg.mdf_prevision` et `dw.f_prevision_danger` ;
+- `stg.bdiff_event` et `dw.f_bdiff_event_version` ;
+- `stg.cog_commune_snapshot` et `dw.dim_commune` ;
+- `stg.cog_commune_movement` et `dw.ref_commune_movement` ;
+- `infra.cog_artifact_validation` pour les attestations COG.
+
+La réconciliation est refusée si le nombre attendu, le nombre staging réel, le nombre cible réel et les comptes insérés + identiques ne concordent pas. Le contrôle de contenu ligne par ligne reste également requis dans les chargeurs ; la cardinalité SQL ne remplace pas le hash canonique.
+
+### Contrat strict des cinq artefacts COG
+
+Pour le lot de production `COG_INSEE_OCCITANIE`, chaque artefact doit être rattaché à une extraction dont le `source_code`, le `source_year` et le `file_sha256` correspondent au contrat, ainsi qu'à une cible obligatoire :
+
+| Artefact | Source d'extraction | Année | Cible | Journal attendu |
+|---|---|---:|---|---|
+| occitanie_communes_2024.csv | COG_INSEE_OCCITANIE_COMMUNES | 2024 | dw.dim_commune | RECONCILED, effectif fichier |
+| occitanie_communes_2025.csv | COG_INSEE_OCCITANIE_COMMUNES | 2025 | dw.dim_commune | RECONCILED, effectif fichier |
+| occitanie_departements_2025.csv | COG_INSEE_OCCITANIE_DEPARTEMENTS | 2025 | infra.cog_artifact_validation | RECONCILED, une attestation |
+| mouvements_communes_2024_2025.csv | COG_INSEE_OCCITANIE_MOUVEMENTS | 2025 | dw.ref_commune_movement | RECONCILED, effectif fichier |
+| ecarts_communes_2024_2025.csv | COG_INSEE_OCCITANIE_ECARTS | 2025 | infra.cog_artifact_validation | RECONCILED, une attestation |
+
+Les attestations de départements et d'écarts conservent le SHA source, le SHA du manifeste et le nombre de lignes source validées. Le journal de validation a un grain d'une attestation par artefact ; il ne prétend pas avoir chargé ces lignes dans une dimension DW.
+
+**Action attendue de Stéphane dans la PR #50 :** créer les deux identités d'extraction supplémentaires, transmettre leurs `extraction_sk` et `target_table` à `infra.register_lot_artifact`, insérer les deux attestations et appeler `infra.begin_load/finish_load` pour chacune avant `infra.mark_lot_applied`. Le chargeur actuel qui enregistre ces deux artefacts avec extraction et cible NULL sera refusé par la migration 015, intentionnellement.
+
+### Historique et couverture protégés
+
+- Une fois une extraction référencée, aucune ligne de couverture ne peut être ajoutée, modifiée ou supprimée.
+- Une version de département utilisée par un fait ne peut pas être modifiée de manière à exclure la date du fait, changer son code ou retirer sa preuve de validité. La suppression d'une version utilisée est interdite.
+- `observed_from/observed_to` de `dw.dim_commune` décrivent les dates auxquelles les snapshots COG ont été observés. `business_valid_from/business_valid_to` décrivent une validité métier/juridique seulement lorsqu'une source officielle l'établit. Un snapshot annuel ne permet pas de déduire une date d'effet.
+
+La recette SQL DW-FINAL-01 est exécutée par `tests/sql/test_dw_final.sql` et appelée depuis `scripts/db/test-integration.sh`. Les données de ces scénarios sont synthétiques et annulées ; elles ne remplacent pas la recette conjointe avec les chargeurs réels.
