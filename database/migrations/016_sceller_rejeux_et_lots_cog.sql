@@ -52,7 +52,8 @@ BEGIN
             USING ERRCODE = 'check_violation';
     END IF;
 
-    RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+    IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+    RETURN NEW;
 END;
 $$;
 
@@ -276,7 +277,8 @@ BEGIN
             CASE WHEN TG_OP = 'DELETE' THEN OLD.load_lot_sk ELSE NEW.load_lot_sk END
             USING ERRCODE = 'check_violation';
     END IF;
-    RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+    IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+    RETURN NEW;
 END;
 $$;
 
