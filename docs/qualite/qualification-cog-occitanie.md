@@ -65,11 +65,11 @@ python -m unittest discover -s tests -v
 
 Le code CLI vaut 0 si tous les contrôles d’entrée demandés sont disponibles et conformes, 1 si un contrôle échoue, 2 si une source originale ou le raccord BDIFF reste non vérifié sans échec structurel. Le code observé est 2. Les téléchargements du CSV 2024 et du ZIP 2025 via les URL INSEE du manifeste ont été refusés par le proxy (CONNECT 403). Aucun original local n’a été retrouvé. Le rapport distingue leur SHA-256 déclaré du SHA-256 calculé. Pour reprendre la vérification, remettre les deux originaux obtenus via HTTPS dans un dossier et le passer à `--originaux`. Le contrôleur vérifie leurs tailles, leurs empreintes et les trois membres concernés du ZIP 2025. Les métadonnées de provenance et de licence sont celles du manifeste de Maeva.
 
-La preuve a été produite deux fois et les octets sont identiques. 22 tests ciblés et 103 tests de la suite complète ont réussi localement sous Linux.
+La preuve a été produite deux fois et les octets sont identiques. 23 tests ciblés et 104 tests de la suite complète ont réussi localement sous Linux.
 
 | Fichier | SHA-256 recalculé |
 | --- | --- |
-| `scripts/qualifier_cog_occitanie.py` | `9e4b929aba5e30428102d3916ee044c66a88693d888507808ac0864cef3024f9` |
+| `scripts/qualifier_cog_occitanie.py` | `effa7600e918d9617e39bcf39ed7ac298d62039c2a535c6326315eec0f616314` |
 | `manifest.json (COG)` | `f6b5c2a6b5469ebf78deb36bb180c2ae08598f1c60443dbb19295746df1e088d` |
 | `ecarts_communes_2024_2025.csv` | `6474bdee490923c89cde704a3b61b7f16ee994aecadfce4e5b365ef8c49489ff` |
 | `mouvements_communes_2024_2025.csv` | `ec43a909aa3a61bdf4405f1fe2595390b89e9a53ce6d655ea3a38b7760aa51f3` |
@@ -78,6 +78,10 @@ La preuve a été produite deux fois et les octets sont identiques. 22 tests cib
 | `occitanie_departements_2025.csv` | `51a99b758b11e06aad4c5ae4772d157aafb12d7f267558d7ff62892a4289a3e2` |
 | `bdiff_occitanie_2024.zip` | `a4b7bf48dc032788746247f6f4878740b80f43da4b2a3a28c86024bf9259d6a2` |
 | `bdiff_occitanie_2025.zip` | `393f8bc15f9c4c803310eefd94c86cad9b81e8a5bd08440a3f5f1403b5e3f282` |
-| `preuve-qualification-cog-occitanie.json` | `35fa2f968bf8314bd687d08d71d1c4799fd90972aff16eab2dc7f58e5779570d` |
+| `preuve-qualification-cog-occitanie.json` | `d3f7d8d75eb820c1c0a888297bacc23800764a4c2a344aba6260935bb647a26f` |
 
 Voir la [preuve JSON](preuve-qualification-cog-occitanie.json) et les [critères SCD2](criteres-scd2-territoire.md).
+
+### Reprise de revue du 3 décembre
+
+Une absence sur 2024 → 2024 ou 2025 → 2025 renvoie désormais le code 1. La contre-épreuve 2024 → 2025 conserve ses trois absences à titre de diagnostic. Le lecteur de jointure s’appuie sur la qualification #31 pour les filtres déclarés Occitanie et type F. Il vérifie l’identité binaire contre le manifeste BDIFF mais ne requalifie ni ces filtres ni l’exhaustivité. Le test négatif couvre les deux millésimes.

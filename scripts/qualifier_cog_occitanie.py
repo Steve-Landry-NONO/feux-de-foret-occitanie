@@ -330,9 +330,13 @@ def qualifier(directory, originaux=None, bdiff=None):
                 '2024_cog_2025': raccorder_annuel(events_a, b.values()),
                 'validite_a_date': 'NON_VERIFIEE',
             }
-            exiger(not any(v['ambigu'] or v['conflit_departement'] for v in
-                          (report['jointures_bdiff'][k] for k in ('2024_cog_2024', '2025_cog_2025', '2024_cog_2025'))),
-                   'Ambiguïté ou conflit départemental de jointure')
+            jointures = report['jointures_bdiff']
+            for key in ('2024_cog_2024', '2025_cog_2025', '2024_cog_2025'):
+                v = jointures[key]
+                exiger(not (v['ambigu'] or v['conflit_departement']),
+                       f'Ambiguïté ou conflit départemental de jointure : {key}')
+            for key in ('2024_cog_2024', '2025_cog_2025'):
+                exiger(not jointures[key]['absent'], f'Absence au raccord annuel attendu : {key}')
     except ERREURS_LECTURE as exc:
         report['erreurs'].append(str(exc))
     incomplet = bdiff is None or any(v['statut'] == 'NON_VERIFIE' for v in report.get('originaux', {}).values())

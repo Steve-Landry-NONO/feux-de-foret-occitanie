@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from scripts import qualifier_cog_occitanie as cog
@@ -124,3 +125,19 @@ class TestQualificationCog(unittest.TestCase):
                          ('2024-03-04', '12076', '12218'))
         diff = {row['COM']: row['statut'] for row in report['comparaison']['detail']}
         self.assertEqual((diff['12076'], diff['12218']), ('disparu', 'apparu'))
+
+    def test_absence_au_raccord_annuel_bloquante(self):
+        manifest = self.lot / 'manifest.json'
+        bdiff = self.lot / 'bdiff'
+        bdiff.mkdir()
+        (bdiff / manifest.name).write_text('{"extractions":[]}', encoding='utf-8')
+        ok = {'Code INSEE': '09001', 'Département': '09'}
+        missing = {'Code INSEE': '09999', 'Département': '09'}
+        for year in (2024, 2025):
+            with self.subTest(year=year), patch.object(
+                cog, 'lire_evenements',
+                side_effect=lambda _, y, __: ([missing if y == year else ok], 'a' * 64),
+            ):
+                report = cog.qualifier(self.lot, bdiff=bdiff)
+                self.assertEqual(report['code_sortie'], 1)
+                self.assertIn(f'Absence au raccord annuel attendu : {year}_cog_{year}', report['erreurs'])
