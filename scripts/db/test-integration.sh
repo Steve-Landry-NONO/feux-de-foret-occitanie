@@ -11,3 +11,4 @@ source ./.env
 set +a
 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/test_warehouse.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/test_dw_final.sql
