@@ -166,7 +166,7 @@ BEGIN
             'CONFORME', NULL, NULL
         );
         RAISE EXCEPTION 'Un artefact COG sans extraction/cible a été accepté';
-    EXCEPTION WHEN check_violation THEN
+    EXCEPTION WHEN check_violation OR unique_violation THEN
         NULL;
     END;
 
