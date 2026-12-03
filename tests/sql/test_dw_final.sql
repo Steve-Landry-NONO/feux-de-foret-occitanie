@@ -138,6 +138,64 @@ BEGIN
 END;
 $$;
 
+-- Après promotion, même l'ajout d'une période de couverture est interdit.
+DO $
+DECLARE
+    v_source BIGINT;
+    v_extraction BIGINT;
+    v_department BIGINT;
+    v_journal BIGINT;
+    v_rejected BOOLEAN := FALSE;
+BEGIN
+    INSERT INTO dw.dim_source (source_code, source_name)
+    VALUES ('MDF_ARCHIVES_OCCITANIE', 'Fixture couverture DW-FINAL-01')
+    RETURNING source_sk INTO v_source;
+
+    INSERT INTO dw.dim_extraction
+        (source_sk, source_year, scope_hash, file_sha256, source_uri,
+         extracted_at, parser_version, completeness_status, tls_status)
+    VALUES
+        (v_source, 2024, repeat('2',64), repeat('3',64), 'fixture://dw-final-coverage',
+         TIMESTAMPTZ '2026-12-03 12:00:00+00', 'dw-final-1', 'complete', 'not_applicable')
+    RETURNING extraction_sk INTO v_extraction;
+
+    SELECT departement_sk INTO v_department
+      FROM dw.dim_departement WHERE code_departement = '31';
+
+    v_journal := infra.begin_load(v_extraction, 'dw.f_prevision_danger',
+                                  repeat('4',64), 'dw-final-1', 0);
+    PERFORM infra.finish_load(v_journal, 0, 0, 0, 0);
+
+    INSERT INTO dw.f_source_coverage
+        (extraction_sk, source_sk, source_year, departement_sk,
+         coverage_period, coverage_status, evidence)
+    VALUES
+        (v_extraction, v_source, 2024, v_department,
+         daterange(DATE '2024-01-01', DATE '2024-02-01', '[)'),
+         'complete', '{"fixture":true,"coverage":"initial"}'::jsonb);
+
+    INSERT INTO dw.dim_extraction_reference
+        (source_sk, source_year, scope_hash, extraction_sk)
+    VALUES (v_source, 2024, repeat('2',64), v_extraction);
+
+    BEGIN
+        INSERT INTO dw.f_source_coverage
+            (extraction_sk, source_sk, source_year, departement_sk,
+             coverage_period, coverage_status, evidence)
+        VALUES
+            (v_extraction, v_source, 2024, v_department,
+             daterange(DATE '2024-02-01', DATE '2024-03-01', '[)'),
+             'complete', '{"fixture":true,"coverage":"late-addition"}'::jsonb);
+        RAISE EXCEPTION 'Une couverture a été ajoutée après promotion';
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    IF NOT v_rejected THEN
+        RAISE EXCEPTION 'La couverture d''une référence n''est pas immuable';
+    END IF;
+END;
+$;
+
 -- Le contrat de production COG exige les cinq correspondances exactes.
 DO $$
 DECLARE
