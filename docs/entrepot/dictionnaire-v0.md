@@ -123,3 +123,8 @@ Le schéma conceptuel V1 repris dans la PR #51 est identique au blob de la PR #3
 ### Complément migration 016 — scellement du rejeu
 
 Après `RECONCILED`, les lignes de staging et de faits sont immuables. Une correction doit produire une nouvelle extraction et un nouveau hash ; le rejeu de même SHA ne peut plus être rendu trompeur par une modification directe des lignes déjà réconciliées. Les snapshots `dw.dim_commune` ne peuvent être fermés qu'au travers de `dw.apply_commune_snapshot`, qui autorise uniquement la transition d'observation SCD2. Les artefacts COG deviennent immuables après conformité ; les attestations doivent correspondre au SHA de l'artefact, à l'effectif source et au SHA du manifeste du lot.
+
+
+### Complément migration 017 — concurrence des références
+
+`dw.lock_reference_source_scope(source_sk)` acquiert un verrou advisory transactionnel partagé par les écritures de couverture et les promotions/suppressions de références d'une même source. Le contrôle de chevauchement est effectué après acquisition du verrou, y compris entre millésimes. La suppression de l'ancienne référence et l'insertion de la nouvelle restent dans la même transaction ; une transaction concurrente attend puis revalide son périmètre sur l'état commité.
