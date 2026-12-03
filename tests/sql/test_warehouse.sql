@@ -226,6 +226,20 @@ CROSS JOIN (VALUES ('001', 'a'), ('002', 'b')) AS v(numero, hash_char)
 WHERE s.source_code = 'BDIFF_OFFICIEL_OCCITANIE_TYPE_F'
   AND x.source_uri = 'fixture://bdiff-complete';
 
+-- Le staging source doit porter les mêmes deux événements que la cible DW.
+INSERT INTO stg.bdiff_event
+    (extraction_sk, source_year, source_row_number, numero_source,
+     code_departement_source, code_insee_source, date_premiere_alerte,
+     source_payload, payload_sha256)
+SELECT x.extraction_sk, 2024, v.row_number, v.numero, '31', '31555',
+       DATE '2024-07-01',
+       jsonb_build_object('fixture', TRUE, 'numero', v.numero),
+       repeat(v.hash_char, 64)
+FROM dw.dim_extraction x
+CROSS JOIN (VALUES (1::BIGINT, '001', 'a'), (2::BIGINT, '002', 'b'))
+    AS v(row_number, numero, hash_char)
+WHERE x.source_uri = 'fixture://bdiff-complete';
+
 -- Le journal ne passe à RECONCILED que si les cardinalités s'équilibrent.
 DO $block$
 DECLARE
