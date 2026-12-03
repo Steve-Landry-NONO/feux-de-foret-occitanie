@@ -633,7 +633,7 @@ SELECT x.extraction_sk, 2025, v.row_number, v.code, v.dep, '76', 'COM',
        repeat(v.hash_char, 64)
 FROM dw.dim_extraction x
 CROSS JOIN (VALUES
-    (1::BIGINT, '09001', '09', 'Aigues-Juntes', '3'),
+    (1::BIGINT, '09001', '31', 'Aigues-Juntes — rattachement modifié (fixture)', '4'),
     (2::BIGINT, '31001', '31', 'Commune test 31 renommée', '4')
 ) AS v(row_number, code, dep, label, hash_char)
 WHERE x.source_uri = 'fixture://cog-communes-2025';
@@ -774,6 +774,8 @@ DECLARE
     v_old_end DATE;
     v_business_from DATE;
     v_latest BOOLEAN;
+    v_dep_2024 VARCHAR(3);
+    v_dep_2025 VARCHAR(3);
 BEGIN
     SELECT observed_to, business_valid_from
       INTO v_old_end, v_business_from
@@ -784,12 +786,19 @@ BEGIN
       FROM dw.dim_commune
      WHERE code_insee = '31001' AND millesime_cog = 2025;
 
+    SELECT code_departement INTO v_dep_2024
+      FROM dw.dim_commune WHERE code_insee = '09001' AND millesime_cog = 2024;
+    SELECT code_departement INTO v_dep_2025
+      FROM dw.dim_commune WHERE code_insee = '09001' AND millesime_cog = 2025;
+
     IF v_old_end <> DATE '2025-01-01'
        OR v_business_from IS NOT NULL
-       OR v_latest IS DISTINCT FROM TRUE THEN
+       OR v_latest IS DISTINCT FROM TRUE
+       OR v_dep_2024 IS DISTINCT FROM '09'
+       OR v_dep_2025 IS DISTINCT FROM '31' THEN
         RAISE EXCEPTION
-            'SCD2 COG incohérent : fin observation %, début validité métier %, latest %',
-            v_old_end, v_business_from, v_latest;
+            'SCD2 COG incohérent : fin observation %, validité métier %, latest %, département 2024/2025 %/%',
+            v_old_end, v_business_from, v_latest, v_dep_2024, v_dep_2025;
     END IF;
 END;
 $block$;
