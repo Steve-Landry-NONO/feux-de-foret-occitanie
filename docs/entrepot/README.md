@@ -44,6 +44,7 @@ Migrations actuelles :
 - 014 : filtre strict des 13 départements Occitanie et preuve obligatoire de validité départementale.
 - 015 : réconciliation sur cardinalités réelles, couverture immuable après promotion, protection des intervalles départementaux et correspondance stricte des cinq artefacts COG.
 - 016 : scellement des contenus après RECONCILED, contrôle du SHA de chaque journal COG et protection des attestations après conformité.
+- 017 : verrou transactionnel commun par source pour sérialiser les promotions et les écritures de couverture concurrentes.
 
 ## Tests PostgreSQL 16
 
@@ -143,3 +144,5 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-real-data.sql
 ```
 
 La réconciliation réelle 413/472 événements et 159/208 intersections reste une recette à exécuter, pas un résultat déjà validé.
+
+La migration 017 acquiert un verrou transactionnel par source avant de modifier une couverture ou de promouvoir/supprimer une référence. Les scopes concurrents d'un même producteur sont ainsi contrôlés après sérialisation ; les promotions atomiques restent dans une seule transaction.
