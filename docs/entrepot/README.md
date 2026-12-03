@@ -148,3 +148,5 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-real-data.sql
 La réconciliation réelle 413/472 événements et 159/208 intersections reste une recette à exécuter, pas un résultat déjà validé.
 
 La migration 017 acquiert un verrou transactionnel par source avant de modifier une couverture ou de promouvoir/supprimer une référence. Les scopes concurrents d'un même producteur sont ainsi contrôlés après sérialisation ; les promotions atomiques restent dans une seule transaction.
+
+Les scripts `scripts/db/reconcile-j1-j2.sql` et `scripts/db/reconcile-q3.sql` sont appelés par `tests/sql/test_warehouse.sql` dans la transaction de fixtures ; la CI vérifie leur exécution sur des données synthétiques, annulées par ROLLBACK. Cette preuve valide la mécanique SQL, pas les résultats réels. Après chargement autorisé, les mêmes scripts doivent être exécutés séparément sur la base partagée et leurs sorties archivées.
