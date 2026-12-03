@@ -169,3 +169,12 @@ Les attestations de départements et d'écarts conservent le SHA source, le SHA 
 - `observed_from/observed_to` de `dw.dim_commune` décrivent les dates auxquelles les snapshots COG ont été observés. `business_valid_from/business_valid_to` décrivent une validité métier/juridique seulement lorsqu'une source officielle l'établit. Un snapshot annuel ne permet pas de déduire une date d'effet.
 
 La recette SQL DW-FINAL-01 est exécutée par `tests/sql/test_dw_final.sql` et appelée depuis `scripts/db/test-integration.sh`. Les données de ces scénarios sont synthétiques et annulées ; elles ne remplacent pas la recette conjointe avec les chargeurs réels.
+
+
+## 10. Scellement du rejeu (migration 016)
+
+Dès qu'un journal passe à `RECONCILED`, les lignes de staging et de cible de cette extraction sont protégées contre INSERT, UPDATE et DELETE. Un rejeu de même SHA peut donc être traité comme déjà chargé sans qu'une altération ultérieure du staging ou des faits soit silencieuse. Toute correction de contenu exige une nouvelle identité d'extraction et un nouveau SHA ; les anciennes lignes restent conservées.
+
+Exception SCD2 contrôlée : lors de l'application du snapshot communal suivant, `dw.apply_commune_snapshot` peut uniquement fermer `observed_to` et basculer `is_latest_observed` sur la version précédemment observée. Le payload, le code INSEE, le rattachement départemental, le millésime et les champs de validité métier ne sont pas modifiables par ce chemin.
+
+Les métadonnées des cinq artefacts COG sont immuables après conformité. L'attestation des artefacts de contrôle est liée à l'artefact déjà enregistré : même extraction, SHA de fichier, effectif source et SHA du manifeste. La publication compare également le SHA de sortie du journal au SHA de l'artefact avant `APPLIED`.
