@@ -1,6 +1,6 @@
 # Audit de l'intersection BDIFF × Météo des forêts J+1/J+2
 
-**Statut au 03/12/2026 :** procédure SQL préparée ; résultats non reproduits sur la base de recette partagée.  
+**Statut au 03/12/2026 :** script exécuté en CI sur fixtures synthétiques pour valider la mécanique SQL ; résultats réels non reproduits sur la base de recette partagée.  
 **Dépendances :** références BDIFF et MDF sélectionnées, couverture source explicite, migrations 001–017 appliquées.
 
 ## Objet
@@ -53,3 +53,5 @@ MDF-10 reste un point de validation métier séparé. La présence d'une ligne d
 - décision de revue de Chantal et validation de la cohorte par Stéphane/Steve.
 
 Aucune donnée synthétique ne doit être mélangée aux résultats de cette recette.
+
+Le script est appelé depuis `tests/sql/test_warehouse.sql` dans la transaction de test, avant le ROLLBACK. Les sorties de cette exécution sont synthétiques et ne sont pas conservées comme résultats métier. L'exécution sur les extractions autorisées reste obligatoire.
