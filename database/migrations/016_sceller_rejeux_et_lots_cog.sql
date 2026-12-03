@@ -27,7 +27,8 @@ BEGIN
     END;
 
     IF v_target_table IS NULL THEN
-        RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+        IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+        RETURN NEW;
     END IF;
 
     SELECT status INTO v_status
