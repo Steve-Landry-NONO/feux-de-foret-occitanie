@@ -1,7 +1,7 @@
 # Schéma physique final — entrepôt PostgreSQL 16
 
 **Qualification :** DW-FINAL-01 · tickets #6, #16, #39, #9 · PR #44  
-**Migrations :** 001 à 015, appliquées dans l'ordre lexical par `scripts/db/migrate.sh`.
+**Migrations :** 001 à 016, appliquées dans l'ordre lexical par `scripts/db/migrate.sh`.
 
 ## Vue physique par couche
 
@@ -90,13 +90,14 @@ flowchart LR
 3. **Référence :** extraction complète, journal de la cible attendue RECONCILED et couverture déclarée avant promotion.
 4. **Couverture :** après sélection de référence, aucun ajout, changement ou retrait de couverture.
 5. **Historique départemental :** une modification d'intervalle qui rend un fait existant invisible, change son code ou retire sa preuve est refusée.
-6. **COG :** les cinq artefacts doivent correspondre à leur extraction, leur cible et leur journal. Les deux fichiers de contrôle passent par une attestation journalisée, sans être artificiellement chargés comme dimension.
-7. **SCD2 communal :** `observed_from/observed_to` décrivent les dates des snapshots observés. `business_valid_from/business_valid_to` décrivent la validité métier/juridique seulement si une date d'effet officielle la démontre. Les deux notions ne sont jamais interchangeables.
-8. **Q2/Q3 :** Q2 reste non calculable si la couverture BDIFF de la cohorte n'est pas complète ; Q3 repose sur les prévisions météo autorisées et ne transforme pas une absence BDIFF en zéro.
+6. **Rejeu :** staging et faits sont immuables après RECONCILED ; les changements de contenu passent par une nouvelle extraction. Seule la fermeture contrôlée des intervalles d'observation communaux est permise via la fonction SCD2.
+7. **COG :** les cinq artefacts doivent correspondre à leur extraction, leur cible et leur journal. Les deux fichiers de contrôle passent par une attestation journalisée, sans être artificiellement chargés comme dimension.
+8. **SCD2 communal :** `observed_from/observed_to` décrivent les dates des snapshots observés. `business_valid_from/business_valid_to` décrivent la validité métier/juridique seulement si une date d'effet officielle la démontre. Les deux notions ne sont jamais interchangeables.
+9. **Q2/Q3 :** Q2 reste non calculable si la couverture BDIFF de la cohorte n'est pas complète ; Q3 repose sur les prévisions météo autorisées et ne transforme pas une absence BDIFF en zéro.
 
 ## Migrations et commandes de recette
 
-Les migrations 001–014 restent inchangées ; DW-FINAL-01 ajoute uniquement `015_qualification_finale_entrepot.sql`.
+Les migrations 001–014 restent inchangées ; DW-FINAL-01 ajoute les migrations additives `015_qualification_finale_entrepot.sql` et `016_sceller_rejeux_et_lots_cog.sql`.
 
 ```bash
 cp .env.example .env
@@ -120,6 +121,6 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile-q3.sql
 ## Statut de recette
 
 - Les tests SQL de `tests/sql/test_warehouse.sql` et `tests/sql/test_dw_final.sql` sont des fixtures synthétiques isolées et annulées.
-- La migration 015 rend volontairement incompatible l'ancien chemin COG de la PR #50 tant que les deux artefacts de contrôle ne possèdent pas leurs extractions et journaux.
+- Les migrations 015–016 rendent volontairement incompatible l'ancien chemin COG de la PR #50 tant que les deux artefacts de contrôle ne possèdent pas leurs extractions et journaux.
 - Le test conjoint du chargeur MDF réel, le test COG avec les cinq correspondances, la réconciliation BDIFF réelle et la validation MDF-10 restent des critères de recette avant KPI définitif.
 - Le modèle conceptuel V1 repris dans la PR #51 est conservé comme proposition non approuvée ; ce schéma physique ne vaut pas validation métier du modèle conceptuel.
