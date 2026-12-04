@@ -31,10 +31,10 @@ psql -At -F '|' -v ON_ERROR_STOP=1 \
   -f scripts/recette/qua-final-observations.sql > observations.txt
 
 python scripts/recette/comparer-q3-2024-2026.py \
-  observations.txt HISTORIQUE/docs/resultats/kpi_scenarios_q2_q3.csv
+  observations.txt docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv
 ```
 
-Le CSV historique contient les 168 lignes de référence 2024–2025 et les colonnes `annee`, `territoire`, `horizon`, `seuil`, `jours_eligibles`, `jours_surveillance`. Il n'est pas versionné dans cette branche ; il doit être fourni depuis l'archive historique de recette. Le script exige les 168 clés et compteurs concordants, puis 84 clés 2026 présentes avec des compteurs météo valides. Il vérifie également que l'absence de couverture BDIFF n'a pas été transformée en zéro feu.
+Le CSV historique de 168 lignes est maintenant archivé dans `docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv` (blob Git source `53b669018a5ee9c5737a3a53449c602982046b13`, commit source `479e5d91296a5994eaed304678504cdc05fb3a17`) avec son manifeste associé. Le comparateur n'utilise que `jours_eligibles` et `jours_surveillance` pour Q3 ; les colonnes BDIFF/Q2 du CSV historique ne sont pas une preuve Q2 actuelle et ne doivent pas être reprises comme résultat définitif. Le script exige les 168 clés et compteurs concordants, puis 84 clés 2026 présentes avec des compteurs météo valides. Il vérifie également que l'absence de couverture BDIFF n'a pas été transformée en zéro feu.
 
 ## Décision de publication
 
@@ -42,3 +42,5 @@ Le CSV historique contient les 168 lignes de référence 2024–2025 et les colo
 - Q3 avec/sans feu : NULL tant que la couverture BDIFF n'est pas complète.
 - Q2 : aucun KPI définitif tant que les droits, la provenance, la cohorte et la couverture BDIFF nécessaire ne sont pas confirmés.
 - Les valeurs 159/208 d'intersection feu/météo restent non reproduites en SQL faute de référence BDIFF autorisée.
+
+Le CSV de référence est conservé comme oracle historique, pas comme table de faits ni comme preuve de couverture BDIFF actuelle. Les compteurs Q3 historiques doivent être comparés aux observations SQL d'une base issue du chargeur #52. Le relevé indépendant #52 rapporte cette concordance ; le fichier de sortie SQL brut de cette exécution n'a pas été archivé dans le dépôt, donc la reproduction par le comparateur est encore à exécuter dès qu'un export SQL complet est disponible.
