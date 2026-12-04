@@ -108,6 +108,9 @@ cp .env.example .env
 docker compose up -d db
 bash scripts/db/migrate.sh
 bash scripts/db/test-integration.sh
+bash scripts/db/test-upgrade-014-018.sh
+python -m pip install psycopg2-binary==2.9.11
+python -m unittest discover -s tests -p test_postgres_concurrency.py -v
 ```
 
 La commande de migration applique les fichiers non encore enregistrés et compare leur SHA-256 avec `infra.schema_migrations`. Ne pas éditer une migration déjà appliquée.
