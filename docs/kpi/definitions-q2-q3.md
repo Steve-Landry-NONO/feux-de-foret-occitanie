@@ -58,3 +58,5 @@ Le comparateur `scripts/recette/comparer-q3-2024-2026.py` vérifie les 168 compt
 - Les comparaisons historiques valident une concordance de compteurs, pas la validité opérationnelle ou causale des seuils.
 - BDIFF représente les événements recensés, pas une preuve d'exhaustivité réelle.
 - Sans droits de publication et couverture BDIFF qualifiée, aucun Q2 définitif n'est publié.
+
+Le CSV historique de comparaison est archivé dans `docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv`. Il sert uniquement à contrôler les deux compteurs météo Q3 des 168 clés 2024–2025. Les colonnes de feu/Q2 de ce fichier historique ne remplacent pas une couverture BDIFF qualifiée.
