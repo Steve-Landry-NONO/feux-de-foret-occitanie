@@ -1,6 +1,6 @@
 # Schéma physique final — entrepôt PostgreSQL 16
 
-**Qualification :** DW-FINAL-01 · tickets #6, #16, #39, #9 · PR #44  
+**Qualification :** DW-FINAL-02 · tickets #6, #16, #39, #9 · PR #44  
 **Migrations :** 001 à 018, appliquées dans l'ordre lexical par `scripts/db/migrate.sh`.
 
 ## Vue physique par couche
