@@ -191,3 +191,21 @@ Les promotions d'une même source sont sérialisées par `dw.lock_reference_sour
 Le contrôle des périodes chevauchantes est exécuté après acquisition du verrou. Deux transactions qui tentent de promouvoir simultanément des scopes qui se recouvrent ne peuvent donc pas toutes deux valider leur test d'absence de conflit sur un état ancien. La seconde attend la première, puis réévalue le périmètre ; si les périodes se chevauchent, elle est rejetée. Le verrou est libéré au COMMIT/ROLLBACK.
 
 Le remplacement d'une photographie reste séquentiel et atomique dans une seule transaction : suppression de l'ancienne référence, couverture de la nouvelle extraction, insertion de la nouvelle référence. Toute erreur restaure l'ancienne photographie par rollback.
+
+
+## 12. Référentiel départemental #52 — séparation des preuves
+
+Le référentiel #52 apporte deux preuves distinctes :
+
+1. **Composition de l'Occitanie** : l'article 1 du décret en vigueur depuis le 1er janvier 2017, recoupé avec les CSV COG INSEE 2024, 2025 et 2026, confirme les 13 codes de département en `REG=76`.
+2. **Fenêtres de recette MDF** : les JSON `departements_mdf_2024.json` et `departements_mdf_2024_2026.json` utilisent des bornes techniques réservées au périmètre MDF. Le fichier `preuves.json` indique expressément qu'elles ne datent pas la création ou la disparition des départements.
+
+Ne pas importer les bornes MDF comme dates de validité juridique universelles dans `dw.dim_departement`, car cette dimension est aussi utilisée pour résoudre les faits BDIFF. Les périodes d'observation propres à une extraction sont déclarées dans `dw.f_source_coverage`. La validité métier de `dw.dim_departement.valid_from/valid_to` doit être soutenue par une preuve réglementaire ou un mouvement officiel approprié. En particulier, la preuve #52 ne suffit pas à dater chaque commune à la date d'alerte BDIFF.
+
+Avant d'ajouter un référentiel MDF dans une base existante : contrôler les 13 codes, la région, les bornes déjà présentes et tout chevauchement. Le complément `departements_mdf_2024.json` n'est destiné qu'à une base dont les 13 versions commencent au 1er janvier 2025 et sans intervalle concurrent ; le fichier 2024–2026 est réservé à une base neuve selon la note de #52.
+
+## 13. Rejeu et concurrence
+
+La migration 018 vérifie OLD et NEW lors d'un UPDATE. Le scellement s'applique à toute transition qui touche une extraction réconciliée, même si l'identité de destination n'est pas réconciliée. La seule exception SCD2 autorise la fermeture d'observation 2024 au 1er janvier 2025 sans changement de payload.
+
+Les promotions d'une même source acquièrent le verrou advisory transactionnel de la migration 017. Le test de concurrence utilise deux connexions, observe l'attente de verrou et vérifie le rejet du second périmètre chevauchant. Le remplacement de même scope doit rester dans une transaction unique : DELETE ancienne référence, INSERT couverture nouvelle extraction, INSERT nouvelle référence, COMMIT ; tout échec restaure la référence précédente.
