@@ -20,7 +20,7 @@ try {
  const communes=page.getByLabel('Communes du 31',{exact:true});
  const centerClick=async()=>{const box=await page.locator('.map canvas').first().boundingBox();if(!box)throw Error('Canvas absent');await page.mouse.click(box.x+box.width/2,box.y+box.height/2);};
  const queried=()=>wait(()=>Array.from(document.querySelectorAll('[role=status]')).some(e=>/Objets interrogés dans la vue : [1-9]/.test(e.textContent||'')));
- await check('01-demarrage',async()=>{await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.getByText('POC · v0.1.3',{exact:true}).waitFor();await page.locator('.map canvas').first().waitFor({state:'visible'});});
+ await check('01-demarrage',async()=>{await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.getByText('POC · v0.1.4',{exact:true}).waitFor();await page.locator('.map canvas').first().waitFor({state:'visible'});});
  await check('02-fixture',async()=>{await fixture.check();await queried();});
  await check('03-clic-fixture',async()=>{await centerClick();await page.getByText(/Sélection : .*\(TEST\)/).waitFor({timeout:5000});});
  await check('04-communes',async()=>{await fixture.uncheck();await page.getByText('586 géométries reçues, non qualifiées',{exact:true}).waitFor({timeout:25000});await queried();});
