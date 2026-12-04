@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {initialState,transition,status} from "../src/map-state.mjs";
+const run=(...events)=>status(events.reduce(transition,initialState()));
+test("initial",()=>assert.equal(run(),"Chargement"));
+test("tile",()=>assert.equal(run("tile"),"Aperçu — non qualifié"));
+test("error then tile",()=>assert.equal(run("error","tile"),"Aperçu partiel — non qualifié"));
+test("tile then error",()=>assert.equal(run("tile","error"),"Aperçu partiel — non qualifié"));
+test("timeout without evidence",()=>assert.equal(run("timeout"),"Rendu non confirmé"));
+test("late recovery",()=>assert.equal(run("timeout","tile"),"Aperçu — non qualifié"));
+test("fatal",()=>assert.equal(run("tile","fatal"),"Indisponible"));
+test("new instance resets state",()=>assert.equal(status(initialState()),"Chargement"));

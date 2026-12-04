@@ -1,0 +1,29 @@
+name: Vigie Feux - frontend
+on:
+  pull_request:
+    paths:
+      - 'apps/vigie-feux/**'
+      - '.github/workflows/vigie-feux-frontend.yml'
+  push:
+    branches: ['feat/57-vigie-feux-geo-poc']
+    paths:
+      - 'apps/vigie-feux/**'
+      - '.github/workflows/vigie-feux-frontend.yml'
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/vigie-feux
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/vigie-feux/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
