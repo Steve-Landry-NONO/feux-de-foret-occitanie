@@ -62,8 +62,9 @@ BEGIN
             AND OLD.is_latest_observed IS TRUE
             AND NEW.observed_to IS NOT NULL
             AND NEW.is_latest_observed IS FALSE
-            AND NEW.observed_to = make_date(OLD.millesime_cog + 1, 1, 1)
-            AND NEW.observed_from = make_date(OLD.millesime_cog, 1, 1)
+            AND OLD.millesime_cog = 2024
+            AND NEW.observed_to = DATE '2025-01-01'
+            AND NEW.observed_from = DATE '2024-01-01'
             AND (to_jsonb(NEW) - ARRAY['observed_to', 'is_latest_observed'])
                 = (to_jsonb(OLD) - ARRAY['observed_to', 'is_latest_observed']);
     END IF;
