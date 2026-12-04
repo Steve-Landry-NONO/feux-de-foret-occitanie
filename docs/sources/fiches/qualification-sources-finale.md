@@ -37,3 +37,19 @@ python scripts/calculer_exposition_forestiere_31.py /tmp/wfs-ign31 \
 ```
 
 Un changement des effectifs attendus, du périmètre, du millésime forestier, de projection ou des codes bloque le calcul : traiter cet écart comme une nouvelle qualification.
+
+Pour reproduire le calcul, utiliser Python 3.12 et installer les dépendances avec
+`python -m pip install -r requirements-ign.txt`. Contrôler la version de GEOS avec
+`python -c "import shapely; print(shapely.geos_version_string)"`.
+Exécuter `python -m unittest discover -s tests -p test_exposition_ign.py -v`
+pour vérifier les pages simulées, la géométrie, le lot publié et la reprise.
+La somme des valeurs arrondies du CSV est de **1 504 795 828,24 m²**.
+
+Conserver le dossier des réponses WFS avec son `pages.json` pour rejouer le calcul
+sur les mêmes octets. Employer un dossier vide pour une nouvelle collecte et
+un dossier de sortie dédié avec un seul processus de publication à la fois.
+Le CSV et son manifeste sont préparés et vérifiés ensemble dans un dossier
+temporaire voisin. En cas d’échec de promotion, le lot précédent est restauré.
+Après une interruption brutale entre les renommages, relancer la publication
+pour reprendre depuis la sauvegarde. Un lecteur peut devoir réessayer pendant
+le bref intervalle de bascule.
