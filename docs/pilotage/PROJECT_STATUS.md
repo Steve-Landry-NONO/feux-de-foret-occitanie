@@ -148,7 +148,7 @@ Les scripts `reconcile-j1-j2.sql` et `reconcile-q3.sql` sont inclus dans `test_w
 
 - La matrice QUA-FINAL-01 #42 rapporte 84/84 comparaisons Q3 météo 2025 concordantes.
 - La reprise MDF #52 rapporte 1 560 lignes source en 2024, 1 560 en 2025, 1 703 en 2026 ; 3 120, 3 120 et 3 406 faits, soit 9 646 faits et zéro insertion au rejeu.
-- La même preuve rapporte 168 clés historiques Q3 concordantes en 2024–2025 et 84 clés 2026 présentes en SQL. Le nouveau comparateur `scripts/recette/comparer-q3-2024-2026.py` vérifie les 168 compteurs contre le CSV historique et qualifie les 84 clés 2026 sans inventer d'oracle historique 2026.
+- La même preuve rapporte 168 clés historiques Q3 concordantes en 2024–2025 et 84 clés 2026 présentes en SQL. Le nouveau comparateur `scripts/recette/comparer_q3_2024_2026.py` vérifie les 168 compteurs contre le CSV historique et qualifie les 84 clés 2026 sans inventer d'oracle historique 2026.
 - Dans l'essai MDF sans BDIFF, les 252 combinaisons ont zéro jour BDIFF couvert ; Q2 et les ventilations feu Q3 restent NULL. Q3 météo reste calculable.
 
 ## Référentiel #52 — limite sémantique
@@ -177,3 +177,16 @@ Les 13 codes REG=76 sont étayés par l'article 1 réglementaire et les CSV COG 
 ### Oracle Q3 historique archivé
 
 Le CSV historique 2024–2025 du commit `479e5d91296a5994eaed304678504cdc05fb3a17` est maintenant conservé dans `docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv` (blob source `53b669018a5ee9c5737a3a53449c602982046b13`) avec son manifeste. Le comparateur utilise les colonnes Q3 uniquement. L'export SQL brut de la recette MDF #52 n'étant pas archivé, les 168 concordances sont rapportées par #52 mais le nouveau comparateur n'a pas encore été exécuté sur cet export ; il attend le fichier de sortie SQL complet. Les 84 clés 2026 sont rapportées présentes en SQL, sans oracle historique 2026.
+
+
+### Preuve CI DW-FINAL-02 — head `9ff9ffd2297e6a2636cf210ab2b4043fb1833c5a`
+
+- **4/4 contrôles verts** : [unit tests Ubuntu + Windows](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47294362126), [PostgreSQL 16 pull_request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47294362158), [PostgreSQL 16 push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47294353733).
+- La montée **014→018** a réussi sur une base PostgreSQL 16 dédiée déjà alimentée ; le fait, le staging, le journal RECONCILED, la couverture et la référence sont restés visibles après upgrade.
+- Le test de promotions concurrentes sur **deux connexions** a réussi : la seconde session a été observée en attente du verrou advisory, puis sa promotion chevauchante a été rejetée (SQLSTATE 23P01).
+- Le remplacement atomique de référence et le rollback d'une tentative invalide sont testés dans la suite SQL. Le scellement OLD et NEW et les limites SCD2 sont testés dans les deux suites SQL.
+- PR #44 reste ouverte, en brouillon, mergeable et à 0 commit derrière main. Aucune fusion n'a été effectuée.
+
+### Point Q3 — oracle historique
+
+Le CSV historique 2024–2025 est archivé dans `docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv`, avec le manifeste. Le comparateur `scripts/recette/comparer_q3_2024_2026.py` est testé unitairement. L'export SQL brut de la recette MDF #52 n'a pas été archivé : les 168 concordances sont rapportées par #52, mais le nouveau comparateur n'a pas encore été exécuté contre cet export. Les 84 clés 2026 sont rapportées présentes en SQL, sans référence historique 2026.
