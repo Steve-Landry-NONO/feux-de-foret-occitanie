@@ -45,10 +45,14 @@ Migrations actuelles :
 - 015 : réconciliation sur cardinalités réelles, couverture immuable après promotion, protection des intervalles départementaux et correspondance stricte des cinq artefacts COG.
 - 016 : scellement des contenus après RECONCILED, contrôle du SHA de chaque journal COG et protection des attestations après conformité.
 - 017 : verrou transactionnel commun par source pour sérialiser les promotions et les écritures de couverture concurrentes.
+- 018 : scellement des identités OLD et NEW lors d'un UPDATE ; exception SCD2 limitée à la fermeture de l'observation COG 2024 vers 2025.
 
 ## Tests PostgreSQL 16
 
     bash scripts/db/test-integration.sh
+    bash scripts/db/test-upgrade-014-018.sh
+    python -m pip install psycopg2-binary==2.9.11
+    python -m unittest discover -s tests -p test_postgres_concurrency.py -v
 
 Le script applique toutes les migrations puis exécute tests/sql/test_warehouse.sql et tests/sql/test_dw_final.sql. Les fixtures sont synthétiques, créées dans une transaction et annulées par ROLLBACK.
 
@@ -150,3 +154,25 @@ La réconciliation réelle 413/472 événements et 159/208 intersections reste u
 La migration 017 acquiert un verrou transactionnel par source avant de modifier une couverture ou de promouvoir/supprimer une référence. Les scopes concurrents d'un même producteur sont ainsi contrôlés après sérialisation ; les promotions atomiques restent dans une seule transaction.
 
 Les scripts `scripts/db/reconcile-j1-j2.sql` et `scripts/db/reconcile-q3.sql` sont appelés par `tests/sql/test_warehouse.sql` dans la transaction de fixtures ; la CI vérifie leur exécution sur des données synthétiques, annulées par ROLLBACK. Cette preuve valide la mécanique SQL, pas les résultats réels. Après chargement autorisé, les mêmes scripts doivent être exécutés séparément sur la base partagée et leurs sorties archivées.
+
+
+## DW-FINAL-02 — stabilisation et livrables pédagogiques
+
+La migration additive **018_sceller_old_new_et_borner_scd2.sql** corrige deux anomalies confirmées en revue : le trigger de scellement vérifie maintenant l'identité OLD et l'identité NEW lors d'un UPDATE ; l'exception SCD2 n'autorise que le changement simultané de `observed_to` et `is_latest_observed`, pour fermer l'observation COG 2024 au 1er janvier 2025. Toute modification de payload, d'identité ou de validité métier reste interdite après RECONCILED.
+
+Les recettes nouvelles sont :
+- `tests/test_postgres_concurrency.py` : deux connexions réelles, attente du verrou advisory, rejet de la seconde promotion chevauchante ;
+- le remplacement atomique de référence et son rollback sont exercés dans `tests/sql/test_warehouse.sql` ;
+- `scripts/db/test-upgrade-014-018.sh` : crée une base isolée, applique 001–014, insère un fait MDF réconcilié et référencé, applique 015–018 puis vérifie la conservation du fait, du journal et de la référence.
+
+La PR #44 est resynchronisée sur le main qui contient #42 et #52. Les résultats indépendants MDF indiquent 4 823 lignes source, 9 646 faits (2024–2026), et zéro insertion au rejeu. Ils ne constituent pas une recette COG complète : le mapping de cinq artefacts du chargeur #50 reste à corriger et rejouer avec le DW sur la même base.
+
+### Livrables de soutenance
+
+- Schéma conceptuel : `docs/modelisation/schema-conceptuel-final.md`.
+- Schéma en étoile exportable : `docs/entrepot/schema-etoile.mmd` et `schema-etoile.md`.
+- Exemple SCD2 : `docs/entrepot/exemple-scd2-conques.md`.
+- Définition des KPI : `docs/kpi/definitions-q2-q3.md`.
+- Qualification Q3 2024–2026 : `docs/resultats/qualification-q3-2024-2026.md`.
+
+Le référentiel #52 prouve la composition des 13 départements d'Occitanie par le décret et les snapshots COG. Ses bornes `2024-01-01` à `2026-10-08` sont explicitement des fenêtres techniques réservées à MDF ; elles ne doivent pas être interprétées comme dates de création/suppression des départements ni comme validité juridique générale. Le raccord BDIFF et la validité juridique à date restent séparément qualifiés.
