@@ -123,3 +123,52 @@ Les migrations 001–017 sont appliquées sur PostgreSQL 16.16 dans les jobs d'i
 ### Audit Q2/Q3 — portée de la preuve CI
 
 Les scripts `reconcile-j1-j2.sql` et `reconcile-q3.sql` sont inclus dans `test_warehouse.sql` et exécutés par la CI sur les fixtures synthétiques. Cela valide les requêtes et les garde-fous SQL ; les sorties synthétiques sont annulées et ne constituent pas une preuve de KPI réel. L'exécution sur la base partagée avec les extractions autorisées reste à faire.
+
+
+---
+
+# Addendum DW-FINAL-02 — stabilisation et livraison
+
+## Synchronisation de la PR #44
+
+- PR #44 synchronisée avec le `main` qui contient les apports #42 et #52, via un commit de merge à deux parents sur la branche `feat/39-entrepot-postgresql`. Aucun push sur `main`, aucun force push.
+- Main au moment de la synchronisation : `3bf1a7e5cdded0be0d9e97790f753fe5701caafb` ; la branche PR est à jour par rapport à ce commit.
+- La PR #44 reste ouverte et en brouillon. Aucune fusion n'est demandée avant la recette conjointe.
+
+## Anomalies corrigées et tests ajoutés
+
+- Migration additive **018** : scellement des identités OLD et NEW lors d'un UPDATE ; exception SCD2 limitée à la fermeture de l'observation COG 2024 au 1er janvier 2025 et à deux colonnes seulement.
+- `tests/sql/test_dw_final.sql` vérifie qu'un UPDATE depuis une identité réconciliée vers une identité non réconciliée est refusé, et réciproquement.
+- `tests/sql/test_warehouse.sql` vérifie qu'un GUC SCD2 ne permet ni modification de payload ni fermeture 2025→2026 ; il vérifie aussi le rollback d'un remplacement invalide de référence de même scope.
+- `tests/test_postgres_concurrency.py` : test de deux connexions PostgreSQL avec observation d'une attente sur le verrou advisory.
+- `scripts/db/test-upgrade-014-018.sh` : test de montée 014→018 sur base isolée déjà alimentée (staging, fait, journal réconcilié, couverture et référence).
+- CI PostgreSQL étendue pour exécuter l'upgrade et la concurrence sur le service PostgreSQL 16.
+
+## Preuves indépendantes Q3 / MDF
+
+- La matrice QUA-FINAL-01 #42 rapporte 84/84 comparaisons Q3 météo 2025 concordantes.
+- La reprise MDF #52 rapporte 1 560 lignes source en 2024, 1 560 en 2025, 1 703 en 2026 ; 3 120, 3 120 et 3 406 faits, soit 9 646 faits et zéro insertion au rejeu.
+- La même preuve rapporte 168 clés historiques Q3 concordantes en 2024–2025 et 84 clés 2026 présentes en SQL. Le nouveau comparateur `scripts/recette/comparer-q3-2024-2026.py` vérifie les 168 compteurs contre le CSV historique et qualifie les 84 clés 2026 sans inventer d'oracle historique 2026.
+- Dans l'essai MDF sans BDIFF, les 252 combinaisons ont zéro jour BDIFF couvert ; Q2 et les ventilations feu Q3 restent NULL. Q3 météo reste calculable.
+
+## Référentiel #52 — limite sémantique
+
+Les 13 codes REG=76 sont étayés par l'article 1 réglementaire et les CSV COG 2024–2026. Les bornes des JSON #52 sont explicitement des fenêtres techniques MDF, pas des dates de création/suppression ou une validité juridique universelle. Elles ne doivent pas être transposées telles quelles à la dimension départementale utilisée aussi par BDIFF. Les périodes observées propres à chaque extraction restent portées par `dw.f_source_coverage` ; la validité juridique à date doit être prouvée séparément.
+
+## Convergence avec Stéphane — blocage restant
+
+- **MDF** : #52 démontre le chargement 2024–2026 et le rejeu sur une base jetable neuve avec un référentiel candidat. L'intégration sur une base déjà alimentée et la qualification conjointe du contrat départemental restent à faire.
+- **COG** : la revue indépendante #42 reproduit le refus du chargeur #50 par le contrat 015 : le CSV départements et le CSV écarts n'ont pas d'extraction/cible/journal. La PR #50 doit créer les deux identités d'attestation et vérifier les cibles DW au chemin `DEJA_APPLIQUE`. Le lot réel complet reste FAIL tant que cette correction n'est pas testée sur une base commune.
+- **Q3** : les 168 compteurs historiques sont rapportés concordants ; les 84 combinaisons 2026 sont présentes mais sans référence historique 2026.
+- **Q2 / intersections** : aucun Q2 définitif ; BDIFF n'est pas promu dans la preuve MDF. Les 413/472 événements et 159/208 intersections restent à réconcilier sur des données BDIFF autorisées, avec MDF-10 confirmé.
+
+## Livrables pédagogiques
+
+- `docs/modelisation/schema-conceptuel-final.md` — schéma conceptuel.
+- `docs/entrepot/schema-etoile.mmd` et `schema-etoile.md` — diagramme étoile source/export.
+- `docs/entrepot/schema-physique-final.md` et `dictionnaire-v0.md` — modèle physique et grains.
+- `docs/entrepot/exemple-scd2-conques.md` — illustration SCD2 avec réserve sur les bornes synthétiques.
+- `docs/kpi/definitions-q2-q3.md` — formules, dénominateurs et limites.
+- `docs/resultats/qualification-q3-2024-2026.md` — qualification des 252 clés Q3.
+
+**Décision : PR #44 reste en brouillon. Aucune fusion. Aucun KPI Q2 définitif sans couverture BDIFF qualifiée.**
