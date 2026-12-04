@@ -99,7 +99,7 @@ flowchart LR
 
 ## Migrations et commandes de recette
 
-Les migrations 001–014 restent inchangées ; DW-FINAL-01 ajoute les migrations additives `015_qualification_finale_entrepot.sql`, `016_sceller_rejeux_et_lots_cog.sql`, `017_serialiser_promotions_couverture.sql` et `018_sceller_old_new_et_borner_scd2.sql`.
+Les migrations 001–014 restent inchangées ; DW-FINAL-01 et DW-FINAL-02 ajoutent les migrations additives `015_qualification_finale_entrepot.sql`, `016_sceller_rejeux_et_lots_cog.sql`, `017_serialiser_promotions_couverture.sql` et `018_sceller_old_new_et_borner_scd2.sql`.
 
 ```bash
 cp .env.example .env
