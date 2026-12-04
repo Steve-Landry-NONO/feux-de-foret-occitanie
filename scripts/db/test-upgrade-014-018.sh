@@ -35,7 +35,7 @@ hash_file() {
 
 for file in database/migrations/*.sql; do
   version="$(basename "$file")"
-  [[ "$version" < "015_"* ]] || continue
+  [[ "$version" < "015_" ]] || continue
   checksum="$(hash_file "$file")"
   psql "$UPGRADE_URL" -v ON_ERROR_STOP=1 \
     -v migration_version="$version" -v migration_checksum="$checksum" <<SQL
