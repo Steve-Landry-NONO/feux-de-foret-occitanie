@@ -64,3 +64,25 @@ Les commits de correction décrivent l'assistance à la rédaction ; ils ne cert
 **Méthode pour les entrées futures :** consigner date, auteur, fait ou preuve, décision, responsable, échéance, statut et lien vers livrable. Ne jamais inscrire « terminé » pour une tâche dont la preuve manque. Les propositions de la coordination restent « à valider » jusqu'à confirmation de l'équipe.
 
 **Références vérifiées :** [aide à l'export BDIFF](https://bdiff.agriculture.gouv.fr/aide/recherche) ; [BDIFF, précautions sur l'exhaustivité](https://bdiff.agriculture.gouv.fr/aide/generalites) ; [jeu « Surface »](https://www.data.gouv.fr/datasets/surface).
+
+## 27 novembre–4 décembre 2026 — consolidation des arbitrages de coordination
+
+Responsable : Steve Landry NONO ; rédaction assistée par ChatGPT. Les entrées ci-dessous distinguent décisions de coordination, preuves Git et propositions ; elles ne certifient pas un vote collectif.
+
+| Date | Objet | Décision et preuve | Statut / suite |
+|---|---|---|---|
+| 27/11 | Gouvernance IA | #26 fusionnée ; contexte partagé, branches par tâche, revue indépendante et contributions authentiques | En vigueur ; onboarding individuel à vérifier |
+| 28/11 | Atelier KPI | #29 fusionnée vers branche historique ; #33 vers main, pièces atelier disponibles ; deux années sur cinq | Remise enseignant non confirmée ; #32 à réconcilier |
+| 02/12 | Découpage #3 | #34 audit, #36 CI, #30 COG et #35 couche brute intégrées ; préserver #3 et exclure les collecteurs risqués | #37 ouvert ; lots atomiques |
+| 02/12 | Convergence SQL | [Contrat #39](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues/39#issuecomment-7356211417) : Stéphane chargeurs, Ludovic DDL, Chantal recette indépendante ; PostgreSQL 16 local ; identité extraction, couverture, transaction et réconciliation | Contrat de travail ; recette commune non clôturée |
+| 02–04/12 | Sources BDIFF | ZIP hors main ; droits de redistribution et provenance TLS à confirmer ; pas de zéro hors couverture | #5 bloqué ; aucune promotion BDIFF |
+| 03/12 | Consolidation pédagogique | #48 fusionnée ; matrice Q1–Q6 et limites | Référence documentaire, pas validation métier |
+| 04/12 | Portes qualité | #41 fusionnée (1c59025) | Critères de recette intégrés |
+| 04/12 | Référentiel départemental | #52 fusionnée (19dc982) après revue et preuve indépendante sur base neuve | Extension base existante non testée ; MDF-10 ouvert |
+| 04/12 | Recette indépendante | #42 fusionnée (3bf1a7e) ; 9 646 faits MDF et 168 compteurs concordants rapportés ; COG échoue sur candidat | PASS partiel uniquement ; #40 ouvert |
+| 04/12 | Séparation contrôles/preuves | #53 créée : sept blobs de Chantal identiques, sans rapports dérivés ni ZIP BDIFF ; revues #31/#47 publiées | CI 2/2 verte, revue indépendante attendue ; #31/#47 ouvertes |
+| 04/12 | Lots L1/L5a | [Arbitrage #37](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues/37#issuecomment-7405337749) : accord de principe #46 archives MDF sous attribution ; #51 V1 conceptuelle originale non approuvée | Brouillons, sortie et revue finale attendues |
+| 04/12 | Dernier candidat DW | #44 d38dede : migration 018 et tests étendus, deux contrôles PostgreSQL en échec au relevé | NO GO sur ce SHA ; ne pas extrapoler les preuves 001–017 |
+| 04/12 | Périmètre final | Priorité MDF/COG, Q3 conditionnel, Q1 pilote IGN, Q2/Q5/Q6 bloqués si prérequis absents | Proposition de pilotage ; aucune donnée fictive |
+
+Le statut de cette consolidation reste soumis à revue indépendante. Les échéances internes sont des objectifs, pas des engagements de résultat. Aucun ticket métier n'est clôturé par ce document.

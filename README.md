@@ -1,7 +1,7 @@
 # Prévenir et détecter les feux de forêt en Occitanie
 ### Aide à la décision pour le SDIS 31 — saison 2027
 
-![Statut](https://img.shields.io/badge/Cadrage-valid%C3%A9-238636) ![Sources](https://img.shields.io/badge/Sources-%C3%A0_v%C3%A9rifier-orange) ![Projet](https://img.shields.io/badge/HETIC-MD5-blue)
+**État au 4 décembre 2026 : convergence et recette — livraison finale non qualifiée.**
 
 > **Projet pédagogique HETIC — Mastère Data & IA, projet transversal à plusieurs modules (2026–2027).** Les références pédagogiques propres à chaque module sont conservées ; la liste des enseignants sera établie ultérieurement. Le commanditaire est celui du cas pédagogique, la **direction du SDIS 31 (Haute-Garonne)** ; il ne s'agit pas d'une mission opérationnelle mandatée par le SDIS.
 
@@ -19,25 +19,39 @@
 
 Lire [AGENTS.md](AGENTS.md), le [guide de contribution](CONTRIBUTING.md), le [contexte projet](docs/pilotage/CONTEXTE.md), l’[état daté](docs/pilotage/PROJECT_STATUS.md), la [roadmap](docs/pilotage/ROADMAP.md) et les [prompts de démarrage](docs/accompagnement/README.md). Les tickets et PR en direct priment sur les instantanés. Onboarding : #19–#24.
 
-## Sources de données et documentation externe
+## État et accès rapides — 4 décembre 2026
 
-Les liens ci-dessous proviennent de l'[inventaire des sources](docs/sources/inventaire.md). **Ils désignent des sources candidates ou des pages de documentation, et non des jeux de données déjà validés ou profilés.**
+Le [statut daté](docs/pilotage/PROJECT_STATUS.md) distingue main, les branches candidates et les preuves. Consulter la [roadmap](docs/pilotage/ROADMAP.md), le [journal des décisions](docs/decisions/journal.md) et les [risques](docs/pilotage/RISQUES.md). Les PR et CI en direct priment sur cet instantané.
 
-| Source | Lien | Statut documentaire |
-|---|---|---|
-| BDIFF — incendies de forêts en France | [Fiche data.gouv.fr](https://www.data.gouv.fr/datasets/base-de-donnees-sur-les-incendies-de-forets-en-france-bdiff) | Métadonnées consultées ; fichiers, dates et grain à vérifier |
-| Archives de la Météo des forêts | [Fiche data.gouv.fr](https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets/informations) | Métadonnées consultées ; couverture effective et schéma à vérifier |
-| Météo des forêts — explication des niveaux | [Météo-France](https://meteofrance.com/meteo-des-forets) | Documentation méthodologique, pas table de faits |
-| Contexte national des feux | [Notre Environnement](https://www.notre-environnement.gouv.fr/themes/risques/article/les-feux-de-forets) | Documentation de contexte |
-| Référentiels INSEE, couverture IGN, moyens SDIS, Gaspar / Prométhée | [Inventaire et points à vérifier](docs/sources/inventaire.md) | URL exacte / accès / usage encore à identifier |
+| Domaine | Disponible / limite |
+|---|---|
+| COG INSEE | [Lot 2024–2025](datasets/public/insee_cog_2025/manifest.json) intégré (#30) ; 4 453 / 4 446 communes, 26 relations. Observation annuelle ≠ validité juridique à date. |
+| MDF | [Référentiel départemental](datasets/public/validite_departements_mdf/preuves.json) intégré (#52) ; archives brutes encore candidates (#46). [Catalogue Météo-France](https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets), Licence Ouverte 2.0 au catalogue, attribution à compléter. MDF-10 (date / Reference_time) non confirmé. |
+| BDIFF | [Revue de provenance](docs/sources/revue-provenance-bdiff.md) ; archives historiques hors main, TLS initial et droits exacts non résolus (#5). Aucun zéro imputé sans couverture. |
+| IGN / SDIS | Exposition forestière et données opérationnelles non qualifiées ; voir [faisabilité Q1–Q6](docs/pedagogie/faisabilite-q1-q6-occitanie.md). |
+| Pipeline | [Couche brute](docs/pipeline/architecture-ingestion.md) intégrée (#35), staging et chargeurs candidats #43/#49/#50. |
+| Entrepôt | PostgreSQL 16 candidat #44 ; migrations 001–017 utilisées en recette indépendante, 018 non qualifiée au relevé. Pas encore intégré à main. |
+| Recette | [Matrice indépendante](docs/qualite/matrice-recette-qua-final-01.md), [reprise MDF](docs/qualite/recette-mdf-referentiel-52.md) intégrées (#42). |
 
-**Point bloquant prioritaire :** le chevauchement temporel entre les observations d'incendies et les archives météo reste à démontrer avant de calculer les indicateurs croisés. Voir [actions de faisabilité A1–A4](docs/suivi/actions-faisabilite.md) et [matrice questions × sources](docs/sources/matrice.md).
+La recette indépendante documentée sur base neuve jetable rapporte 9 646 faits MDF, zéro insertion au rejeu, 168 compteurs historiques Q3 concordants et 252 combinaisons sans couverture BDIFF (indicateurs liés aux feux NULL). Ce ne sont ni des KPI définitifs ni une recette globale : le lot COG échoue avec le chargeur #50 actuel et les migrations 001–017.
+
+## Exécuter ce qui est disponible
+
+Depuis un clone du dépôt, à la racine :
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/ingerer_brut.py --help
+python scripts/controler_qualite_mdf.py --help
+```
+
+Le contrôle unitaire est exécuté par la CI Ubuntu/Windows. Les scripts de lecture SQL de recette dans `scripts/recette/` nécessitent une base déjà migrée et alimentée selon les contrats candidats ; ils ne constituent pas une installation autonome de l'entrepôt depuis main. Ne pas importer les archives BDIFF non autorisées ni réactiver les anciens collecteurs. Voir les [contrats qualité](docs/qualite/contrats-pipeline-complement-recette.md).
 
 ## Livrables par unité d'enseignement
 
 - **[Définition de KPI — espace enseignant](modules/definition-de-kpi/README.md)** : [Atelier 1 — dossier et pièces](modules/definition-de-kpi/atelier-01/README.md), PDF, notebook exécuté et rapport de validation. Deux années 2024–2025 exploitables sur cinq demandées ; envoi au professeur non confirmé.
 - **Historique du 19 novembre :** [dossier de travail A–F](docs/kpi/atelier-01-2026-11-19.md) · [supports et versions initiales sur Drive](https://drive.google.com/drive/folders/1iMk2890zeldg9ekIcnssBmdgeEZ9YF-J). Le document historique ne remplace pas le rendu calculé.
-- **Dépendances techniques :** [PR n° 32](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/32) (atelier, en revue) et [PR n° 3](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/3) (sources et pipeline, non fusionnée). Le notebook présent dans l'espace enseignant ne peut pas être exécuté sur `main` sans ces dépendances.
+- **Dépendances techniques :** [PR n° 32](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/32) (atelier, en revue) et [PR n° 3](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/3) (sources et pipeline, non fusionnée). Le notebook présent dans l'espace enseignant n'est pas reproductible de bout en bout sur main seul ; les dépendances historiques et les droits des données restent à réconcilier.
 
 ## Notre mission
 
@@ -105,33 +119,13 @@ Recommandations argumentées et limites
 
 ## Structure du dépôt
 
-```text
-.
-├── README.md
-└── docs/
-    ├── analyse/
-    │   ├── commande-steve-landry-nono.md
-    │   ├── commande-maeva-quenum.md
-    │   ├── commande-chantal-camara.md
-    │   ├── commande-stephane-domi.md
-    │   └── commande-ludovic-tuekam.md
-    ├── collectif/
-    │   └── questions-retenues-proposition.md
-    ├── specification/
-    │   └── specification-v1-2026-11-17.md
-    ├── suivi/
-    │   └── actions-faisabilite.md
-    ├── sources/
-    │   ├── inventaire.md
-    │   └── matrice.md
-    ├── glossaire.md
-    └── decisions/
-        └── journal.md
-```
+- `docs/` : cadrage, sources, qualité, pipeline, pédagogie, décisions et pilotage.
+- `datasets/public/insee_cog_2025/` et `datasets/public/validite_departements_mdf/` : référentiels intégrés et manifestes.
+- `scripts/`, `tests/` : couche brute, contrôles et outils de recette.
+- `modules/definition-de-kpi/` : pièces de l'atelier KPI.
+- `.github/` : CI et modèles de contribution.
 
-**Rendu du 17 novembre :** [spécification v1](docs/specification/specification-v1-2026-11-17.md), proposée à la relecture collective. Elle détaille les indicateurs, grains, contrôles et limites ; aucun résultat chiffré n'est produit. La revue de métadonnées ne remplace pas l'examen des fichiers bruts. Les vérifications restantes sont planifiées dans le [suivi A1–A4](docs/suivi/actions-faisabilite.md).
-
-**État documentaire :** les analyses sont les versions de référence du cadrage, attribuées nominativement à leurs responsables ; **elles ont été initialement préparées via le compte de coordination**. Chaque membre doit encore les relire, se les approprier et produire ses propres commits. Le [glossaire](docs/glossaire.md) est un référentiel de travail ; l'[inventaire](docs/sources/inventaire.md) et la [matrice](docs/sources/matrice.md) distinguent les **métadonnées consultées et les sources candidates** ; aucun fichier métier brut n'a encore été vérifié.
+Les analyses initiales, la [spécification V1](docs/specification/specification-v1-2026-11-17.md), le [glossaire](docs/glossaire.md) et l'[inventaire](docs/sources/inventaire.md) restent des documents de cadrage historiques ; leur actualisation détaillée est distincte de cette consolidation. Les cinq membres ont des contributions GitHub identifiées ; cela ne prouve pas l'appropriation personnelle de chaque analyse initiale ni la remise effective aux enseignants (#11).
 
 ## Jalons pédagogiques
 
@@ -165,4 +159,4 @@ Ces dates sont les **échéances pédagogiques**, et non des preuves que chaque 
 
 ---
 
-*Projet étudiant — documents de cadrage validés, résultats et données à produire et vérifier.*
+*Projet étudiant — résultats techniques partiels documentés, intégration et validation finale en cours.*
