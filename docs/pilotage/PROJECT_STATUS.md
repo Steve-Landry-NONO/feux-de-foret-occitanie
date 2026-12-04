@@ -172,3 +172,8 @@ Les 13 codes REG=76 sont étayés par l'article 1 réglementaire et les CSV COG 
 - `docs/resultats/qualification-q3-2024-2026.md` — qualification des 252 clés Q3.
 
 **Décision : PR #44 reste en brouillon. Aucune fusion. Aucun KPI Q2 définitif sans couverture BDIFF qualifiée.**
+
+
+### Oracle Q3 historique archivé
+
+Le CSV historique 2024–2025 du commit `479e5d91296a5994eaed304678504cdc05fb3a17` est maintenant conservé dans `docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv` (blob source `53b669018a5ee9c5737a3a53449c602982046b13`) avec son manifeste. Le comparateur utilise les colonnes Q3 uniquement. L'export SQL brut de la recette MDF #52 n'étant pas archivé, les 168 concordances sont rapportées par #52 mais le nouveau comparateur n'a pas encore été exécuté sur cet export ; il attend le fichier de sortie SQL complet. Les 84 clés 2026 sont rapportées présentes en SQL, sans oracle historique 2026.
