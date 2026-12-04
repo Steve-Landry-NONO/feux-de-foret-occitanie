@@ -97,8 +97,8 @@ class TestPromotionsConcurrentesPostgres(unittest.TestCase):
                         """INSERT INTO dw.f_source_coverage
                            (extraction_sk, source_sk, source_year, departement_sk,
                             coverage_period, coverage_status, evidence)
-                           VALUES (%s, %s, 2024, %s,
-                                   daterange(DATE '2024-01-01', DATE '2025-01-01', '[)'),
+                           VALUES (%s, %s, 2090, %s,
+                                   daterange(DATE '2090-01-01', DATE '2091-01-01', '[)'),
                                    'complete', jsonb_build_object('fixture', true, 'scope', %s))""",
                         (extraction, source_sk, department_sk, label),
                     )
