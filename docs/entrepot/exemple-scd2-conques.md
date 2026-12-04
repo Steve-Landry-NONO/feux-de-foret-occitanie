@@ -24,8 +24,6 @@ Le code historique est conservé. On ne remplace jamais `12076` par `12218` dans
 | V1 | `12076` | 2024-01-01 | 2024-03-04 | Non |
 | V2 | `12218` | 2024-03-04 | NULL | Oui |
 
-<box></box>
-
 - Un fait daté du 3 mars 2024 et codé `12076` rejoint V1.
 - Un fait daté du 4 mars 2024 et codé `12218` rejoint V2.
 - Une ligne avec `12076` après la date d'effet ne doit pas être réécrite automatiquement : elle part en diagnostic/quarantaine.
