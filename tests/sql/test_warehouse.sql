@@ -803,7 +803,44 @@ BEGIN
 END;
 $block$;
 
+-- Le GUC ne doit jamais autoriser une modification de payload ni une fermeture
+-- hors de la transition d'observation strictement prévue (COG 2024 -> 2025).
+DO $block$
+DECLARE
+    v_rejected BOOLEAN := FALSE;
+BEGIN
+    PERFORM set_config('dw.allow_scd2_observation_close', 'on', TRUE);
 
+    BEGIN
+        UPDATE dw.dim_commune
+           SET libelle = libelle || ' modification interdite'
+         WHERE code_insee = '31001' AND millesime_cog = 2024;
+        RAISE EXCEPTION 'Le GUC SCD2 a autorisé une modification de payload';
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    PERFORM set_config('dw.allow_scd2_observation_close', 'off', TRUE);
+    IF NOT v_rejected THEN
+        RAISE EXCEPTION 'Le payload communal réconcilié reste modifiable';
+    END IF;
+
+    v_rejected := FALSE;
+    PERFORM set_config('dw.allow_scd2_observation_close', 'on', TRUE);
+    BEGIN
+        UPDATE dw.dim_commune
+           SET observed_to = DATE '2026-01-01',
+               is_latest_observed = FALSE
+         WHERE code_insee = '31001' AND millesime_cog = 2025;
+        RAISE EXCEPTION 'Une fermeture SCD2 2025 -> 2026 non supportée a été autorisée';
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    PERFORM set_config('dw.allow_scd2_observation_close', 'off', TRUE);
+    IF NOT v_rejected THEN
+        RAISE EXCEPTION 'L''exception SCD2 accepte une transition non autorisée';
+    END IF;
+END;
+$block$;
 
 
 DO $block$
