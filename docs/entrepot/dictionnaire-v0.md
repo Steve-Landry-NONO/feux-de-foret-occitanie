@@ -1,6 +1,6 @@
 # Dictionnaire physique — convergence PostgreSQL / Staging
 
-**Version :** 0.3 — 3 décembre 2026  
+**Version :** 0.4 — 4 décembre 2026  
 **Moteur :** PostgreSQL 16  
 **Référence conceptuelle :** PR #29, commit 4eb95bf470031aabfdac76cf389acdc771e0878d, sections 10.1 à 10.8.  
 **Branche :** feat/39-entrepot-postgresql — PR #44.
@@ -128,3 +128,24 @@ Après `RECONCILED`, les lignes de staging et de faits sont immuables. Une corre
 ### Complément migration 017 — concurrence des références
 
 `dw.lock_reference_source_scope(source_sk)` acquiert un verrou advisory transactionnel partagé par les écritures de couverture et les promotions/suppressions de références d'une même source. Le contrôle de chevauchement est effectué après acquisition du verrou, y compris entre millésimes. La suppression de l'ancienne référence et l'insertion de la nouvelle restent dans la même transaction ; une transaction concurrente attend puis revalide son périmètre sur l'état commité.
+
+
+## 11. Scellement et SCD2 — migration 018
+
+`infra.prevent_reconciled_load_mutation()` contrôle les deux côtés d'une modification :
+
+- INSERT : identité NEW ;
+- DELETE : identité OLD ;
+- UPDATE : OLD **et** NEW. Si l'une des deux extractions a un journal `RECONCILED` pour la cible, la modification est refusée.
+
+L'unique exception porte sur `dw.dim_commune` et sur une UPDATE qui ne modifie que `observed_to` et `is_latest_observed`, avec ancienne observation ouverte/courante, millésime 2024, nouvelle borne au 1er janvier 2025 et statut courant mis à faux. Les attributs descriptifs, codes, millésime, hash, extraction et colonnes de validité métier doivent rester identiques.
+
+### Référentiel départemental #52
+
+Les fichiers #52 prouvent les 13 codes `REG=76` par l'article 1 du décret et les snapshots COG INSEE 2024–2026. Attention : les bornes `valid_from/to` des JSON sont des fenêtres techniques de travail MDF ; `preuves.json` précise qu'elles ne datent ni la création ni la suppression des départements. Elles ne doivent pas être utilisées comme validité juridique générale ni comme oracle de validité BDIFF. Les périodes réellement observées par chaque extraction sont déclarées dans `dw.f_source_coverage`. La validité juridique à date doit rester étayée par une preuve propre.
+
+### Recette multi-connexion et upgrade
+
+- `tests/test_postgres_concurrency.py` ouvre deux connexions PostgreSQL et observe explicitement la seconde en attente du verrou ; la promotion chevauchante est ensuite rejetée.
+- `scripts/db/test-upgrade-014-018.sh` vérifie la conservation des lignes, du journal et de la référence lors d'une montée de version sur une base déjà alimentée.
+- `tests/sql/test_warehouse.sql` couvre le remplacement atomique d'une référence de même périmètre et vérifie que le rollback d'une tentative invalide restaure la référence précédente.
