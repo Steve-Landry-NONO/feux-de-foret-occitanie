@@ -937,6 +937,30 @@ BEGIN
             'La vue de référence doit lire uniquement la nouvelle photographie, obtenu=%',
             v_event_count;
     END IF;
+
+    -- Un remplacement qui échoue après suppression doit restaurer l'ancienne
+    -- référence par rollback de la sous-transaction.
+    BEGIN
+        DELETE FROM dw.dim_extraction_reference
+         WHERE source_sk = v_source AND source_year = 2024;
+        INSERT INTO dw.dim_extraction_reference
+            (source_sk, source_year, scope_hash, extraction_sk)
+        SELECT source_sk, source_year, scope_hash, extraction_sk
+          FROM dw.dim_extraction
+         WHERE source_uri = 'fixture://bdiff-partial';
+        RAISE EXCEPTION 'Une extraction partielle a été promue pendant le remplacement';
+    EXCEPTION WHEN check_violation THEN
+        NULL;
+    END;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM dw.dim_extraction_reference
+         WHERE source_sk = v_source
+           AND source_year = 2024
+           AND extraction_sk = v_extraction
+    ) THEN
+        RAISE EXCEPTION 'Le rollback du remplacement n''a pas restauré l''ancienne référence';
+    END IF;
 END;
 $block$;
 
