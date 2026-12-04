@@ -176,3 +176,14 @@ La PR #44 est resynchronisée sur le main qui contient #42 et #52. Les résultat
 - Qualification Q3 2024–2026 : `docs/resultats/qualification-q3-2024-2026.md`.
 
 Le référentiel #52 prouve la composition des 13 départements d'Occitanie par le décret et les snapshots COG. Ses bornes `2024-01-01` à `2026-10-08` sont explicitement des fenêtres techniques réservées à MDF ; elles ne doivent pas être interprétées comme dates de création/suppression des départements ni comme validité juridique générale. Le raccord BDIFF et la validité juridique à date restent séparément qualifiés.
+
+
+## Démonstration SQL pour la soutenance
+
+Après migrations et chargement de données autorisées, exécuter la démonstration en lecture seule :
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/demo-soutenance.sql
+```
+
+Elle présente les migrations, les extractions de référence, les journaux et cardinalités, les doublons au grain météo, les sorties Q2/Q3, la couverture BDIFF et la distinction entre observations COG et validité métier. Elle n'insère ni ne modifie aucune donnée.
