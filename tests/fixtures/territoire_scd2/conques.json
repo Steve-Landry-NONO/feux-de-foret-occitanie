@@ -1,0 +1,13 @@
+{
+  "mouvement_cog_observe": {
+    "date_effet": "2024-03-04",
+    "code_avant": "12076",
+    "code_apres": "12218",
+    "libelle": "Conques-en-Rouergue"
+  },
+  "bornes_et_identifiants_techniques_synthetiques": true,
+  "versions": [
+    {"sk": 1, "code": "12076", "debut": "2024-01-01", "fin": "2024-03-04", "courante": false, "source": "COG", "millesime": 2024},
+    {"sk": 2, "code": "12218", "debut": "2024-03-04", "fin": null, "courante": true, "source": "COG", "millesime": 2025}
+  ]
+}
