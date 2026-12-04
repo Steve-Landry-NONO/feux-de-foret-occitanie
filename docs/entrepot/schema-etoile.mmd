@@ -52,6 +52,7 @@ erDiagram
     F_PREVISION_DANGER {
         bigint prevision_sk PK
         bigint extraction_sk FK
+        smallint source_year
         bigint departement_sk FK
         date date_validite FK
         date date_reference FK
@@ -62,6 +63,7 @@ erDiagram
     F_BDIFF_EVENT_VERSION {
         bigint event_version_sk PK
         bigint extraction_sk FK
+        smallint source_year
         bigint departement_sk FK
         date date_premiere_alerte FK
         text numero_source
@@ -71,6 +73,7 @@ erDiagram
         bigint source_coverage_sk PK
         bigint extraction_sk FK
         bigint source_sk FK
+        smallint source_year
         bigint departement_sk FK
         daterange coverage_period
         text coverage_status
@@ -99,14 +102,21 @@ erDiagram
         bigint commune_sk PK
         varchar code_insee
         smallint millesime_cog
+        date snapshot_as_of
         date observed_from
         date observed_to
+        boolean is_latest_observed
         date business_valid_from
         date business_valid_to
+        text validity_evidence
+        bigint extraction_sk FK
+        char payload_sha256
     }
     REF_COMMUNE_MOVEMENT {
         bigint commune_movement_sk PK
         bigint extraction_sk FK
+        smallint source_year
+        bigint source_row_number
         date date_effect
         varchar code_insee_av
         varchar code_insee_ap
