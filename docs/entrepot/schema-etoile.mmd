@@ -1,6 +1,8 @@
 erDiagram
     DIM_SOURCE ||--o{ DIM_EXTRACTION : identifie
     DIM_EXTRACTION ||--o{ DIM_EXTRACTION_REFERENCE : selectionne
+    DIM_EXTRACTION ||--o{ DIM_COMMUNE : observe
+    DIM_EXTRACTION ||--o{ REF_COMMUNE_MOVEMENT : historise
     DIM_EXTRACTION ||--o{ F_PREVISION_DANGER : produit
     DIM_EXTRACTION ||--o{ F_BDIFF_EVENT_VERSION : produit
     DIM_EXTRACTION ||--o{ F_SOURCE_COVERAGE : declare
@@ -13,7 +15,6 @@ erDiagram
     DIM_SOURCE ||--o{ F_SOURCE_COVERAGE : source
     DIM_EXTRACTION ||--o{ LOAD_JOURNAL : journalise
     LOAD_LOT ||--o{ LOAD_LOT_ARTIFACT : contient
-    LOAD_LOT_ARTIFACT ||--o{ LOAD_JOURNAL : rattache
 
     DIM_SOURCE {
         bigint source_sk PK
@@ -29,7 +30,7 @@ erDiagram
         text completeness_status
     }
     DIM_EXTRACTION_REFERENCE {
-        bigint source_sk PK,FK
+        bigint source_sk PK
         smallint source_year PK
         char scope_hash PK
         bigint extraction_sk FK
