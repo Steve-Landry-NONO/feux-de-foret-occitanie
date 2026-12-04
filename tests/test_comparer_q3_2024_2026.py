@@ -37,7 +37,7 @@ class ComparateurQ3Test(unittest.TestCase):
                             eligible = 100
                             surveillance = int(threshold) * 10 + (1 if horizon == "J+1" else 2)
                             stream.write(
-                                f"{year}|{territory}|{horizon}|{threshold}|{eligible}|{surveillance}|0||||\n"
+                                f"{year}|{territory}|{horizon}|{threshold}|{eligible}|{surveillance}|0|||\n"
                             )
         return sql, history
 
