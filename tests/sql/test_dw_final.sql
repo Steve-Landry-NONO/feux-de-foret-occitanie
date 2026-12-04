@@ -11,6 +11,8 @@ DECLARE
     v_reference_rejected BOOLEAN := FALSE;
     v_lock_before INTEGER;
     v_lock_after INTEGER;
+    v_other_extraction BIGINT;
+    v_rejected BOOLEAN := FALSE;
 BEGIN
     INSERT INTO dw.dim_source (source_code, source_name)
     VALUES ('DW_FINAL_MDF', 'Fixture DW-FINAL-01')
@@ -79,6 +81,51 @@ BEGIN
     EXCEPTION WHEN check_violation THEN
         NULL;
     END;
+
+    -- Un UPDATE doit sceller l'identité OLD si elle est RECONCILED,
+    -- même lorsque NEW pointe vers une extraction non réconciliée.
+    INSERT INTO dw.dim_extraction
+        (source_sk, source_year, scope_hash, file_sha256, source_uri,
+         extracted_at, parser_version, completeness_status, tls_status)
+    VALUES
+        (v_source, 2024, repeat('d', 64), repeat('e', 64), 'fixture://dw-final-old-identity',
+         TIMESTAMPTZ '2026-12-04 08:00:00+00', 'dw-final-2', 'complete', 'not_applicable')
+    RETURNING extraction_sk INTO v_other_extraction;
+
+    BEGIN
+        UPDATE dw.f_prevision_danger
+           SET extraction_sk = v_other_extraction
+         WHERE extraction_sk = v_extraction;
+        RAISE EXCEPTION 'Un UPDATE a déplacé un fait hors de son identité OLD réconciliée';
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    IF NOT v_rejected THEN
+        RAISE EXCEPTION 'Le scellement ne contrôle pas l''identité OLD';
+    END IF;
+
+    -- Inversement, l'identité NEW doit être contrôlée même si OLD n'est pas réconciliée.
+    INSERT INTO dw.f_prevision_danger
+        (extraction_sk, source_year, departement_sk, code_departement_source,
+         date_validite, date_reference, echeance, niveau_danger, source_reference_at,
+         source_payload, payload_sha256)
+    VALUES
+        (v_other_extraction, 2024, v_department, '31', DATE '2024-01-04', DATE '2024-01-03',
+         'J+1', 2, TIMESTAMPTZ '2024-01-03 08:00:00+00',
+         '{"fixture":true,"row":"new-identity"}'::jsonb, repeat('d', 64));
+
+    v_rejected := FALSE;
+    BEGIN
+        UPDATE dw.f_prevision_danger
+           SET extraction_sk = v_extraction
+         WHERE extraction_sk = v_other_extraction;
+        RAISE EXCEPTION 'Un UPDATE a déplacé un fait vers une identité NEW réconciliée';
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    IF NOT v_rejected THEN
+        RAISE EXCEPTION 'Le scellement ne contrôle pas l''identité NEW';
+    END IF;
 
     -- Réduire la borne haute au jour du fait rendrait celui-ci hors intervalle [from,to).
     BEGIN
