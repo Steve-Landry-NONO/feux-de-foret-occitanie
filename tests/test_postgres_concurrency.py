@@ -23,7 +23,6 @@ class TestPromotionsConcurrentesPostgres(unittest.TestCase):
 
     def test_deux_connexions_ne_peuvent_pas_promouvoir_des_scopes_chevauchants(self):
         import psycopg2
-        from psycopg2 import errors
 
         dsn = os.environ["DATABASE_URL"]
         suffix = uuid.uuid4().hex[:12]
@@ -180,7 +179,7 @@ class TestPromotionsConcurrentesPostgres(unittest.TestCase):
             thread_b.join(10)
             self.assertFalse(thread_a.is_alive(), "La première transaction n'a pas terminé")
             self.assertFalse(thread_b.is_alive(), "La seconde transaction n'a pas terminé")
-            self.assertEqual(second_result.get("sqlstate"), errors.ExclusionViolation.sqlstate)
+            self.assertEqual(second_result.get("sqlstate"), "23P01", second_result.get("message"))
         finally:
             release_first.set()
             if observer is not None:
