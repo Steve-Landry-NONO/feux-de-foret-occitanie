@@ -26,8 +26,10 @@ class TestPromotionsConcurrentesPostgres(unittest.TestCase):
 
         dsn = os.environ["DATABASE_URL"]
         suffix = uuid.uuid4().hex[:12]
-        source_code = f"DW_FINAL_CONCURRENCY_{suffix}"
+        source_code = "MDF_ARCHIVES_OCCITANIE"
         source_sk = None
+        created_source = False
+        created_department = False
         extraction_a = None
         extraction_b = None
         department_sk = None
@@ -36,28 +38,44 @@ class TestPromotionsConcurrentesPostgres(unittest.TestCase):
         conn_setup.autocommit = False
         try:
             with conn_setup.cursor() as cur:
+                cur.execute("SELECT source_sk FROM dw.dim_source WHERE source_code = %s", (source_code,))
+                row = cur.fetchone()
+                if row:
+                    source_sk = row[0]
+                else:
+                    cur.execute(
+                        "INSERT INTO dw.dim_source(source_code, source_name) VALUES (%s, %s) RETURNING source_sk",
+                        (source_code, "Fixture concurrence DW-FINAL-02"),
+                    )
+                    source_sk = cur.fetchone()[0]
+                    created_source = True
+
                 cur.execute(
-                    "INSERT INTO dw.dim_source(source_code, source_name) VALUES (%s, %s) RETURNING source_sk",
-                    (source_code, "Fixture concurrence DW-FINAL-02"),
+                    "SELECT departement_sk FROM dw.dim_departement "
+                    "WHERE code_departement = '31' AND valid_to IS NULL ORDER BY valid_from DESC LIMIT 1"
                 )
-                source_sk = cur.fetchone()[0]
-                cur.execute(
-                    """INSERT INTO dw.dim_departement
-                       (code_departement, libelle, code_region, valid_from, valid_to,
-                        is_current, validity_evidence, validity_source)
-                       VALUES ('31', 'Haute-Garonne fixture concurrence', '76',
-                               DATE '2020-01-01', NULL, TRUE,
-                               'official_reference', 'fixture://dw-final-02-concurrency')
-                       RETURNING departement_sk"""
-                )
-                department_sk = cur.fetchone()[0]
+                row = cur.fetchone()
+                if row:
+                    department_sk = row[0]
+                else:
+                    cur.execute(
+                        """INSERT INTO dw.dim_departement
+                           (code_departement, libelle, code_region, valid_from, valid_to,
+                            is_current, validity_evidence, validity_source)
+                           VALUES ('31', 'Haute-Garonne fixture concurrence', '76',
+                                   DATE '2020-01-01', NULL, TRUE,
+                                   'official_reference', 'fixture://dw-final-02-concurrency')
+                           RETURNING departement_sk"""
+                    )
+                    department_sk = cur.fetchone()[0]
+                    created_department = True
 
                 for label, scope_char, sha_char in (("a", "a", "b"), ("b", "c", "d")):
                     cur.execute(
                         """INSERT INTO dw.dim_extraction
                            (source_sk, source_year, scope_hash, file_sha256, source_uri,
                             extracted_at, parser_version, completeness_status, tls_status)
-                           VALUES (%s, 2024, %s, %s, %s, now(), 'dw-final-02', 'complete', 'not_applicable')
+                           VALUES (%s, 2090, %s, %s, %s, now(), 'dw-final-02', 'complete', 'not_applicable')
                            RETURNING extraction_sk""",
                         (source_sk, scope_char * 64, sha_char * 64, f"fixture://dw-final-02/{suffix}/{label}"),
                     )
@@ -198,8 +216,10 @@ class TestPromotionsConcurrentesPostgres(unittest.TestCase):
                                 (extraction_a, extraction_b))
                     cur.execute("DELETE FROM dw.dim_extraction WHERE extraction_sk IN (%s, %s)",
                                 (extraction_a, extraction_b))
-                    cur.execute("DELETE FROM dw.dim_departement WHERE departement_sk = %s", (department_sk,))
-                    cur.execute("DELETE FROM dw.dim_source WHERE source_sk = %s", (source_sk,))
+                    if created_department:
+                        cur.execute("DELETE FROM dw.dim_departement WHERE departement_sk = %s", (department_sk,))
+                    if created_source:
+                        cur.execute("DELETE FROM dw.dim_source WHERE source_sk = %s", (source_sk,))
                 cleanup.commit()
             except Exception:
                 cleanup.rollback()
