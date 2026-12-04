@@ -16,7 +16,6 @@ function App(){
  useEffect(()=>{
   let disposed=false; setReady(false); setStatus("Chargement");setMessage("");setCount(null);setSelected("Aucune");
   let instance:maplibregl.Map|undefined;
-  const controller=new AbortController();
   const fail=(msg:string)=>{if(!disposed){setStatus("Indisponible");setMessage(msg)}};
   let timer:number|undefined;
   try {
@@ -25,10 +24,10 @@ function App(){
    instance.addControl(new maplibregl.NavigationControl(),"top-right");
    instance.on("error",()=>fail("Une ressource cartographique n’a pas pu être chargée. Vérifier réseau, CORS et fournisseur."));
    instance.on("load",()=>{if(!disposed){setReady(true)}});
-   instance.on("sourcedata",e=>{if(!disposed&&e.sourceId==="base"&&e.tile&&e.sourceDataType==="content"&&e.tile.state==="loaded"){setStatus(s=>s==="Indisponible"?s:"Non qualifié — aperçu");}});
+   instance.on("sourcedata",e=>{if(!disposed&&e.sourceId==="base"&&e.sourceDataType==="content"&&e.isSourceLoaded){setStatus(s=>s==="Indisponible"?s:"Non qualifié — aperçu");}});
    timer=window.setTimeout(()=>setStatus(s=>s==="Chargement"?"Indisponible":s),12000);
   }catch{fail("Moteur cartographique indisponible (WebGL ou navigateur).")}
-  return()=>{disposed=true;controller.abort();if(timer!==undefined)clearTimeout(timer);instance?.remove();map.current=null;};
+  return()=>{disposed=true;if(timer!==undefined)clearTimeout(timer);instance?.remove();map.current=null;};
  },[base]);
  useEffect(()=>{map.current?.jumpTo({center:territories[territory].center,zoom:territories[territory].zoom});},[territory,ready]);
  useEffect(()=>{
@@ -38,7 +37,7 @@ function App(){
   (async()=>{try{
    const response=await fetch(communesUrl,{signal:ctrl.signal});if(!response.ok)throw Error("HTTP "+response.status);
    const data=await response.json();
-   if(data.type!=="FeatureCollection"||!Array.isArray(data.features)||!data.features.length||data.features.some((f:any)=>!/^31\\d{3}$/.test(String(f.properties?.code))||!["Polygon","MultiPolygon"].includes(f.geometry?.type)))throw Error("Format ou périmètre inattendu");
+   if(data.type!=="FeatureCollection"||!Array.isArray(data.features)||!data.features.length||data.features.some((f:any)=>!/^31[0-9]{3}$/.test(String(f.properties?.code))||!["Polygon","MultiPolygon"].includes(f.geometry?.type)))throw Error("Format ou périmètre inattendu");
    if(!active)return;
    m.addSource("communes",{type:"geojson",data});
    m.addLayer({id:"communes-fill",type:"fill",source:"communes",paint:{"fill-color":"#60b79d","fill-opacity":0.16}});
