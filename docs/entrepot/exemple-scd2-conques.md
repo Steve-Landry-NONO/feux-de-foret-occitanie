@@ -17,7 +17,7 @@ Le code historique est conservé. On ne remplace jamais `12076` par `12218` dans
 
 ## 2. Illustration d'une dimension à validité datée
 
-<text>Exemple pédagogique de périodes semi-ouvertes, sous réserve de la preuve de date d'effet :</text>
+> Exemple pédagogique de périodes semi-ouvertes, sous réserve de la preuve de date d'effet.
 
 | Version | Code INSEE | Début inclus | Fin exclue | Courante |
 |---|---|---|---|---|
