@@ -94,6 +94,7 @@ class TestPromotionsConcurrentesPostgres(unittest.TestCase):
         first_inserted = threading.Event()
         second_started = threading.Event()
         release_first = threading.Event()
+        first_result = {}
         second_result = {}
         second_pid = {}
 
@@ -114,9 +115,9 @@ class TestPromotionsConcurrentesPostgres(unittest.TestCase):
                 if not release_first.wait(15):
                     raise TimeoutError("La seconde connexion n'a pas démarré à temps")
                 conn.commit()
-            except Exception:
+            except Exception as exc:
                 conn.rollback()
-                raise
+                first_result["error"] = repr(exc)
             finally:
                 conn.close()
 
@@ -179,6 +180,7 @@ class TestPromotionsConcurrentesPostgres(unittest.TestCase):
             thread_b.join(10)
             self.assertFalse(thread_a.is_alive(), "La première transaction n'a pas terminé")
             self.assertFalse(thread_b.is_alive(), "La seconde transaction n'a pas terminé")
+            self.assertIsNone(first_result.get("error"), first_result.get("error"))
             self.assertEqual(second_result.get("sqlstate"), "23P01", second_result.get("message"))
         finally:
             release_first.set()
