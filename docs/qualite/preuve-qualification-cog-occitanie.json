@@ -1,0 +1,578 @@
+{
+  "code_sortie": 2,
+  "comparaison": {
+    "apparu": 1,
+    "attribut_modifie": 6,
+    "changements_departement": [],
+    "changements_libelle": [
+      "09088",
+      "30329",
+      "32365",
+      "34144",
+      "46172",
+      "46334"
+    ],
+    "communs": 4445,
+    "delta_par_dep": {
+      "09": -1,
+      "11": 0,
+      "12": 0,
+      "30": -1,
+      "31": 0,
+      "32": -3,
+      "34": -1,
+      "46": -1,
+      "48": 0,
+      "65": 0,
+      "66": 0,
+      "81": 0,
+      "82": 0
+    },
+    "detail": [
+      {
+        "COM": "09088",
+        "dep_2024": "09",
+        "dep_2025": "09",
+        "libelle_2024": "Caychax",
+        "libelle_2025": "Caychax-et-Senconac",
+        "statut": "attribut_modifie"
+      },
+      {
+        "COM": "09287",
+        "dep_2024": "09",
+        "dep_2025": "",
+        "libelle_2024": "Senconac",
+        "libelle_2025": "",
+        "statut": "disparu"
+      },
+      {
+        "COM": "12076",
+        "dep_2024": "12",
+        "dep_2025": "",
+        "libelle_2024": "Conques-en-Rouergue",
+        "libelle_2025": "",
+        "statut": "disparu"
+      },
+      {
+        "COM": "12218",
+        "dep_2024": "",
+        "dep_2025": "12",
+        "libelle_2024": "",
+        "libelle_2025": "Conques-en-Rouergue",
+        "statut": "apparu"
+      },
+      {
+        "COM": "30094",
+        "dep_2024": "30",
+        "dep_2025": "",
+        "libelle_2024": "Corb\u00e8s",
+        "libelle_2025": "",
+        "statut": "disparu"
+      },
+      {
+        "COM": "30329",
+        "dep_2024": "30",
+        "dep_2025": "30",
+        "libelle_2024": "Thoiras",
+        "libelle_2025": "Thoiras-Corb\u00e8s",
+        "statut": "attribut_modifie"
+      },
+      {
+        "COM": "32067",
+        "dep_2024": "32",
+        "dep_2025": "",
+        "libelle_2024": "Cabas-Loumass\u00e8s",
+        "libelle_2025": "",
+        "statut": "disparu"
+      },
+      {
+        "COM": "32260",
+        "dep_2024": "32",
+        "dep_2025": "",
+        "libelle_2024": "Monbardon",
+        "libelle_2025": "",
+        "statut": "disparu"
+      },
+      {
+        "COM": "32365",
+        "dep_2024": "32",
+        "dep_2025": "32",
+        "libelle_2024": "Saint-Blancard",
+        "libelle_2025": "Cap d'Astarac",
+        "statut": "attribut_modifie"
+      },
+      {
+        "COM": "32413",
+        "dep_2024": "32",
+        "dep_2025": "",
+        "libelle_2024": "Sarcos",
+        "libelle_2025": "",
+        "statut": "disparu"
+      },
+      {
+        "COM": "34093",
+        "dep_2024": "34",
+        "dep_2025": "",
+        "libelle_2024": "Dio-et-Valqui\u00e8res",
+        "libelle_2025": "",
+        "statut": "disparu"
+      },
+      {
+        "COM": "34144",
+        "dep_2024": "34",
+        "dep_2025": "34",
+        "libelle_2024": "Lunas",
+        "libelle_2025": "Lunas-les-Ch\u00e2teaux",
+        "statut": "attribut_modifie"
+      },
+      {
+        "COM": "46172",
+        "dep_2024": "46",
+        "dep_2025": "46",
+        "libelle_2024": "Lhospitalet",
+        "libelle_2025": "Pern-Lhospitalet",
+        "statut": "attribut_modifie"
+      },
+      {
+        "COM": "46217",
+        "dep_2024": "46",
+        "dep_2025": "",
+        "libelle_2024": "Pern",
+        "libelle_2025": "",
+        "statut": "disparu"
+      },
+      {
+        "COM": "46334",
+        "dep_2024": "46",
+        "dep_2025": "46",
+        "libelle_2024": "Le Vigan",
+        "libelle_2025": "Le Vigan-en-Quercy",
+        "statut": "attribut_modifie"
+      }
+    ],
+    "disparu": 8
+  },
+  "departements": 13,
+  "effectifs": {
+    "2024": {
+      "par_dep": {
+        "09": 326,
+        "11": 433,
+        "12": 285,
+        "30": 351,
+        "31": 586,
+        "32": 461,
+        "34": 342,
+        "46": 313,
+        "48": 152,
+        "65": 469,
+        "66": 226,
+        "81": 314,
+        "82": 195
+      },
+      "total": 4453
+    },
+    "2025": {
+      "par_dep": {
+        "09": 325,
+        "11": 433,
+        "12": 285,
+        "30": 350,
+        "31": 586,
+        "32": 458,
+        "34": 341,
+        "46": 312,
+        "48": 152,
+        "65": 469,
+        "66": 226,
+        "81": 314,
+        "82": 195
+      },
+      "total": 4446
+    }
+  },
+  "erreurs": [],
+  "jointures_bdiff": {
+    "2024_cog_2024": {
+      "absent": 0,
+      "ambigu": 0,
+      "anomalies": [],
+      "apres_diagnostic": 413,
+      "apres_jointure_externe_brute": 413,
+      "avant": 413,
+      "conflit_departement": 0,
+      "correspondance": 413
+    },
+    "2024_cog_2025": {
+      "absent": 3,
+      "ambigu": 0,
+      "anomalies": [
+        {
+          "code_source": "09287",
+          "departement": "09",
+          "statut": "absent"
+        },
+        {
+          "code_source": "34093",
+          "departement": "34",
+          "statut": "absent"
+        },
+        {
+          "code_source": "34093",
+          "departement": "34",
+          "statut": "absent"
+        }
+      ],
+      "apres_diagnostic": 413,
+      "apres_jointure_externe_brute": 413,
+      "avant": 413,
+      "conflit_departement": 0,
+      "correspondance": 410
+    },
+    "2025_cog_2025": {
+      "absent": 0,
+      "ambigu": 0,
+      "anomalies": [],
+      "apres_diagnostic": 472,
+      "apres_jointure_externe_brute": 472,
+      "avant": 472,
+      "conflit_departement": 0,
+      "correspondance": 472
+    },
+    "sha256_archives": {
+      "2024": "a4b7bf48dc032788746247f6f4878740b80f43da4b2a3a28c86024bf9259d6a2",
+      "2025": "393f8bc15f9c4c803310eefd94c86cad9b81e8a5bd08440a3f5f1403b5e3f282"
+    },
+    "sha256_manifeste": "0a8f865d5d41cb1923de419371eb7976a214d76b49c0e93f79e311401581d679",
+    "validite_a_date": "NON_VERIFIEE"
+  },
+  "manifeste_sha256": "f6b5c2a6b5469ebf78deb36bb180c2ae08598f1c60443dbb19295746df1e088d",
+  "mouvements": {
+    "cibles_plusieurs_a_un": 5,
+    "cles_date_mod_code_a_risque": 12,
+    "codes_com_vers_plusieurs_cibles_com": [],
+    "detail": [
+      {
+        "COM_AP": "09088",
+        "COM_AV": "09088",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Caychax-et-Senconac",
+        "LIBELLE_AV": "Caychax",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "09088",
+        "COM_AV": "09088",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Caychax",
+        "LIBELLE_AV": "Caychax",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "09088",
+        "COM_AV": "09287",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Caychax-et-Senconac",
+        "LIBELLE_AV": "Senconac",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "09287",
+        "COM_AV": "09287",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Senconac",
+        "LIBELLE_AV": "Senconac",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "30094",
+        "COM_AV": "30094",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Corb\u00e8s",
+        "LIBELLE_AV": "Corb\u00e8s",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "30329",
+        "COM_AV": "30094",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Thoiras-Corb\u00e8s",
+        "LIBELLE_AV": "Corb\u00e8s",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "30329",
+        "COM_AV": "30329",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Thoiras-Corb\u00e8s",
+        "LIBELLE_AV": "Thoiras",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "30329",
+        "COM_AV": "30329",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Thoiras",
+        "LIBELLE_AV": "Thoiras",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "32067",
+        "COM_AV": "32067",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Cabas-Loumass\u00e8s",
+        "LIBELLE_AV": "Cabas-Loumass\u00e8s",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "32365",
+        "COM_AV": "32067",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Cap d'Astarac",
+        "LIBELLE_AV": "Cabas-Loumass\u00e8s",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "32260",
+        "COM_AV": "32260",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Monbardon",
+        "LIBELLE_AV": "Monbardon",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "32365",
+        "COM_AV": "32260",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Cap d'Astarac",
+        "LIBELLE_AV": "Monbardon",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "32365",
+        "COM_AV": "32365",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Cap d'Astarac",
+        "LIBELLE_AV": "Saint-Blancard",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "32365",
+        "COM_AV": "32365",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Saint-Blancard",
+        "LIBELLE_AV": "Saint-Blancard",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "32365",
+        "COM_AV": "32413",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Cap d'Astarac",
+        "LIBELLE_AV": "Sarcos",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "32413",
+        "COM_AV": "32413",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Sarcos",
+        "LIBELLE_AV": "Sarcos",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "34093",
+        "COM_AV": "34093",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Dio-et-Valqui\u00e8res",
+        "LIBELLE_AV": "Dio-et-Valqui\u00e8res",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "34144",
+        "COM_AV": "34093",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Lunas-les-Ch\u00e2teaux",
+        "LIBELLE_AV": "Dio-et-Valqui\u00e8res",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "34144",
+        "COM_AV": "34144",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Lunas",
+        "LIBELLE_AV": "Lunas",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "34144",
+        "COM_AV": "34144",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Lunas-les-Ch\u00e2teaux",
+        "LIBELLE_AV": "Lunas",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "46172",
+        "COM_AV": "46172",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Pern-Lhospitalet",
+        "LIBELLE_AV": "Lhospitalet",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "46172",
+        "COM_AV": "46172",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Lhospitalet",
+        "LIBELLE_AV": "Lhospitalet",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "46172",
+        "COM_AV": "46217",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Pern-Lhospitalet",
+        "LIBELLE_AV": "Pern",
+        "MOD": "32",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "46217",
+        "COM_AV": "46217",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Pern",
+        "LIBELLE_AV": "Pern",
+        "MOD": "32",
+        "TYPECOM_AP": "COMD",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "46334",
+        "COM_AV": "46334",
+        "DATE_EFF": "2025-01-01",
+        "LIBELLE_AP": "Le Vigan-en-Quercy",
+        "LIBELLE_AV": "Le Vigan",
+        "MOD": "10",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      },
+      {
+        "COM_AP": "12218",
+        "COM_AV": "12076",
+        "DATE_EFF": "2024-03-04",
+        "LIBELLE_AP": "Conques-en-Rouergue",
+        "LIBELLE_AV": "Conques-en-Rouergue",
+        "MOD": "50",
+        "TYPECOM_AP": "COM",
+        "TYPECOM_AV": "COM"
+      }
+    ],
+    "ecarts_annuels_sans_relation_com": [],
+    "lignes_supplementaires_si_un_fait_par_cle": 12,
+    "max_correspondances_code_sans_type": 2,
+    "relations": 26,
+    "sources_un_a_plusieurs": 12,
+    "types": {
+      "COM\u2192COM": 14,
+      "COM\u2192COMD": 12
+    },
+    "un_a_un": 2
+  },
+  "originaux": {
+    "cog_ensemble_2025_csv.zip": {
+      "sha256_attendu": "89329a7fc6669e215f90d557b123a7eb83cb926cdb769946b1a9a8bf19bc12d9",
+      "sha256_calcule": null,
+      "statut": "NON_VERIFIE"
+    },
+    "v_commune_2024.csv": {
+      "sha256_attendu": "469acd3a616a09cce93d84ad6bde2cbe3ff4cefd813d66db8267affcc7984b7f",
+      "sha256_calcule": null,
+      "statut": "NON_VERIFIE"
+    },
+    "v_commune_2025.csv": {
+      "sha256_attendu": "3f8d2913fb0bdee1f72f54706854dc0cd626ed4089bd5761ec9292db0cb12e7e",
+      "sha256_calcule": null,
+      "statut": "NON_VERIFIE"
+    },
+    "v_departement_2025.csv": {
+      "sha256_attendu": "513900ca23edc682ef9b912d7bfc317129eac3a7d71ff19bc22b40ea4838e6eb",
+      "sha256_calcule": null,
+      "statut": "NON_VERIFIE"
+    },
+    "v_mvt_commune_2025.csv": {
+      "sha256_attendu": "731fca6b9d330b70d654c3c019f43048df376a90dcb93414641526adc21d8c84",
+      "sha256_calcule": null,
+      "statut": "NON_VERIFIE"
+    }
+  },
+  "script_sha256": "effa7600e918d9617e39bcf39ed7ac298d62039c2a535c6326315eec0f616314",
+  "sorties": {
+    "ecarts_communes_2024_2025.csv": {
+      "attendu": "6474bdee490923c89cde704a3b61b7f16ee994aecadfce4e5b365ef8c49489ff",
+      "sha256": "6474bdee490923c89cde704a3b61b7f16ee994aecadfce4e5b365ef8c49489ff"
+    },
+    "mouvements_communes_2024_2025.csv": {
+      "attendu": "ec43a909aa3a61bdf4405f1fe2595390b89e9a53ce6d655ea3a38b7760aa51f3",
+      "sha256": "ec43a909aa3a61bdf4405f1fe2595390b89e9a53ce6d655ea3a38b7760aa51f3"
+    },
+    "occitanie_communes_2024.csv": {
+      "attendu": "ffb503b7c783f4268ba46fe0e064493490986d6edb1407cec02030ce24bbe6e3",
+      "sha256": "ffb503b7c783f4268ba46fe0e064493490986d6edb1407cec02030ce24bbe6e3"
+    },
+    "occitanie_communes_2025.csv": {
+      "attendu": "65b1e52415d250cb5e5ffbe33edbf63b88173d2bd2b6af1e654021718105c06d",
+      "sha256": "65b1e52415d250cb5e5ffbe33edbf63b88173d2bd2b6af1e654021718105c06d"
+    },
+    "occitanie_departements_2025.csv": {
+      "attendu": "51a99b758b11e06aad4c5ae4772d157aafb12d7f267558d7ff62892a4289a3e2",
+      "sha256": "51a99b758b11e06aad4c5ae4772d157aafb12d7f267558d7ff62892a4289a3e2"
+    }
+  },
+  "statut": "INCOMPLET"
+}
