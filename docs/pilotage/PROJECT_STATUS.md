@@ -1,4 +1,16 @@
-# État du projet — instantané du 04/12/2026
+# État du projet — actualisation du 06/12/2026
+
+Main audité : `828f68c7660e9f1799eb014f1f031ebf865c8ef6` (#53 intégré, revue Maeva favorable et Chantal favorable, sept blobs conservés, CI verte). #32 fermée sans fusion, trois blobs via #33. #54/#55 ouvertes ; #56 exposition candidate ; #58 brouillon. Le relevé du 04/12 ci-dessous est historique pour les statuts de PR. Les bases et SHA historiques restent inchangés.
+
+## État courant — 06/12
+
+- #44 `9fb44c80ca8005c9e478a88e428ed10980d101fa` : CI 4/4 verte ([unitaires](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47295301816), [PostgreSQL PR](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47295301862), [push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47295296156)). Upgrade 014→018 et concurrence sur fixtures/base dédiée réussis ; recette réelle commune #50 toujours bloquante. #44 synchronisée historiquement avec `3bf1a7e`, pas encore avec le nouveau main.
+- #50 `ac743cea` : cinq artefacts, attestations et vérification DW au rejeu à corriger. MDF 9 646 sur base neuve isolée, pas recette commune. #52 : rattrapage sur base jetable préchargée MDF 2025–2026 rapporté par Chantal dans sa revue #54 ; aucune exécution sur base partagée démontrée.
+- #55 : inventaire favorable avec réserve de droits sur oracle historique repris dans #44 ; aucune clôture #3. #32 dépendance de reproductibilité ouverte.
+- #58 `15d5b1d` : CI 3 workflows verts, V0.1.5 à recetter sur navigateur, B1 forestier non exécuté sur données réelles ; #56 `6442c43` candidat. Démonstrateur isolé, sans KPI incendie ni fusion. La livraison pédagogique prime.
+- Sprint collectif proposé : ETL-CLOSURE-01, DW-CLOSURE-01, SRC-CLOSURE-01, QUA-CLOSURE-01, PIL-CLOSURE-01. Ludovic et Chantal mobilisés selon coordination ; démarrage des autres à confirmer. Aucune fin de mission attestée.
+
+## Relevé historique du 04/12/2026
 
 Base auditée : `3bf1a7e5cdded0be0d9e97790f753fe5701caafb`. 27 PR avant publication de ce lot : 15 fusionnées (14 vers main, #29 vers la branche historique), 12 ouvertes ; 26 tickets métier, 23 ouverts et 3 fermés. Les SHA et statuts sont un instantané, pas une promesse de résultat. Consulter les [PR](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pulls) et [tickets](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues) en direct.
 
@@ -45,7 +57,7 @@ Base auditée : `3bf1a7e5cdded0be0d9e97790f753fe5701caafb`. 27 PR avant publicat
 
 Q1 : effectifs historiques conditionnels, ratio forestier non qualifié. Q2 : bloqué par BDIFF et MDF-10. Q3 : mécanisme SQL et compteurs météo qualifiés sur candidat sous hypothèse, pas doctrine SDIS. Q4 : descriptif sur périodes comparables, pas cinq ans/national qualifiés. Q5/Q6 : données SDIS manquantes, pas de délais, simultanéité ni dimensionnement inventés.
 
-Priorité : corriger #44/#50, qualifier #46, exécuter recette commune sur SHA figés (MDF + COG), vérifier rollback/rejeu, publier preuves, intégrer les lots, tester dashboard et préparer soutenance. BDIFF hors main tant que les droits et la provenance ne sont pas établis. Le 9 décembre : étoile historisée et testée ; le 11 : entrepôt et soutenance. Pas de GO livraison au relevé.
+Priorité actuelle : corriger #50 en coordination avec #44, qualifier #46, exécuter recette commune sur SHA figés (MDF + COG), vérifier rollback/rejeu, publier preuves, intégrer les lots, tester dashboard et préparer soutenance. BDIFF hors main tant que les droits et la provenance ne sont pas établis. Le 9 décembre : étoile historisée et testée ; le 11 : entrepôt et soutenance. Pas de GO livraison au relevé.
 
 ## Missions et responsabilités
 
@@ -58,6 +70,75 @@ Priorité : corriger #44/#50, qualifier #46, exécuter recette commune sur SHA f
 | Steve | PIL-FINAL-01 | Arbitrages #31/#47 et #46/#51 publiés ; consolidation, réconciliation #3/#32, Trello/tickets, soutenance |
 
 Missions transmises par la coordination ; aucune attestation de fin de mission ni mise à jour Trello implicite. Onboarding #19/#20/#23/#24 encore ouverts ; #21/#22/#25 fermés. Contributions identifiables pour les cinq membres ; #11 reste ouvert.
+
+## Apports techniques de Ludovic — reproduction de l’addendum #44 au SHA `9fb44c8`
+
+Les passages ci-dessous sont conservés comme historique de la branche candidate ; les expressions « courant » et « 0 commit derrière » se rapportent aux SHA cités, non à main du 06/12. Le constat actuel ci-dessus prévaut. Les chemins cités sont ceux de #44, non des fichiers déjà intégrés. L’oracle historique contenant des colonnes dérivées BDIFF reste soumis à qualification des droits ou réduction aux seuls champs météo nécessaires.
+
+# Addendum DW-FINAL-02 — stabilisation et livraison
+
+## Synchronisation de la PR #44
+
+- PR #44 synchronisée avec le `main` qui contient les apports #42 et #52, via un commit de merge à deux parents sur la branche `feat/39-entrepot-postgresql`. Aucun push sur `main`, aucun force push.
+- Main au moment de la synchronisation : `3bf1a7e5cdded0be0d9e97790f753fe5701caafb` ; la branche PR est à jour par rapport à ce commit.
+- La PR #44 reste ouverte et en brouillon. Aucune fusion n'est demandée avant la recette conjointe.
+
+## Anomalies corrigées et tests ajoutés
+
+- Migration additive **018** : scellement des identités OLD et NEW lors d'un UPDATE ; exception SCD2 limitée à la fermeture de l'observation COG 2024 au 1er janvier 2025 et à deux colonnes seulement.
+- `tests/sql/test_dw_final.sql` vérifie qu'un UPDATE depuis une identité réconciliée vers une identité non réconciliée est refusé, et réciproquement.
+- `tests/sql/test_warehouse.sql` vérifie qu'un GUC SCD2 ne permet ni modification de payload ni fermeture 2025→2026 ; il vérifie aussi le rollback d'un remplacement invalide de référence de même scope.
+- `tests/test_postgres_concurrency.py` : test de deux connexions PostgreSQL avec observation d'une attente sur le verrou advisory.
+- `scripts/db/test-upgrade-014-018.sh` : test de montée 014→018 sur base isolée déjà alimentée (staging, fait, journal réconcilié, couverture et référence).
+- CI PostgreSQL étendue pour exécuter l'upgrade et la concurrence sur le service PostgreSQL 16.
+
+## Preuves indépendantes Q3 / MDF
+
+- La matrice QUA-FINAL-01 #42 rapporte 84/84 comparaisons Q3 météo 2025 concordantes.
+- La reprise MDF #52 rapporte 1 560 lignes source en 2024, 1 560 en 2025, 1 703 en 2026 ; 3 120, 3 120 et 3 406 faits, soit 9 646 faits et zéro insertion au rejeu.
+- La même preuve rapporte 168 clés historiques Q3 concordantes en 2024–2025 et 84 clés 2026 présentes en SQL. Le nouveau comparateur `scripts/recette/comparer_q3_2024_2026.py` vérifie les 168 compteurs contre le CSV historique et qualifie les 84 clés 2026 sans inventer d'oracle historique 2026.
+- Dans l'essai MDF sans BDIFF, les 252 combinaisons ont zéro jour BDIFF couvert ; Q2 et les ventilations feu Q3 restent NULL. Q3 météo reste calculable.
+
+## Référentiel #52 — limite sémantique
+
+Les 13 codes REG=76 sont étayés par l'article 1 réglementaire et les CSV COG 2024–2026. Les bornes des JSON #52 sont explicitement des fenêtres techniques MDF, pas des dates de création/suppression ou une validité juridique universelle. Elles ne doivent pas être transposées telles quelles à la dimension départementale utilisée aussi par BDIFF. Les périodes observées propres à chaque extraction restent portées par `dw.f_source_coverage` ; la validité juridique à date doit être prouvée séparément.
+
+## Convergence avec Stéphane — blocage restant
+
+- **MDF** : #52 démontre le chargement 2024–2026 et le rejeu sur une base jetable neuve avec un référentiel candidat. L'intégration sur une base déjà alimentée et la qualification conjointe du contrat départemental restent à faire.
+- **COG** : la revue indépendante #42 reproduit le refus du chargeur #50 par le contrat 015 : le CSV départements et le CSV écarts n'ont pas d'extraction/cible/journal. La PR #50 doit créer les deux identités d'attestation et vérifier les cibles DW au chemin `DEJA_APPLIQUE`. Le lot réel complet reste FAIL tant que cette correction n'est pas testée sur une base commune.
+- **Q3** : les 168 compteurs historiques sont rapportés concordants ; les 84 combinaisons 2026 sont présentes mais sans référence historique 2026.
+- **Q2 / intersections** : aucun Q2 définitif ; BDIFF n'est pas promu dans la preuve MDF. Les 413/472 événements et 159/208 intersections restent à réconcilier sur des données BDIFF autorisées, avec MDF-10 confirmé.
+
+## Livrables pédagogiques
+
+- `docs/modelisation/schema-conceptuel-final.md` — schéma conceptuel.
+- `docs/entrepot/schema-etoile.mmd` et `schema-etoile.md` — diagramme étoile source/export.
+- `docs/entrepot/schema-physique-final.md` et `dictionnaire-v0.md` — modèle physique et grains.
+- `docs/entrepot/exemple-scd2-conques.md` — illustration SCD2 avec réserve sur les bornes synthétiques.
+- `docs/kpi/definitions-q2-q3.md` — formules, dénominateurs et limites.
+- `docs/resultats/qualification-q3-2024-2026.md` — qualification des 252 clés Q3.
+
+**Décision : PR #44 reste en brouillon. Aucune fusion. Aucun KPI Q2 définitif sans couverture BDIFF qualifiée.**
+
+
+### Oracle Q3 historique archivé
+
+Le CSV historique 2024–2025 du commit `479e5d91296a5994eaed304678504cdc05fb3a17` est maintenant conservé dans `docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv` (blob source `53b669018a5ee9c5737a3a53449c602982046b13`) avec son manifeste. Le comparateur utilise les colonnes Q3 uniquement. L'export SQL brut de la recette MDF #52 n'étant pas archivé, les 168 concordances sont rapportées par #52 mais le nouveau comparateur n'a pas encore été exécuté sur cet export ; il attend le fichier de sortie SQL complet. Les 84 clés 2026 sont rapportées présentes en SQL, sans oracle historique 2026.
+
+
+### Preuve CI DW-FINAL-02 — head `9ff9ffd2297e6a2636cf210ab2b4043fb1833c5a`
+
+- **4/4 contrôles verts** : [unit tests Ubuntu + Windows](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47294362126), [PostgreSQL 16 pull_request](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47294362158), [PostgreSQL 16 push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47294353733).
+- La montée **014→018** a réussi sur une base PostgreSQL 16 dédiée déjà alimentée ; le fait, le staging, le journal RECONCILED, la couverture et la référence sont restés visibles après upgrade.
+- Le test de promotions concurrentes sur **deux connexions** a réussi : la seconde session a été observée en attente du verrou advisory, puis sa promotion chevauchante a été rejetée (SQLSTATE 23P01).
+- Le remplacement atomique de référence et le rollback d'une tentative invalide sont testés dans la suite SQL. Le scellement OLD et NEW et les limites SCD2 sont testés dans les deux suites SQL.
+- PR #44 reste ouverte, en brouillon, mergeable et à 0 commit derrière main. Aucune fusion n'a été effectuée.
+
+### Point Q3 — oracle historique
+
+Le CSV historique 2024–2025 est archivé dans `docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv`, avec le manifeste. Le comparateur `scripts/recette/comparer_q3_2024_2026.py` est testé unitairement. L'export SQL brut de la recette MDF #52 n'a pas été archivé : les 168 concordances sont rapportées par #52, mais le nouveau comparateur n'a pas encore été exécuté contre cet export. Les 84 clés 2026 sont rapportées présentes en SQL, sans référence historique 2026.
+
 
 ## Historique conservé
 

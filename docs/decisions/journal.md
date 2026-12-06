@@ -86,3 +86,16 @@ Responsable : Steve Landry NONO ; rédaction assistée par ChatGPT. Les entrées
 | 04/12 | Périmètre final | Priorité MDF/COG, Q3 conditionnel, Q1 pilote IGN, Q2/Q5/Q6 bloqués si prérequis absents | Proposition de pilotage ; aucune donnée fictive |
 
 Le statut de cette consolidation reste soumis à revue indépendante. Les échéances internes sont des objectifs, pas des engagements de résultat. Aucun ticket métier n'est clôturé par ce document.
+
+## 6 décembre 2026 — PIL-REV-02 / sprint final
+
+| Objet | Constat et décision de coordination |
+|---|---|
+| Main | `828f68c7660e9f1799eb014f1f031ebf865c8ef6` : #53 intégré, sept blobs conservés, revues Maeva et Chantal favorables ; CI verte. |
+| DW | Échec `d38dede` conservé comme historique ; #44 `9fb44c80ca8005c9e478a88e428ed10980d101fa` CI 4/4 verte, upgrade/concurrence sur fixtures et base dédiée ; recette réelle #50 non qualifiée. |
+| MDF #52 | Revue Chantal #54 : rattrapage sur base jetable préchargée 2025–2026 ; pas de preuve sur base partagée. |
+| Historique | #32 fermée sans fusion, trois blobs via #33 ; #55 réserve oracle #44 dérivé BDIFF, droits ou projection météo à qualifier. #3 reste ouverte. |
+| Produit | #58 `15d5b1d` CI verte, recette V0.1.5 et contrat B1 réel non démontrés ; #56 candidate. GO développement isolé, NO GO fusion et KPI incendie. Extensions non bloquantes. |
+| Sprint | Priorité pédagogique 9/11 décembre ; responsabilités individuelles conservées, renfort séparé si nécessaire, revue indépendante. Planning interne proposé, pas de validation collective présumée. |
+
+Rédaction assistée par ChatGPT ; aucune clôture métier ni GO de livraison.

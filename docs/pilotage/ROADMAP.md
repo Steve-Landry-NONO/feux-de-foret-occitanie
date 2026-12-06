@@ -1,4 +1,22 @@
-# Roadmap — trajectoire interne du 04/12/2026
+# Roadmap — actualisation du 06/12/2026
+
+## Sprint final proposé (à confirmer collectivement)
+
+| Date | Sortie attendue | Responsables |
+|---|---|---|
+| 07/12 | #54/#55 révisées ; correction #50 et convergence #44 ; arbitrages sources | Steve, Stéphane, Ludovic, Maeva |
+| 08/12 | Recette commune MDF/COG 001–018, cinq journaux, rejeu et rollback ; revue indépendante | Chantal + équipe |
+| 09/12 | Étoile historisée et testée — jalon officiel | Tous |
+| 10/12 | Gel, démonstration reproductible, dossier et répétition | Tous |
+| 11/12 | Entrepôt final et soutenance — jalon officiel | Tous |
+
+#44 CI 018 verte sur `9fb44c8` ; #53 intégré. La recette commune reste bloquée par #50. MDF 9 646 est une preuve isolée sur base neuve, non une preuve conjointe. BDIFF/MDF-10 conditionnent Q2 ; ne pas inventer de résultats. Coordination : renfort sur branche séparée si nécessaire, sans écraser les branches des responsables.
+
+## Trajectoire produit parallèle — Vigie Feux AI
+
+#58 reste brouillon : stabilisation V0.1.5 et recette locale, GEO-V02 B1 contrat forestier puis B2 choroplèthe/B3 fiche territoriale ; GEO-V03 relief après stabilisation ; vent/satellite, Decision Center, Scenario Lab et AI Copilot ultérieurs. Source #56 candidate. Aucun impact sur DW ou chargeurs. Extensions facultatives, gel avant soutenance ; aucun GO produit sur seule CI.
+
+## Relevé historique du 04/12/2026
 
 Les dates du 9 et du 11 décembre sont les échéances pédagogiques ; les autres sont des objectifs internes proposés par la coordination, à ajuster aux preuves. Voir [état](PROJECT_STATUS.md) et [risques](RISQUES.md).
 
