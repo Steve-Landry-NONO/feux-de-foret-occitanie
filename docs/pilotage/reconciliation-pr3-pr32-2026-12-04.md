@@ -101,3 +101,14 @@ Fermée administrativement sans fusion le 04/12 : les trois blobs sont déjà pr
 5. Conserver la branche historique et le SHA, publier bilan des lots, obtenir revue indépendante. #3 reste ouverte. #12/#37 et tickets métier restent ouverts.
 
 L'inventaire ne rétablit pas les liens historiques cassés et ne rend pas le notebook reproductible sur main seul. Le chantier #45 conserve son rôle de vérificateur de lots ; cette matrice ne prétend pas remplacer son code.
+
+
+## Addendum PIL-REV-03 — 6 décembre 2026
+
+Main de référence actualisé : `828f68c7660e9f1799eb014f1f031ebf865c8ef6` (#53 intégré). L’inventaire des 71 chemins reste le relevé historique de #3 `5180426` contre `3bf1a7e` ; ne pas présenter cette comparaison comme un nouvel inventaire exécuté. La revue indépendante de Chantal confirme 71/71 chemins et les trois blobs de #32, sans écart bloquant dans l’inventaire. La porte de droits s’applique aussi aux preuves dérivées.
+
+### Oracle historique repris dans #44
+
+Au SHA candidat `9fb44c80ca8005c9e478a88e428ed10980d101fa`, `docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv` reprend le blob historique `53b669018a5ee9c5737a3a53449c602982046b13` selon l’addendum DW-FINAL-02. Le comparateur Q3 utilise uniquement les compteurs météo, mais le CSV contient aussi des colonnes dérivées de feux et de couverture Q2. **Statut : réservé pour publication tant que les droits ne sont pas établis.** Avant intégration de #44, Ludovic avec Maeva et Chantal doit documenter l’autorisation des colonnes dérivées ou produire un oracle limité aux champs météo nécessaires, avec manifeste et tests adaptés. Conserver la référence historique, sans copier les données réservées dans ce lot. L’export SQL brut de la recette MDF reste à obtenir pour réexécuter le comparateur.
+
+#32 demeure fermée sans fusion, reproductibilité et remise à vérifier. #3 reste ouverte ; #12/#37 et tickets métier ne sont pas clôturés par cet inventaire. #54 actualisée séparément. Assistance ChatGPT déclarée ; nouvelle revue indépendante requise sur le SHA publié.
