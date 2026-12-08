@@ -121,7 +121,7 @@ BEGIN
         RAISE EXCEPTION '020 n''a pas qualifié et conservé le journal FAILED historique';
     END IF;
 
-    FOREACH v_code IN ARRAY ARRAY[NULL::TEXT, '', '   ']
+    FOREACH v_code IN ARRAY ARRAY[NULL::TEXT, '', '   ', E' \\t\\n ']
     LOOP
         v_rejected := FALSE;
         BEGIN
@@ -168,7 +168,16 @@ BEGIN
     IF EXISTS (
         SELECT 1 FROM infra.load_journal
          WHERE status = 'FAILED'
-           AND NULLIF(BTRIM(error_code), '') IS NULL
+           AND NULLIF(regexp_replace(error_code, '^[[:space:]]+|[[:space:]]+
+    ) THEN
+        RAISE EXCEPTION 'Un journal FAILED invalide subsiste après migration 020';
+    END IF;
+END;
+$$;
+SQL
+
+echo "Upgrade 019 -> 020 réussi : legacy FAILED conservé/qualifié, codes invalides refusés sans écriture, répétition et reprise valides."
+, '', 'g'), '') IS NULL
     ) THEN
         RAISE EXCEPTION 'Un journal FAILED invalide subsiste après migration 020';
     END IF;
