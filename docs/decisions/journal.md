@@ -99,3 +99,16 @@ Le statut de cette consolidation reste soumis à revue indépendante. Les éché
 | Sprint | Priorité pédagogique 9/11 décembre ; responsabilités individuelles conservées, renfort séparé si nécessaire, revue indépendante. Planning interne proposé, pas de validation collective présumée. |
 
 Rédaction assistée par ChatGPT ; aucune clôture métier ni GO de livraison.
+
+## 8 décembre 2026 — PIL-INTEG-02
+
+| Objet | Décision et preuve |
+|---|---|
+| Historique #55 | Fusion `d374c8435cebf300798ced82046dcd64f874036b`, approbation Maeva et avis favorable Chantal, CI verte. Matrice seule, #3 ouverte. |
+| Sources #59 | Fusion `a384f678f38d1487f19fa9b10ce5e8ceca82865b`, revue coordination et avis qualité #61 ; oracle météo seul 168 clés, attribution, manifeste et MDF-10. BDIFF et agrégats réservés. |
+| Recette #61 | PASS G2/G3 sur 001–018 aux SHA figés ; preuves 292 tests, cinq artefacts, 9 646 faits, rejeu et rollback. Réserve de diffusion ciblée publiée avant fusion. |
+| DW-ACCEL-02 | #62 additive 019 : intégrité des métadonnées, tests et remplacement oracle mixte ; requalification indépendante. Démonstration isolée, compte superutilisateur non sécurisé pour exposition. |
+| Intégration DW | Ne pas rendre les anciens blobs réservés atteignables depuis main ; arbre final nettoyé avec parent main seul, contrôle du diff et des objets ; préserver attribution des auteurs et historique sur branches d'origine. |
+| Livraison #60 | Procédure corrigée par Steve après revue Chantal : registre via migrate.sh sur base de démo, nouvelle répétition attendue. |
+
+Rédaction assistée par ChatGPT ; aucun GO final. L'avis Chantal #53 était un commentaire favorable, non une approbation GitHub.

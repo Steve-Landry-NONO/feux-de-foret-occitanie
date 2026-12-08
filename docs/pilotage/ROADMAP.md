@@ -1,4 +1,19 @@
-# Roadmap — actualisation du 06/12/2026
+# Roadmap — actualisation du 08/12/2026
+
+## Plan de convergence courant — objectifs internes
+
+| Étape | Sortie attendue | Responsables |
+|---|---|---|
+| 08/12 | #55/#59 intégrées ; #61 réserve documentaire à lever ; #54 actualisée ; #60 corrigée | Steve, Maeva, Chantal |
+| 08/12 | Recette 019 et compatibilité chargeurs, oracle météo, attribution #46 | Ludovic, Stéphane, Chantal, Maeva |
+| 08–09/12 | Candidat nettoyé à parent main, réconciliation des trois documents communs, contrôle des blobs et recette finale | Tous |
+| 09/12 | Étoile historisée et testée — jalon officiel | Tous |
+| 10/12 | Gel, répétition, support et contrôle des preuves | Tous |
+| 11/12 | Entrepôt final et soutenance — jalon officiel | Tous |
+
+Recette indépendante 001–018 réussie selon #61 ; requalification 019 nécessaire. #59 oracle météo intégré ; Q2 réel et BDIFF réservés, MDF-10 ouvert. #58 facultative. Pas de date/heure de remise inventée ; confirmer modalités enseignants. Les échéances internes sont des objectifs.
+
+## Relevé historique du 06/12/2026
 
 ## Sprint final proposé (à confirmer collectivement)
 

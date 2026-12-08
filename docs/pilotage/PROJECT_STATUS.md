@@ -1,8 +1,21 @@
-# État du projet — actualisation du 06/12/2026
+# État du projet — actualisation du 08/12/2026
+
+Main de référence : `a384f678f38d1487f19fa9b10ce5e8ceca82865b` (#55 et #59 intégrées). Relevé du 06/12 et addendum DW-FINAL-02 conservés ci-dessous à titre historique.
+
+## État courant — 08/12
+
+- #55 fusionnée `d374c843` ; matrice seule. #59 fusionnée `a384f678` ; oracle météo seul et manifeste autorisés sous conditions, 168 clés, réserve MDF-10 maintenue. Aucun lot BDIFF réservé intégré. #3 reste ouverte.
+- #50 `68afdd052d2e56a95f0dd063fce5088acd627adb` : CI PostgreSQL 48040462928 verte. #61 `c6513681` rapporte une recette indépendante de #44 `a8ad241e`, #50 `68afdd0`, #46 `a762e027`, main historique `828f68c`, #52 `ff34e91` : 292 tests sans omission, cinq artefacts COG, 4 453/4 446 communes, 26 mouvements, deux attestations, huit journaux, 9 646 faits MDF, rejeu sans écriture, rollback et reprise. PASS G2/G3 sur 001–018 et scénarios testés. #61 reste candidate : réserve de diffusion ciblée sur les effectifs historiques BDIFF, revue de coordination publiée. Q3 météo 168 clés concordantes, 84 clés 2026 sans oracle ; Q2 et ventilation feu NULL hors couverture.
+- #62 `5fe135e6e77460f7df02c80802a86b642b25abfe` : migration additive 019, remplacement du CSV et manifeste mixtes, schéma strict du comparateur ; CI PostgreSQL verte sur SHA fonctionnel `8d6e4fd` (48049376572), unitaires du dernier SHA 48049565840. Recette ciblée Chantal et compatibilité Stéphane attendues. Réserve : superutilisateur Docker ; pas de frontière de sécurité contre administrateur. Ne pas fusionner l'ascendance #44/#62 : arbre nettoyé, commit parent main seulement, contrôle des objets atteignables et des fichiers dérivés réservés, puis recette finale.
+- #46 `a762e027` : avis Maeva favorable sous conditions, libellé de statut à corriger. #56 `6442c43` : exposition pilote autorisée sous conditions (attribution, millésimes 2022/2025, limites géométriques), pas de risque incendie. BDIFF réservé, MDF-10 non qualifié, Q5/Q6 hors calcul réel.
+- #60 `dfb53b431063d5422fd5127addc423911504e62b` : dossier de livraison corrigé après contrôle Chantal, migrate.sh obligatoire sur base de démo ; nouvelle répétition et revue attendues.
+- #54 : avis favorable de Chantal sur le relevé du 06/12 ; réconciliation finale README, PROJECT_STATUS, journal avec Ludovic lors de l'intégration technique. Aucun GO final ni remise confirmée. #58 facultative, développement suspendu au profit du socle pédagogique.
+
+## Relevé historique du 06/12/2026
 
 Main audité : `828f68c7660e9f1799eb014f1f031ebf865c8ef6` (#53 intégré, revue Maeva favorable et Chantal favorable, sept blobs conservés, CI verte). #32 fermée sans fusion, trois blobs via #33. #54/#55 ouvertes ; #56 exposition candidate ; #58 brouillon. Le relevé du 04/12 ci-dessous est historique pour les statuts de PR. Les bases et SHA historiques restent inchangés.
 
-## État courant — 06/12
+## État au relevé — 06/12 (historique)
 
 - #44 `9fb44c80ca8005c9e478a88e428ed10980d101fa` : CI 4/4 verte ([unitaires](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47295301816), [PostgreSQL PR](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47295301862), [push](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/47295296156)). Upgrade 014→018 et concurrence sur fixtures/base dédiée réussis ; recette réelle commune #50 toujours bloquante. #44 synchronisée historiquement avec `3bf1a7e`, pas encore avec le nouveau main.
 - #50 `ac743cea` : cinq artefacts, attestations et vérification DW au rejeu à corriger. MDF 9 646 sur base neuve isolée, pas recette commune. #52 : rattrapage sur base jetable préchargée MDF 2025–2026 rapporté par Chantal dans sa revue #54 ; aucune exécution sur base partagée démontrée.
