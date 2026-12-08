@@ -41,7 +41,7 @@ for file in database/migrations/*.sql; do
   psql "$UPGRADE_URL" -v ON_ERROR_STOP=1 \
     -v migration_version="$version" -v migration_checksum="$checksum" <<SQL
 BEGIN;
-\\i $file
+\i $file
 INSERT INTO infra.schema_migrations(version, checksum)
 VALUES (:'migration_version', :'migration_checksum');
 COMMIT;
@@ -52,7 +52,7 @@ done
 psql "$UPGRADE_URL" -v ON_ERROR_STOP=1 <<'SQL'
 INSERT INTO dw.dim_source(source_code, source_name)
 VALUES ('DW_CLOSURE_03_UPGRADE', 'Fixture upgrade 019 vers 020')
-RETURNING source_sk \\gset
+RETURNING source_sk \gset
 
 INSERT INTO dw.dim_extraction
     (source_sk, source_year, scope_hash, file_sha256, source_uri,
@@ -61,7 +61,7 @@ VALUES
     (:source_sk, 2025, repeat('1',64), repeat('2',64),
      'fixture://upgrade-019-020/legacy-failed', now(),
      'upgrade-019', 'complete', 'not_applicable')
-RETURNING extraction_sk \\gset
+RETURNING extraction_sk \gset
 
 SELECT infra.record_load_failure(
     :extraction_sk, 'dw.f_prevision_danger', repeat('a',64),
@@ -89,7 +89,7 @@ psql "$UPGRADE_URL" -v ON_ERROR_STOP=1 \
   -v migration_version="020_coherer_code_erreur_failed.sql" \
   -v migration_checksum="$checksum" <<'SQL'
 BEGIN;
-\\i database/migrations/020_coherer_code_erreur_failed.sql
+\i database/migrations/020_coherer_code_erreur_failed.sql
 INSERT INTO infra.schema_migrations(version, checksum)
 VALUES (:'migration_version', :'migration_checksum');
 COMMIT;
