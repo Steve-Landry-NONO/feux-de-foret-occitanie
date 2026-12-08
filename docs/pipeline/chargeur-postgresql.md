@@ -155,3 +155,23 @@ Tests : Linux et Python 3.12 (conteneur local), **292 tests, OK, aucun ignoré**
 Cas couverts : dérive du DW détectée au rejeu (commune, période d'observation, mouvement, attestation, journal ; niveau, fait, rattachement, couverture météo), rollback après panne sur la dernière attestation, second lot COG ou fichier corrigé refusé avec conservation du lot appliqué, conflit de contenu météo.
 
 La CI (`chargeurs-postgresql.yml`) exécute ces deux commandes et échoue si un test est ignoré. Tant que `database/migrations` et les archives ne sont pas dans la branche testée, elle les prend aux révisions figées ci-dessus : **après une évolution de #44 ou #46, il faut mettre ces SHA à jour**.
+
+## 8. Compatibilité avec la migration 019 (ETL-ACCEL-02, 08/12/2026)
+
+Chargeurs au commit `68afdd0`, **sans modification de code** ; migrations au commit `5fe135e` (PR #62). La 019 est le seul changement SQL depuis `9fb44c8`. La révision figée de la CI reste `9fb44c8` : elle sera avancée au SHA de l'entrepôt qui corrigera le contrôle 019-05 (journal `FAILED` accepté avec un code d'erreur vide à sa création). Les chargeurs n'envoient pas de code vide.
+
+| Contrôle (base locale jetable, données réelles) | Résultat |
+|---|---|
+| Suite complète, Linux et Python 3.12 | 292 tests, OK, aucun ignoré |
+| Chargement conjoint et rejeu | mêmes comptes qu'au §7, rejeu sans écriture |
+| Deux pannes successives après écriture de la première cible COG, puis reprise | rollback complet, 5 journaux `FAILED` puis `RECONCILED`, lot `APPLIED` |
+| Deux pannes successives sur l'archive météo 2026, puis reprise | 2024 et 2025 conservées, aucun fait 2026 partiel, puis 3 références |
+| Base alimentée en 001–018, puis 019, puis rejeu | contenu inchangé, `DEJA_APPLIQUE` et `DEJA_CHARGE` ×3 |
+| `record_load_failure` sur un journal `RECONCILED` | accepté sans effet |
+| 15 modifications ou suppressions directes après réconciliation (données, journaux, lot, extractions) | toutes refusées (`23514`) |
+
+La 019 ferme l'écart constaté sur 001–018 : repasser un journal à `FAILED` permettait de modifier les données réconciliées.
+
+**Intégration.** Assemblage simulé de `main` (`828f68c`), #46, #43, #49, #50 par commits de fusion, puis de l'entrepôt `5fe135e` : aucun conflit, 296 tests sans test ignoré, chargement conjoint conforme. En fusions « squash » successives, #49 puis #50 entrent en conflit sur `docs/pipeline/`. Le test de concurrence de l'entrepôt étant ignoré sans `DATABASE_URL`, la CI des chargeurs lui fournit désormais une base migrée dédiée.
+
+**Réserves.** La reprise d'un lot COG resté `FAILED` en base n'est pas exercée : le chargeur annule le lot avec la transaction et ne journalise que les échecs par cible. Concurrence entre deux chargeurs non testée. Les protections ne valent pas contre le propriétaire ou un superutilisateur de la base (réserve de la PR #62).
