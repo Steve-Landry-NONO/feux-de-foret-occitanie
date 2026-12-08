@@ -491,6 +491,7 @@ END;
 $$;
 
 
+
 -- DW-CLOSURE-03 / 019-05 — aucun FAILED ne peut naître avec un code NULL/blanc.
 BEGIN;
 DO $$
@@ -516,7 +517,7 @@ BEGIN
     RETURNING extraction_sk INTO v_extraction;
 
     -- Premier appel : NULL, chaîne vide et espaces seuls doivent échouer
-    -- avant l'INSERT, sur trois identités/cibles distinctes.
+    -- avant l'INSERT, sur trois cibles distinctes.
     FOREACH v_code IN ARRAY ARRAY[NULL::TEXT, '', '   ']
     LOOP
         v_target := CASE
@@ -549,7 +550,7 @@ BEGIN
     BEGIN
         PERFORM infra.record_load_failure(
             v_extraction, 'dw.f_prevision_danger', repeat('a',64),
-            'dw-closure-03', 0, E' \\t\\n ', 'tab/newline only'
+            'dw-closure-03', 0, E' \t\n ', 'tab/newline only'
         );
     EXCEPTION WHEN check_violation THEN
         v_rejected := TRUE;
@@ -657,14 +658,7 @@ BEGIN
         SELECT 1 FROM infra.load_journal
          WHERE extraction_sk = v_extraction
            AND status = 'FAILED'
-           AND NULLIF(regexp_replace(error_code, '^[[:space:]]+|[[:space:]]+
-    ) THEN
-        RAISE EXCEPTION 'Un journal FAILED invalide subsiste après les scénarios';
-    END IF;
-END;
-$$;
-ROLLBACK;
-, '', 'g'), '') IS NULL
+           AND NULLIF(regexp_replace(error_code, '^[[:space:]]+|[[:space:]]+$', '', 'g'), '') IS NULL
     ) THEN
         RAISE EXCEPTION 'Un journal FAILED invalide subsiste après les scénarios';
     END IF;
