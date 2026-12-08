@@ -455,7 +455,115 @@ Pour chaque plage t, compétence c et type d’engin e :
 - les réserves BDIFF et MDF-10 restent visibles ;
 - revue Steve / Stéphane / Maeva / Chantal consignée avant toute promotion en dossier final.
 
-## 8. Références de travail
+## 8. Convergence KPI-IND-02 — objectifs O1 à O4, références et seuils
+
+Cette section complète les six fiches précédentes sans créer de fiches concurrentes. Elle reprend le diagnostic et les quatre objectifs candidats de Steve (#69), le plan d’attribution et le recalcul descriptif de Chantal (#66), ainsi que les unités et hypothèses de sources/coûts de Maeva (#65). Les six KPI Q1–Q6 restent les mesures de décision ; O1–O4 regroupent leurs usages pour éviter de multiplier les objectifs.
+
+### 8.1 Arbre consolidé Q1–Q6 → O1–O4
+
+| Objectif | Question(s) | Mesure principale de l’objectif | Rôle des fiches existantes | Statut |
+|---|---|---|---|---|
+| **O1 — Réduire la charge théorique de surveillance** | Q3, avec garde-fou Q2 | Réduction relative des jours-département activés en scénario J+1 ≥3 vs J+1 ≥2, sur les mêmes dates | Q3 mesure le mécanisme météo théorique ; Q2 protège la couverture des journées avec feu ; les heures réellement engagées sont le KPI opérationnel à collecter pour un pilote | Candidat analytique mesurable ; cible 50 % proposée, non approuvée ; aucune décision opérationnelle tant que Q2 n’est pas qualifié |
+| **O2 — Préserver la couverture des journées avec feu** | Q2 | Couverture C/F (%) et jours-feu manqués (F−C) | Q2 est le garde-fou obligatoire d’O1, pas un bénéfice additionnel | Non calculable actuellement : BDIFF et MDF-10 non qualifiées |
+| **O3 — Mieux cibler la prévention territorialement** | Q1 et Q4 | Q1 : départs / 1 000 ha forestiers / an ; Q4 : écart de taux d’activation météo et comparabilité temporelle | Q1 reste bloqué par BDIFF et l’actualisation du couvert ; Q4 est descriptif, il ne prouve pas une tendance de risque ou d’efficacité | Reporté comme objectif opérationnel ; prérequis de données et de décision non satisfaits |
+| **O4 — Améliorer la capacité d’intervention** | Q5 et Q6 | Q5 : médiane des délais alerte–première arrivée (min) ; Q6 : déficit maximal par catégorie de ressource | Q5/Q6 sont deux dimensions complémentaires de la capacité ; ne pas les agréger dans un score | Reporté : données SDIS et définitions opérationnelles absentes |
+
+### 8.2 O1 — cible de 50 % : définition, preuve et limites
+
+**Formulation analytique candidate (seule cible chiffrée actuellement calculable).** Sur la fenêtre du 5 juin au 1er octobre 2027, pour la Haute-Garonne et le scénario météo J+1, réduire d’au moins 50 % le nombre de jours-département théoriquement activés au seuil ≥3 par rapport au nombre de jours-département qui auraient été activés au seuil ≥2 sur exactement les mêmes dates, après validation de la complétude MDF et de la convention MDF-10.
+
+`Réduction relative théorique (%) = (S₂ − S₃) / S₂ × 100`
+
+où S₂ et S₃ sont les nombres de jours-département activés, respectivement à J+1 ≥2 et J+1 ≥3, sur la même cohorte. La cible de 50 % signifie `S₃ ≤ 0,5 × S₂` (avec arrondi entier inférieur pour une règle de conformité). Si S₂ = 0, le taux de réduction est non défini et l’objectif doit être réexaminé ; il ne faut pas afficher 100 %.
+
+**Références météo simulées, département 31, 119 jours communs par saison :**
+
+| Saison | J+1 ≥2 (S₂) | J+1 ≥3 (S₃) | Écart S₂−S₃ | Réduction relative | Statut |
+|---|---:|---:|---:|---:|---|
+| 2024 | 16 | 1 | 15 jours-département | 93,75 % | Oracle #59, sous MDF-10 |
+| 2025 | 51 | 10 | 41 jours-département | 80,39 % | Oracle #59, sous MDF-10 |
+| 2026 | 99 | 35 | 64 jours-département | 64,65 % | Recalcul descriptif #66 sur fenêtre commune ; pas une clé de l’oracle historique #59 |
+
+Ces trois résultats sont des comparaisons de scénarios sur les mêmes prévisions, pas des observations de patrouilles. Les deux années 2024–2025 sont les références historiques de l’oracle ; 2026 est un recalcul descriptif documenté par Chantal. La réduction historique n’est pas une estimation de la réduction future : elle ne prouve ni adhésion à la règle, ni diminution des heures, ni baisse des dépenses, ni absence d’effet sur les feux.
+
+**Cible 2027 :** 50 % est un seuil de performance analytique proposé par Steve, à approuver avant le pilote. Ce n’est ni une cible officielle SDIS ni un seuil statistique d’alerte. Pour rendre l’objectif testable, figer avant la saison la règle réellement en vigueur, le calendrier, le fuseau, le périmètre, la complétude requise et la méthode de calcul. La règle J+1 ≥2 doit être la référence contrefactuelle ; si la doctrine réelle diffère, redéfinir la référence avant toute lecture des résultats.
+
+**Garde-fou Q2 obligatoire :** ne modifier aucune règle opérationnelle si la couverture des jours avec feu sous le scénario ≥3 n’est pas mesurable sur une cohorte BDIFF autorisée et suffisamment couverte. La proposition de marge de dégradation nulle (0 point de pourcentage par rapport à ≥2) est un arbitrage candidat à faire approuver ; elle n’est pas validable actuellement, car C/F ne peut pas être calculé. En cas de couverture insuffisante, de F=0 ou de données non appariées, le résultat est NULL / indéterminé, jamais zéro.
+
+**Mesure opérationnelle à ajouter au protocole, sans créer une nouvelle fiche concurrente :** heures de surveillance réellement engagées par jour éligible, définies avec le SDIS (agents, équipes, activités, dérogations, mutualisations). Cette mesure est nécessaire pour tester l’effet opérationnel. Les jours-département simulés restent le KPI analytique du mécanisme, pas un substitut aux heures réellement mobilisées.
+
+**SMART — appréciation :** spécifique (département 31, J+1, seuils 2 et 3, fenêtre définie), mesurable (S₂ et S₃), attribuable (équipe projet pour le calcul ; propriétaire opérationnel SDIS à confirmer), réaliste (calcul météo reproductible sous MDF-10, mais cible à faire accepter), temporel (saison 2027 et bilan après délai de consolidation fixé avant pilote). L’objectif est SMART sur le plan analytique sous réserve des validations méthodologiques ; il n’est pas un engagement opérationnel tant que le décideur n’a pas validé la règle et le garde-fou Q2.
+
+### 8.3 O2–O4 : ce qui est SMART aujourd’hui et ce qui ne l’est pas
+
+- **O2 — couverture des journées avec feu :** conserver l’objectif de non-dégradation de couverture comme condition de sécurité de O1. Il ne peut pas devenir un objectif SMART chiffré tant que la référence C/F n’est pas mesurée et autorisée. La cible proposée de zéro point de dégradation doit être approuvée avant observation des résultats, et accompagnée de F, C, F−C, de la couverture de collecte et de l’incertitude.
+- **O3 — ciblage territorial :** objectif métier pertinent mais non SMART à ce stade. Il manque une référence validée de fréquence de départs BDIFF, un dénominateur forestier homogène et une référence mesurée de répartition des moyens de prévention. Le pilote IGN du 31 (586 communes, masque 2022, COG 2025) n’est pas un classement de risque annuel et ne suffit pas à fixer une cible d’affectation.
+- **O4 — capacité d’intervention :** objectif métier pertinent mais non SMART à ce stade. Médiane/P90 des délais, disponibilité des ressources et déficit simultané ne sont pas mesurés dans les données accessibles. La cible doit être fixée par le SDIS à partir de journaux opérationnels et d’un périmètre constant.
+
+**Nombre d’objectifs véritablement SMART :** avec les références actuellement mesurées, un objectif analytique candidat (O1) peut être spécifié et testé sous MDF-10 et après approbation. O2 reste un garde-fou conditionnel ; O3 et O4 restent des objectifs de travail non SMART faute de référence. Il serait artificiel d’en annoncer trois à cinq en inventant une référence, une capacité, une échéance de disponibilité des sources ou une cible métier. Des objectifs analytiques de qualité des données pourront être formulés après que les propriétaires auront défini les populations attendues et les critères de complétude.
+
+### 8.4 Unités et définitions harmonisées avec Maeva (#65)
+
+- **Q1 :** départs distincts / 1 000 ha forestiers / an. Le masque IGN fournit des surfaces en m² : convertir en hectares par division par 10 000, puis appliquer le facteur 1 000. Le dénominateur pilote est le masque 2022 sur COG 2025 ; ce dénominateur statique ne doit pas être présenté comme surface forestière annuelle. Ne pas confondre 1 000 ha et 1 km² (1 000 ha = 10 km²).
+- **Q2 :** couverture en %, avec `C/F × 100` ; jours-feu manqués en nombre `F−C` (et éventuellement en % du même F). Publier C, F, F−C, jours hors cohorte et complétude ensemble.
+- **Q3 :** jours-département, une date du département 31 compte une unité. Le taux S/N est un indicateur secondaire en %. Un jour-département n’est ni un jour d’équipe, ni un agent-heure, ni une dépense.
+- **Q4 :** différences de taux exprimées en points de pourcentage, pas en pourcentage relatif sauf si la formule de variation relative est explicitement annoncée.
+- **Q5 :** minutes entre les deux horodatages opérationnels validés ; médiane principale, P90 secondaire.
+- **Q6 :** unités séparées par catégorie (personnes qualifiées, équipes, type d’engin) ; ne jamais additionner des ressources hétérogènes dans un total unique.
+
+### 8.5 Référence, bruit et seuil d’alerte — compléments de la revue #66
+
+| Fiche | Référence disponible | Bruit / variabilité | Seuil d’alerte ou action |
+|---|---|---|---|
+| Q1 | Aucune référence BDIFF autorisée et qualifiée ; le masque forestier pilote ne mesure pas le risque | Non estimable ; petits effectifs, sous-déclaration, changements de périmètre et de masque | Aucun seuil chiffré ; alerte qualité si couverture ou millésime non comparable, avec action de suspendre le classement |
+| Q2 | C/F non mesuré ; pas de référence de couverture | Non estimable ; rareté des jours avec feu, sous-déclaration, dépendance temporelle, incertitude de couverture | Garde-fou décisionnel : ne pas relever le seuil tant que la non-dégradation de couverture n’est pas démontrée ; marge 0 point proposée, non approuvée |
+| Q3 | Références simulées 2024–2026 du tableau O1, 119 jours par saison pour le 31 | Trois saisons décrivent des écarts mais ne permettent pas d’estimer une dispersion résiduelle robuste ; jours successifs dépendants, saisonnalité intra-saison non analysée | Pas de seuil statistique calculable. Alerte de décision si charge dépasse la capacité de surveillance fixée avant saison ou incident critique un jour hors surveillance ; capacité/incident/escalade à définir par le SDIS |
+| Q4 | 2024–2026, mêmes 119 dates, écarts interannuels observés à seuil/horizon constants ; descriptif uniquement | Pas de modèle de bruit résiduel ; trois saisons insuffisantes pour calibrer un seuil robuste | Pas de seuil statistique. Déclencher une revue si changement de source, de modèle météo, de fenêtre ou de couverture ; règle de gestion à formaliser |
+| Q5 | Aucune référence SDIS disponible | Non estimable sans distribution d’interventions comparable ; médiane et P90 sensibles aux changements de codage et de composition | Pas de seuil de délai inventé ; définir avec le propriétaire opérationnel après mesure de référence |
+| Q6 | Aucune référence de besoins/disponibilités horodatés | Non estimable ; scénarios rares, chevauchements, changements d’inventaire et hypothèses de besoin | Alerte décisionnelle si déficit positif sur ressource critique dans un scénario validé ; catégories, criticité et escalade à faire approuver |
+
+**Distinction impérative :**
+1. le **seuil météo** (niveau ≥2 ou ≥3) définit un scénario d’activation ;
+2. la **cible SMART** (réduction relative proposée de 50 %) décrit un résultat visé ;
+3. le **seuil d’alerte statistique** dépend du bruit et de la distribution, non estimables actuellement ;
+4. le **seuil d’action opérationnelle** déclenche une décision (capacité dépassée, incident critique, déficit ressource) et doit être défini par le SDIS.
+Ces quatre notions ne sont pas interchangeables.
+
+### 8.6 Coûts, économies et garde-fous financiers — harmonisation #65
+
+La réduction de 50 % porte exclusivement sur les **activations météo théoriques**. Elle ne signifie pas une réduction de 50 % des heures, des effectifs, des coûts budgétaires ou des interventions. La conversion nécessite les journaux d’heures réelles, les plannings, le mix de personnels, les règles de rémunération, les coûts évitables et le coût incrémental du dispositif.
+
+Maeva (#65) distingue correctement coût moyen, coût complet et coût marginal évitable. Les repères nationaux IHTS (coefficients 1,25 puis 1,27) et SPV (35–75 % du taux horaire, enveloppe indicative 3,07–9,91 €/agent-heure avec hypothèses nationales) ne constituent pas des tarifs SDIS 31 validés. L’hébergement indicatif ne couvre pas à lui seul le coût complet du dispositif. Les hypothèses exploratoires #70 (agents × heures × fraction évitable, enveloppes de mise en place et de fonctionnement) restent des scénarios de sensibilité, pas des coûts constatés ni une référence budgétaire.
+
+**Règle de publication :** présenter séparément jours-département théoriques, heures de surveillance réellement enregistrées, temps réaffectable, dépense marginale effectivement évitée et coût incrémental. Une heure libérée peut être réaffectée sans économie de trésorerie. ROI et économies réelles : non estimables avant données locales et protocole d’attribution.
+
+### 8.7 RACER, garde-fous et pré-mortem — compléments transversaux
+
+La grille RACER reste évaluée sur ses cinq critères dans chaque fiche. La revue #66 précise les éléments suivants à appliquer aux appréciations existantes :
+- **Relevant :** juger le lien avec la décision O1–O4, pas seulement la disponibilité de la donnée.
+- **Accepted :** validation du décideur SDIS requise pour la doctrine de référence, l’unité d’activation, les marges et les règles de décision ; l’approbation du groupe projet n’équivaut pas à une acceptation métier.
+- **Credible :** tracer la source, le manifeste, le SHA, les dates, les clés, la cohorte, les lignes exclues et les hypothèses MDF-10/BDIFF.
+- **Easy :** distinguer la simplicité de la formule du coût de collecte, de contrôle et d’intégration ; Q5/Q6 sont difficiles tant que les journaux SDIS manquent.
+- **Robust :** contrôler petits effectifs, saisonnalité, dépendance des jours successifs, changements de saisie, de collecte, de doctrine, de périmètre et transferts de charge.
+
+**Pré-mortem — ajouts à la matrice §6.2 :**
+
+| Mode d’échec complémentaire | Signal précurseur | Biais / effet | Garde-fou et propriétaire |
+|---|---|---|---|
+| Changement de collecte MDF ou de modèle météo entre saisons | rupture de format, d’horodatage, de fréquence ou de distribution | hausse/baisse apparente des activations non imputable à la règle | versionner les archives et tester la cohorte commune ; Maeva/Stéphane |
+| Changement de déclaration ou de couverture BDIFF | rupture du nombre de lignes, retards de déclaration, nouveaux filtres | couverture Q2 artificiellement améliorée ou dégradée | publier jours hors couverture, délais de consolidation et anti-jointures ; Maeva/Chantal |
+| Changement de périmètre territorial ou de géographie forestière | COG, masque ou code commune différents | faux classement Q1/Q4 | figer les versions, historiser les correspondances et recalculer une base comparable ; Maeva/Ludovic |
+| Report de patrouilles ou d’activité vers une autre unité | baisse des heures dans le périmètre pilote mais hausse ailleurs | faux gain opérationnel et transfert de charge | mesurer heures totales, équipes prêtées/reçues et activités hors périmètre ; propriétaire SDIS/Chantal |
+| Application partielle ou dérogations non tracées à la règle ≥3 | écart entre seuil théorique et activations réelles | cible théorique atteinte sans changement réel, ou inversement | journaliser décision, dérogation, motif et heures par activation ; propriétaire SDIS |
+| Cible de 50 % interprétée comme économies | conversion directe des jours en euros | promesse budgétaire infondée | séparer jours, agent-heures, temps réaffecté, dépense évitée et coût incrémental ; Steve/Chantal |
+
+### 8.8 Supports pédagogiques et limites d’accès
+
+L’alignement applique le polycopié MD5 « Définition de KPIs : mesurer pour décider » (séances 1 à 4, notamment la séance 3 du 7 décembre) : normalisation, lissage, moyenne/médiane, distinction cible/seuil d’action, Goodhart, petits effectifs, agrégation, fausses alertes et matrice « si… alors… ». Il applique aussi la fiche en treize champs et la distinction RACER (qualité de l’indicateur) / SMART (formulation de l’objectif).
+
+Les trois supports distincts S1/S2/S3 annoncés comme transmis ne sont pas tous identifiables séparément dans les ressources actuellement accessibles. Les documents #65/#66/#69 fournissent les contributions de Maeva, Chantal et Steve utilisées ici ; si les originaux S1/S2/S3 contiennent des consignes supplémentaires non reprises dans le polycopié, il faudra les confronter à cette version avant clôture pédagogique. Aucun exemple chiffré du cas fictif Val-de-Lauze n’est repris comme donnée SDIS 31.
+
+## 9. Références de travail
 
 - [Atelier KPI 1 — dossier A–F du 19 novembre](../docs/kpi/atelier-01-2026-11-19.md) — indicateurs candidats, GQM, trois premières fiches et faisabilité déclarée.
 - [Spécification v1 du 17 novembre](../docs/specification/specification-v1-2026-11-17.md) — questions Q1–Q6, formules candidates, grains et critères.
@@ -463,8 +571,11 @@ Pour chaque plage t, compétence c et type d’engin e :
 - [Matrice questions × sources](../docs/sources/matrice.md) — besoins de données par question.
 - [Arbitrage des sources du 8 décembre (#59)](../docs/sources/arbitrage-2026-12-08.md) — BDIFF non qualifiée, MDF sous conditions, MDF-10, oracle Q3 météo seul et pilote IGN.
 - [PR #59 — arbitrage Sources](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/59) — validation du périmètre météo 168 clés et réserves.
+- [PR #65 — sources, unités et hypothèses de coûts](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/65).
+- [PR #66 — références descriptives et plan d’attribution](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/66).
+- [PR #69 — diagnostic et objectifs O1–O4](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/69).
 - [Polycopié « Définition de KPIs : mesurer pour décider »](https://drive.google.com/file/d/18yw2Zou93xKSQ50-SXAaYbuRR_S_3-HL/view) — méthode GQM, arbre, fiche KPI en treize champs, RACER, cibles et seuils d’action.
 - [Atelier n° 1 — séance du 19 novembre](https://drive.google.com/file/d/1K7vTtiQt3VEOidCSQe_DkUXvmRlVzEm-/view) — cadrage, tri, GQM, trois fiches et faisabilité.
 - [Dossier Drive pédagogique de l’atelier](https://drive.google.com/drive/folders/1iMk2890zeldg9ekIcnssBmdgeEZ9YF-J).
 
-**Limite documentaire :** le dossier reprend les supports KPI et les arbitrages effectivement identifiés dans le dépôt et la bibliothèque. Si Marine Prost a diffusé trois nouveaux supports distincts du polycopié et de l’atelier n° 1, leurs versions exactes devront être ajoutées à la revue de Chantal avant clôture ; aucune référence non retrouvée n’est supposée.
+**Limite documentaire :** le polycopié MD5 et les contributions #65/#66/#69 sont intégrés. Les originaux séparés S1/S2/S3 restent à rapprocher s’ils contiennent des consignes spécifiques supplémentaires ; aucune donnée du cas fictif n’est transposée au SDIS 31.
