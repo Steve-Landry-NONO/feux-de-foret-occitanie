@@ -1,0 +1,56 @@
+# QUA-ACCEL-01 — Recette indépendante MDF/COG du 8 décembre 2026
+
+Chantal CAMARA, avec assistance de Codex. Refs #14, #18, #38, #39 et #40.
+
+**La convergence technique des candidats MDF/COG est démontrée sur deux bases PostgreSQL 16 jetables.** Le premier lot a chargé et rejoué les deux sources réelles. Le second a vérifié la migration, l’upgrade et la concurrence sur fixtures, puis le rollback COG après application du premier snapshot et la reprise avec MDF réel déjà présent. **Pas de GO de livraison complète** tant que les droits, la publication et les validations restantes ne sont pas levés.
+
+## Révisions et entrées
+
+| Alias | SHA Git et périmètre |
+| --- | --- |
+| M | `828f68c7660e9f1799eb014f1f031ebf865c8ef6` · main, cinq CSV COG #30 |
+| D | `a8ad241e2cdcf54463cd3780305ac11e375491fc` · #44, migrations 001–018 identiques à `9fb44c80ca8005c9e478a88e428ed10980d101fa` |
+| E | `68afdd052d2e56a95f0dd063fce5088acd627adb` · #50, chargeurs MDF/COG et staging |
+| F | `a762e0276ad8d88fdc0c63294f434957aa62be4e` · #46, archives MDF 2024–2026 et manifeste inchangés depuis `43ddf506` |
+| R | `ff34e9176e005d51363b5a2ee5b9fb5207e0a266` · #52, référentiel départemental MDF intégré à M |
+| H | `479e5d91296a5994eaed304678504cdc05fb3a17` · oracle historique consulté localement |
+
+Python 3.12.14, psycopg2-binary 2.9.11, PostgreSQL 16.16. F et H ont les mêmes octets pour les trois archives MDF. Le référentiel et les cinq CSV repris par E correspondent aux fichiers de M. Aucun BDIFF chargé, aucune base partagée utilisée. Le [workflow #50](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/48040462928) est vert sur E et constitue une preuve CI distincte des exécutions indépendantes ci-dessous.
+
+## Tableau de qualification
+
+| ID | SHA | Commande ou méthode exécutée | Attendu | Observé | Statut | Preuve et impact |
+| --- | --- | --- | --- | --- | --- | --- |
+| **R-C01** | D, E | Application 001–018 sur base neuve. `bash scripts/db/test-integration.sh` sur base distincte. `python -m unittest discover -s tests -v` sous E avec `FEUX_TEST_DATABASE_URL` locale et `FEUX_MIGRATIONS_DIR` sur D. | Migrations et invariants SQL applicables. Suite chargeurs sans test ignoré. | 18 migrations, suites SQL exécutées sur fixtures. **292/292 tests réussis**, aucun ignoré, suite mixte unitaire et PostgreSQL sur fixtures. | **PASS** | Base et contrats de la combinaison figée vérifiés. [Preuve agrégée](preuve-qua-accel-01.json) |
+| **R-C02** | M, D, E | `python scripts/recette/chargement_complet.py --mdf DOSSIER_MDF --travail DOSSIER_JETABLE`, puis lecture SQL indépendante des cibles, artefacts, attestations et journaux. Données réelles. | 5 artefacts, 5 journaux COG RECONCILED, 2 attestations, lot APPLIED. 4 453/4 446 communes, 26 mouvements, 13 départements et 15 écarts attestés. | Attendus atteints. Les cinq SHA concordent entre manifeste, artefact, extraction et journal. Sources, millésimes et cibles concordent. Les deux attestations gardent leur effectif source, un journal de cardinalité 1 chacune et une preuve non vide. | **PASS** | Le blocage du précédent chargeur `ac743ce` est levé pour cette combinaison. [Preuve agrégée](preuve-qua-accel-01.json) |
+| **R-C03** | D, E, F, R | Même exécution et même base que R-C02. Contrôles de cardinalité du staging et de `dw.v_prevision_danger_reference`. Données réelles. | 3 120, 3 120, 3 406 faits, deux horizons par ligne source et aucune duplication. | 9 646 faits, clés distinctes en nombre égal aux faits par millésime et zéro groupe source incomplet. Trois références MDF. | **PASS** | Coexistence réelle MDF/COG vérifiée. [Preuve agrégée](preuve-qua-accel-01.json) |
+| **R-C04** | D, E, F, R | Second passage de `chargement_complet.py` et comparaison de 14 empreintes de tables. Tests de dérive DW, attestations et journaux dans la suite E. | COG DEJA_APPLIQUE, MDF DEJA_CHARGE sans écritures. Mutation ou contenu divergent rejeté dans les cas de test. | Rejeu du lot COG et des trois extractions MDF sans écritures et empreintes stables. Cas de divergence ciblés réussis sur fixtures. | **PASS** | Idempotence réelle et protection sur les fixtures testées. [Preuve agrégée](preuve-qua-accel-01.json) |
+| **R-C05** | D, E, R | Base neuve MDF réelle. Injection dans le test autour de `_appliquer`, après le premier snapshot COG. `bash scripts/db/test-upgrade-014-018.sh` et `python -m unittest discover -s tests -p test_postgres_concurrency.py -v` sur fixtures dédiées. | Aucune publication partielle, traces FAILED, reprise COG et MDF inchangé. Upgrade et verrouillage passent. | 4 453 lignes constatées dans la transaction avant injection, zéro reliquat dans les cibles COG observées après rollback, 5 journaux FAILED puis reprise APPLIQUE. Empreintes MDF inchangées. Upgrade et scénario de promotion à deux connexions réussis. Les protections OLD/NEW sont couvertes en SQL sur fixtures. | **PASS** | Atomicité et reprise démontrées dans le scénario réel avec faute injectée. [Preuve rollback](preuve-qua-accel-01-rollback.json) |
+| **R-C06** | D, E, F, R, H | `psql -At -F '\|' -v ON_ERROR_STOP=1 -f scripts/recette/qua-final-observations.sql`, puis `python scripts/recette/comparer_q3_2024_2026.py observations-kpi.txt ORACLE`. Données réelles MDF sur base commune. | 168 clés historiques Q3 et 84 clés 2026 sans oracle, Q2 et ventilation feu NULL hors couverture. | 168 concordances sur les deux compteurs météo Q3, 84 clés 2026 présentes, 252 lignes au total. Couverture BDIFF absente, Q2 et ventilation feu Q3 NULL. | **PASS** | Q3 météo réconcilié sous hypothèse MDF-10. L’oracle mixte et son manifeste ne sont pas diffusés dans ce lot. [Preuve agrégée](preuve-qua-accel-01.json) |
+| **R-C07** | M, D, E, F, R | Dossier, lecture indépendante des résultats, contrôle du diff de la contribution et soumission à revue. | SHA, commandes, preuves et anomalies versionnés. Revue humaine et contrôle du diff final avant fusion. | Dossier préparé, revues demandées. Vérification finale et acceptation humaine en attente. | **BLOCKED** | Dossier disponible pour la coordination. |
+| **R-C08** | D, E, F, R | `psql -v ON_ERROR_STOP=1 -f scripts/db/demo-soutenance.sql` après reprise sur base commune. Contrôle avant/après. | Démonstration en lecture seule et limites explicites. | Script terminé, les observations agrégées avant/après concordent. Les sections météo et COG sont alimentées. Répétition collective et remise hors de ce contrôle technique. | **PASS** | Périmètre MDF/COG démontrable sur les SHA figés. [Preuve agrégée](preuve-qua-accel-01.json) |
+| **HIST-01** | D, E, M | Requêtes de lecture sur observation communale et vérification des clés. | Aucune multiplication, 2024 clos à 2025, 2025 courant et validité juridique non imputée. | Clés communales uniques par millésime, aucun chevauchement d’observation. 4 453 versions 2024 closes et 4 446 versions 2025 courantes. Champs de validité juridique à NULL. | **PASS** | Historisation d’observations, distincte du raccord juridique à date. |
+| **BDIFF-01** | D, H, #31 `d08cff6` | Revue des manifestations et des réserves de droits, aucune exécution SQL BDIFF réelle. | Autorisation sur les ressources exactes, provenance indépendante et hypothèse MDF-10 confirmées. | Réserves ouvertes. Les populations 413/472 et intersections 159/208 restent historiques pour la recette. | **BLOCKED** | Q2 réel hors périmètre démontré. |
+
+Lecture indépendante après le chargement : `psql -At -F '|' -v ON_ERROR_STOP=1 -f scripts/recette/qua-accel-01-controles.sql`. [Requêtes de contrôle](../../scripts/recette/qua-accel-01-controles.sql)
+
+## Sources et revues
+
+- **#46** `a762e02` : les trois archives et le manifeste correspondent à leurs blobs précédemment contrôlés. L’attribution Météo-France, la Licence Ouverte 2.0, les liens stables et les mises à jour par ressource figurent dans les documents. Maeva a donné un avis **autorisé sous conditions** sur ces archives brutes. Le titre d’encadré « Statut d’intégration dans main » dans le README est à ajuster tant que le lot reste candidat. Le contrôle HTTPS du 2 décembre est rapporté par l’équipe Sources. MDF-10 reste ouvert. [Revue #46](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/46)
+- **#56** `6442c43` : réutilisation de la vérification indépendante déjà réalisée au même SHA. 586 codes, 1 504 795 828,24 m² dans le CSV arrondi. Masque 2022 et limites COG 2025. Les bruts WFS et la géométrie complète restent des éléments déclarés par l’auteur. Le pilote qualifie un dénominateur candidat, sans mesure annuelle ni résultat incendie Q1. [PR #56](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/56)
+- **BDIFF et oracle #44** : les SHA démontrent l’intégrité des copies, la provenance indépendante et les droits des CSV filtrés, annexes et agrégats restent à confirmer. La copie du CSV historique dans D contient des compteurs liés aux feux. Traiter aussi le manifeste voisin. Le comparateur a été exécuté localement sur la copie historique. Pour la publication, obtenir l’accord sur les champs dérivés ou publier une projection météo autonome et traçable, avec manifeste et tests adaptés. [Ticket #5](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues/5)
+- **#54 et #55** : avis favorables après validation humaine de Chantal, publiés comme commentaires sur les SHA documentaires exacts, sans approbation automatique. [Avis #54](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/54#pullrequestreview-6238970651) · [Avis #55](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/55#pullrequestreview-6238971101)
+
+## Verdict G1 à G5
+
+| Porte | Verdict | Portée et réserve |
+| --- | --- | --- |
+| **G1 — Sources** | **BLOCKED** pour la diffusion complète | Intégrité COG/MDF et usage des archives brutes sous conditions établis. Arbitrage BDIFF, MDF-10 et publication de l’oracle mixte restent ouverts. |
+| **G2 — Staging et chargements** | **PASS** sur D/E/F/R/M | Cinq artefacts, attestations, journaux, chargement commun et rejeu vérifiés. Tout nouveau SHA de chargeur doit être requalifié sur les chemins affectés. |
+| **G3 — PostgreSQL** | **PASS** sur D/E | 001–018, upgrade, concurrence SQL sur fixture, rollback tardif et reprise réelle passent. Une concurrence COG réelle en production ne fait pas partie des essais. |
+| **G4 — KPI** | **PASS Q3 météo / BLOCKED Q2 réel** | 168 concordances historiques et 84 clés 2026 présentes. MDF-10 reste une hypothèse. Q2 réel et jointure BDIFF en entrepôt attendent leurs prérequis. |
+| **G5 — Démonstration et remise** | **BLOCKED** pour la clôture | Démo SQL technique réussie. Revue du dossier, répétition collective et preuve de remise restent à établir. |
+
+Pour la soutenance, expliquer le grain département × jour valide × échéance et distinguer l’observation territoriale de la validité juridique. Q1 et Q4 restent limités par la portée du masque et les deux saisons historiques. Q2 dépend de la cohorte, des droits et de la couverture BDIFF. Q3 mesure des jours de surveillance simulés, sans implication opérationnelle validée. Q5 et Q6 restent hors calcul en l’absence de données SDIS qualifiées.
+
+Aucune modification de code des candidats ni fusion. Vérifier les SHA et les diffs réellement proposés à l’intégration avant tout verdict définitif.

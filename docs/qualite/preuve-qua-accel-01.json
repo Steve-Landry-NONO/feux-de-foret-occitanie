@@ -1,0 +1,136 @@
+{
+  "source": "exécution indépendante PostgreSQL 16.16 sur base jetable, données réelles hors test unitaire",
+  "sha": {
+    "dw": "a8ad241e2cdcf54463cd3780305ac11e375491fc",
+    "chargeurs": "68afdd052d2e56a95f0dd063fce5088acd627adb",
+    "archives_mdf": "a762e0276ad8d88fdc0c63294f434957aa62be4e",
+    "main": "828f68c7660e9f1799eb014f1f031ebf865c8ef6",
+    "referentiel": "ff34e9176e005d51363b5a2ee5b9fb5207e0a266"
+  },
+  "recette": {
+    "premier_passage": {
+      "cog": "APPLIQUE",
+      "mdf": [
+        "CHARGE",
+        "CHARGE",
+        "CHARGE"
+      ]
+    },
+    "rejeu": {
+      "cog": "DEJA_APPLIQUE",
+      "mdf": [
+        "DEJA_CHARGE",
+        "DEJA_CHARGE",
+        "DEJA_CHARGE"
+      ]
+    },
+    "comptes": {
+      "previsions": 9646,
+      "communes_2024": 4453,
+      "communes_2025": 4446,
+      "mouvements": 26,
+      "attestations": 2,
+      "lots_cog": [
+        "APPLIED"
+      ],
+      "journaux": {
+        "RECONCILED": 8
+      },
+      "references_mdf": 3
+    },
+    "rejeu_sans_ecriture": true,
+    "criteres_non_atteints": []
+  },
+  "tests_python": {
+    "executes": 292,
+    "reussis": 292,
+    "ignores": 0
+  },
+  "controle_sql": {
+    "artefacts": [
+      {
+        "nom": "ecarts_communes_2024_2025.csv",
+        "source": "COG_INSEE_OCCITANIE_ECARTS",
+        "millesime": 2025,
+        "cible": "infra.cog_artifact_validation",
+        "lignes_source": 15,
+        "sha256": "6474bdee490923c89cde704a3b61b7f16ee994aecadfce4e5b365ef8c49489ff",
+        "journal": "RECONCILED",
+        "lignes_journal": 1
+      },
+      {
+        "nom": "mouvements_communes_2024_2025.csv",
+        "source": "COG_INSEE_OCCITANIE_MOUVEMENTS",
+        "millesime": 2025,
+        "cible": "dw.ref_commune_movement",
+        "lignes_source": 26,
+        "sha256": "ec43a909aa3a61bdf4405f1fe2595390b89e9a53ce6d655ea3a38b7760aa51f3",
+        "journal": "RECONCILED",
+        "lignes_journal": 26
+      },
+      {
+        "nom": "occitanie_communes_2024.csv",
+        "source": "COG_INSEE_OCCITANIE_COMMUNES",
+        "millesime": 2024,
+        "cible": "dw.dim_commune",
+        "lignes_source": 4453,
+        "sha256": "ffb503b7c783f4268ba46fe0e064493490986d6edb1407cec02030ce24bbe6e3",
+        "journal": "RECONCILED",
+        "lignes_journal": 4453
+      },
+      {
+        "nom": "occitanie_communes_2025.csv",
+        "source": "COG_INSEE_OCCITANIE_COMMUNES",
+        "millesime": 2025,
+        "cible": "dw.dim_commune",
+        "lignes_source": 4446,
+        "sha256": "65b1e52415d250cb5e5ffbe33edbf63b88173d2bd2b6af1e654021718105c06d",
+        "journal": "RECONCILED",
+        "lignes_journal": 4446
+      },
+      {
+        "nom": "occitanie_departements_2025.csv",
+        "source": "COG_INSEE_OCCITANIE_DEPARTEMENTS",
+        "millesime": 2025,
+        "cible": "infra.cog_artifact_validation",
+        "lignes_source": 13,
+        "sha256": "51a99b758b11e06aad4c5ae4772d157aafb12d7f267558d7ff62892a4289a3e2",
+        "journal": "RECONCILED",
+        "lignes_journal": 1
+      }
+    ],
+    "points_de_controle": [
+      "lot|APPLIED|1",
+      "communes|2024|4453|4453|0|4453",
+      "communes|2025|4446|4446|0|4446",
+      "chevauchement_commune|0",
+      "mouvements|26|26",
+      "horizons_anormaux|0",
+      "references_bdiff|0"
+    ]
+  },
+  "q3": {
+    "compteurs_historiques_concordants": 168,
+    "cles_2026_sans_oracle": 84,
+    "combinaisons_sql": 252,
+    "couverture_bdiff": "ABSENTE",
+    "q2_et_ventilation_feu": null
+  },
+  "demo": {
+    "sections_mdf_et_cog_executees": true,
+    "observations_avant_apres_identiques": true
+  },
+  "journaux_locaux_sha256": {
+    "50-tests.log": "b6568a402b20a944b7c4190924db14bf10d13191481a4c79687540c66a6f03a5",
+    "44-invariants.log": "743499d3530ccde2c163407006770191f04fd2f4188c004060bddb629ebacd5b",
+    "44-upgrade.log": "a87535f9403a29f44d2095107414fc520daaf0986b7fd8e0eb0f454a1a286fb0",
+    "44-concurrence.log": "51e9e5c0581119a32b0995ac88e89fa1b2accc900c8ca694c9004e46022982ed",
+    "chargement-commun.log": "6395d7183aec2de4b738d11854010075dbc7ac624bc56075034553e610622c7d",
+    "controles-communs.txt": "c848c93984d11186e1c7e2526e41e15c0c49403bf38d7a204b6849a93b3d8a3b",
+    "q3.txt": "be8f19b1654305fe201855fcfddbf8fb9f7ec134a5d9236a00e8b5dd158455ea",
+    "rollback-reel.json": "855ba5afe6b2480865a0c1ee92d4acef4f0188ecef3aca6e08acb4c49fa8524a",
+    "demo.log": "f51097f0f42dc1626d83e5c8b5e98e20d51802ea2ec149220721567b71f12043",
+    "avant-demo.txt": "c848c93984d11186e1c7e2526e41e15c0c49403bf38d7a204b6849a93b3d8a3b",
+    "apres-demo.txt": "c848c93984d11186e1c7e2526e41e15c0c49403bf38d7a204b6849a93b3d8a3b"
+  }
+}
