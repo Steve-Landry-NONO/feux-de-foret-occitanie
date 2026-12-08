@@ -125,6 +125,16 @@ BEGIN
          WHERE load_lot_sk = OLD.load_lot_sk
            AND validation_status = 'CONFORME';
         IF v_count <> infra.jsonb_object_count(OLD.expected_artifacts)
+           OR EXISTS (
+               SELECT 1
+                 FROM jsonb_each_text(OLD.expected_artifacts) e
+                 LEFT JOIN infra.load_lot_artifact a
+                   ON a.load_lot_sk = OLD.load_lot_sk
+                  AND a.artifact_name = e.key
+                WHERE a.load_lot_artifact_sk IS NULL
+                   OR a.validation_status <> 'CONFORME'
+                   OR rtrim(a.output_sha256) <> e.value
+           )
            OR NEW.conformed_at IS NULL OR NEW.applied_at IS NOT NULL THEN
             RAISE EXCEPTION 'Conformité du lot non démontrée par les cinq artefacts'
                 USING ERRCODE = 'check_violation';
@@ -140,12 +150,15 @@ BEGIN
               FROM infra.load_lot_artifact a
              WHERE a.load_lot_sk = OLD.load_lot_sk
                AND a.target_table IS NOT NULL
-               AND NOT EXISTS (
+               AND (
+                   a.validation_status IS DISTINCT FROM 'CONFORME'
+                   OR NOT EXISTS (
                    SELECT 1 FROM infra.load_journal j
                     WHERE j.extraction_sk = a.extraction_sk
                       AND j.target_table = a.target_table
                       AND j.status = 'RECONCILED'
                       AND j.reconciled_at IS NOT NULL
+                   )
                )
         ) THEN
             RAISE EXCEPTION 'Promotion APPLIED refusée : journal cible non réconcilié'
