@@ -64,7 +64,17 @@ jobs:
           recuperer datasets/public/meteo_des_forets "$SHA_ARCHIVES_MDF"
           echo "FEUX_MIGRATIONS_DIR=$entrees/database/migrations" >> "$GITHUB_ENV"
           echo "DOSSIER_MDF=$entrees/datasets/public/meteo_des_forets" >> "$GITHUB_ENV"
+      - name: Préparer la base du test de concurrence de l'entrepôt
+        run: |
+          set -euo pipefail
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE concurrence"
+          for migration in "$FEUX_MIGRATIONS_DIR"/*.sql; do
+            psql -h localhost -U postgres -d concurrence -v ON_ERROR_STOP=1 -q -f "$migration"
+          done
       - name: Tests Python et PostgreSQL, sans test ignoré
+        env:
+          # Lu par tests/test_postgres_concurrency.py (PR #44), ignoré sans cette variable.
+          DATABASE_URL: postgresql://postgres:jetable-ci@localhost:5432/concurrence
         run: |
           set -o pipefail
           python -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/tests.log"
