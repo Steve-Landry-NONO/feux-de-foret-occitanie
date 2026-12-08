@@ -389,3 +389,103 @@ END;
 $$;
 
 ROLLBACK;
+
+
+-- DW-ACCEL-02 — les métadonnées de contrôle ne peuvent plus désactiver le scellement.
+DO $$
+DECLARE
+    v_source BIGINT;
+    v_extraction BIGINT;
+    v_journal BIGINT;
+    v_lot BIGINT;
+    v_rejected BOOLEAN := FALSE;
+    v_expected JSONB := jsonb_build_object(
+        'occitanie_communes_2024.csv', repeat('a',64),
+        'occitanie_communes_2025.csv', repeat('b',64),
+        'occitanie_departements_2025.csv', repeat('c',64),
+        'mouvements_communes_2024_2025.csv', repeat('d',64),
+        'ecarts_communes_2024_2025.csv', repeat('e',64)
+    );
+BEGIN
+    INSERT INTO dw.dim_source (source_code, source_name)
+    VALUES ('DW_ACCEL_METADATA', 'Fixture DW-ACCEL-02')
+    RETURNING source_sk INTO v_source;
+
+    INSERT INTO dw.dim_extraction
+        (source_sk, source_year, scope_hash, file_sha256, source_uri,
+         extracted_at, parser_version, completeness_status, tls_status)
+    VALUES
+        (v_source, 2025, repeat('a',64), repeat('b',64), 'fixture://dw-accel-metadata',
+         now(), 'dw-accel-2', 'complete', 'not_applicable')
+    RETURNING extraction_sk INTO v_extraction;
+
+    -- Reproduit la tentative de modification des métadonnées d'extraction.
+    BEGIN
+        UPDATE dw.dim_extraction
+           SET file_sha256 = repeat('c',64)
+         WHERE extraction_sk = v_extraction;
+        RAISE EXCEPTION 'Une identité d’extraction a été modifiée';
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    IF NOT v_rejected THEN
+        RAISE EXCEPTION 'La modification de dw.dim_extraction.file_sha256 n’a pas été bloquée';
+    END IF;
+
+    -- Une reprise vide est une transition nominale LOADING → RECONCILED.
+    v_journal := infra.begin_load(v_extraction, 'dw.f_prevision_danger',
+                                  repeat('d',64), 'dw-accel-2', 0);
+    PERFORM infra.finish_load(v_journal, 0, 0, 0, 0);
+
+    -- Reproduit exactement RECONCILED → FAILED : doit échouer avant tout changement.
+    v_rejected := FALSE;
+    BEGIN
+        UPDATE infra.load_journal
+           SET status = 'FAILED', failed_at = now(),
+               error_code = 'FORGED', error_detail = 'mutation directe'
+         WHERE load_journal_sk = v_journal;
+        RAISE EXCEPTION 'Un journal RECONCILED a été rétrogradé en FAILED';
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    IF NOT v_rejected THEN
+        RAISE EXCEPTION 'La rétrogradation RECONCILED → FAILED n’a pas été bloquée';
+    END IF;
+    IF (SELECT status FROM infra.load_journal WHERE load_journal_sk = v_journal) <> 'RECONCILED' THEN
+        RAISE EXCEPTION 'Le statut du journal a changé malgré le refus';
+    END IF;
+
+    INSERT INTO infra.load_lot
+        (source_code, scope_hash, manifest_sha256, expected_artifacts)
+    VALUES ('COG_INSEE_OCCITANIE', repeat('e',64), repeat('f',64), v_expected)
+    RETURNING load_lot_sk INTO v_lot;
+
+    -- L'identité du manifeste ne peut pas être remplacée après création.
+    v_rejected := FALSE;
+    BEGIN
+        UPDATE infra.load_lot
+           SET manifest_sha256 = repeat('0',64)
+         WHERE load_lot_sk = v_lot;
+        RAISE EXCEPTION 'Le manifeste d’un lot a été remplacé';
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    IF NOT v_rejected THEN
+        RAISE EXCEPTION 'La mutation de infra.load_lot.manifest_sha256 n’a pas été bloquée';
+    END IF;
+
+    -- Une transition arbitraire VALIDATING → FAILED est également interdite.
+    v_rejected := FALSE;
+    BEGIN
+        UPDATE infra.load_lot
+           SET status = 'FAILED'
+         WHERE load_lot_sk = v_lot;
+        RAISE EXCEPTION 'Le statut du lot a été modifié hors transition autorisée';
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    IF NOT v_rejected THEN
+        RAISE EXCEPTION 'Une transition illégitime du lot a été acceptée';
+    END IF;
+END;
+$$;
