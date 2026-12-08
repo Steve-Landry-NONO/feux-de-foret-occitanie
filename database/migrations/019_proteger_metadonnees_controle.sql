@@ -145,52 +145,74 @@ BEGIN
             RAISE EXCEPTION 'Promotion APPLIED du lot invalide'
                 USING ERRCODE = 'check_violation';
         END IF;
-        IF (SELECT COUNT(*) FROM infra.load_lot_artifact
-             WHERE load_lot_sk = OLD.load_lot_sk) <> infra.jsonb_object_count(OLD.expected_artifacts)
-           OR EXISTS (
-               SELECT 1
-                 FROM jsonb_each_text(OLD.expected_artifacts) e
-                 LEFT JOIN infra.load_lot_artifact a
-                   ON a.load_lot_sk = OLD.load_lot_sk
-                  AND a.artifact_name = e.key
-                 LEFT JOIN infra.cog_artifact_contract c
-                   ON c.artifact_name = e.key
-                WHERE a.load_lot_artifact_sk IS NULL
-                   OR a.validation_status IS DISTINCT FROM 'CONFORME'
-                   OR rtrim(a.output_sha256) IS DISTINCT FROM e.value
-                   OR a.target_table IS DISTINCT FROM c.target_table
-                   OR a.extraction_sk IS NULL
-                   OR NOT EXISTS (
+        IF OLD.source_code = 'COG_INSEE_OCCITANIE' THEN
+            IF (SELECT COUNT(*) FROM infra.load_lot_artifact
+                 WHERE load_lot_sk = OLD.load_lot_sk) <> infra.jsonb_object_count(OLD.expected_artifacts)
+               OR EXISTS (
+                   SELECT 1
+                     FROM jsonb_each_text(OLD.expected_artifacts) e
+                     LEFT JOIN infra.load_lot_artifact a
+                       ON a.load_lot_sk = OLD.load_lot_sk
+                      AND a.artifact_name = e.key
+                     LEFT JOIN infra.cog_artifact_contract c
+                       ON c.artifact_name = e.key
+                    WHERE a.load_lot_artifact_sk IS NULL
+                       OR a.validation_status IS DISTINCT FROM 'CONFORME'
+                       OR rtrim(a.output_sha256) IS DISTINCT FROM e.value
+                       OR a.target_table IS DISTINCT FROM c.target_table
+                       OR a.extraction_sk IS NULL
+                       OR NOT EXISTS (
+                           SELECT 1
+                             FROM infra.load_journal j
+                            WHERE j.extraction_sk = a.extraction_sk
+                              AND j.target_table = a.target_table
+                              AND j.status = 'RECONCILED'
+                              AND j.reconciled_at IS NOT NULL
+                              AND rtrim(j.output_sha256) = rtrim(a.output_sha256)
+                              AND j.expected_rows = CASE
+                                  WHEN a.target_table = 'infra.cog_artifact_validation' THEN 1
+                                  ELSE a.row_count
+                              END
+                              AND j.staged_rows = j.expected_rows
+                              AND j.inserted_rows + j.identical_rows = j.expected_rows
+                       )
+                       OR (
+                           a.target_table = 'infra.cog_artifact_validation'
+                           AND NOT EXISTS (
+                               SELECT 1
+                                 FROM infra.cog_artifact_validation v
+                                 JOIN infra.load_lot l ON l.load_lot_sk = a.load_lot_sk
+                                WHERE v.extraction_sk = a.extraction_sk
+                                  AND v.artifact_name = a.artifact_name
+                                  AND v.source_row_count = a.row_count
+                                  AND rtrim(v.output_sha256) = rtrim(a.output_sha256)
+                                  AND rtrim(v.manifest_sha256) = rtrim(l.manifest_sha256)
+                           )
+                       )
+               ) THEN
+                RAISE EXCEPTION 'Promotion APPLIED COG refusée : cinq artefacts, SHA, cibles, journaux et attestations doivent être réconciliés'
+                    USING ERRCODE = 'check_violation';
+            END IF;
+        ELSE
+            -- Les lots génériques conservent le contrat antérieur de 016 :
+            -- seuls les artefacts ciblant une table DW exigent un journal réconcilié.
+            IF EXISTS (
+                SELECT 1
+                  FROM infra.load_lot_artifact a
+                 WHERE a.load_lot_sk = OLD.load_lot_sk
+                   AND a.target_table IS NOT NULL
+                   AND NOT EXISTS (
                        SELECT 1
                          FROM infra.load_journal j
                         WHERE j.extraction_sk = a.extraction_sk
                           AND j.target_table = a.target_table
                           AND j.status = 'RECONCILED'
                           AND j.reconciled_at IS NOT NULL
-                          AND rtrim(j.output_sha256) = rtrim(a.output_sha256)
-                          AND j.expected_rows = CASE
-                              WHEN a.target_table = 'infra.cog_artifact_validation' THEN 1
-                              ELSE a.row_count
-                          END
-                          AND j.staged_rows = j.expected_rows
-                          AND j.inserted_rows + j.identical_rows = j.expected_rows
                    )
-                   OR (
-                       a.target_table = 'infra.cog_artifact_validation'
-                       AND NOT EXISTS (
-                           SELECT 1
-                             FROM infra.cog_artifact_validation v
-                             JOIN infra.load_lot l ON l.load_lot_sk = a.load_lot_sk
-                            WHERE v.extraction_sk = a.extraction_sk
-                              AND v.artifact_name = a.artifact_name
-                              AND v.source_row_count = a.row_count
-                              AND rtrim(v.output_sha256) = rtrim(a.output_sha256)
-                              AND rtrim(v.manifest_sha256) = rtrim(l.manifest_sha256)
-                       )
-                   )
-           ) THEN
-            RAISE EXCEPTION 'Promotion APPLIED refusée : cinq artefacts, SHA, cibles, journaux et attestations doivent être réconciliés'
-                USING ERRCODE = 'check_violation';
+            ) THEN
+                RAISE EXCEPTION 'Promotion APPLIED refusée : journal cible non réconcilié'
+                    USING ERRCODE = 'check_violation';
+            END IF;
         END IF;
     ELSE
         RAISE EXCEPTION 'Transition de lot interdite : % -> %', OLD.status, NEW.status
