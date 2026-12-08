@@ -304,12 +304,15 @@ def charger_donnees(connexion, extraction_sk, groupe, promouvoir):
     with connexion.cursor() as cur:
         cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
                     (f"feux:{SOURCE_CODE}:{extraction_sk}",))
-        cur.execute("SELECT status, rtrim(output_sha256) FROM infra.load_journal "
+        cur.execute("SELECT status, rtrim(output_sha256), expected_rows FROM infra.load_journal "
                     "WHERE extraction_sk = %s AND target_table = %s", (extraction_sk, CIBLE))
         journal = cur.fetchone()
         if journal and journal[0] == "RECONCILED" and journal[1] == groupe["sha256_tranche"]:
-            cur.execute("SELECT count(*) FROM dw.f_prevision_danger WHERE extraction_sk = %s", (extraction_sk,))
-            resultat.update(statut="DEJA_CHARGE", inserees=0, identiques=cur.fetchone()[0])
+            if journal[2] != attendues:
+                raise ConflitDeContenu(f"infra.load_journal : {journal[2]} ligne(s) réconciliée(s) pour "
+                                       f"{attendues} attendue(s) (extraction {extraction_sk})")
+            _verifier_charge(cur, extraction_sk, annee, groupe)  # rejeu : aucune écriture, tout est relu
+            resultat.update(statut="DEJA_CHARGE", inserees=0, identiques=attendues)
         else:
             cur.execute("SELECT infra.begin_load(%s, %s, %s, %s, %s)",
                         (extraction_sk, CIBLE, groupe["sha256_tranche"], PARSER_VERSION, attendues))
@@ -358,6 +361,34 @@ def _verifier_staging(cur, extraction_sk, lignes):
         raise ConflitDeContenu(
             f"stg.mdf_prevision : {len(differentes)} ligne(s) au contenu différent, "
             f"{len(en_trop)} ligne(s) en base absente(s) du lot (extraction {extraction_sk})")
+
+
+def _verifier_charge(cur, extraction_sk, annee, groupe):
+    """Rejeu d'une extraction réconciliée : staging, faits, rattachement et couverture relus en base."""
+    lignes = groupe["lignes"]
+    _verifier_staging(cur, extraction_sk, lignes)
+    cur.execute("""SELECT f.code_departement_source, f.date_validite, f.echeance, f.date_reference,
+                          f.niveau_danger, f.source_reference_at, f.payload_sha256, f.source_year,
+                          f.source_payload, d.code_departement,
+                          f.date_validite >= d.valid_from AND (d.valid_to IS NULL OR f.date_validite < d.valid_to)
+                     FROM dw.f_prevision_danger f LEFT JOIN dw.dim_departement d USING (departement_sk)
+                    WHERE f.extraction_sk = %s""", (extraction_sk,))
+    en_base = {(r[0], r[1], r[2]): tuple(r[3:]) for r in cur.fetchall()}
+    attendu = {(x["departement"], x["_validite"], x["echeance"]):
+               (x["_reference"], int(x["niveau"]), x["_horodatage"], x["payload_sha256"], annee,
+                json.loads(x["source_payload"]), x["departement"], True) for x in lignes}
+    if en_base != attendu:
+        ecarts = len({k for k in attendu.keys() | en_base.keys() if attendu.get(k) != en_base.get(k)})
+        raise ConflitDeContenu(f"dw.f_prevision_danger : {ecarts} fait(s) différent(s) du lot "
+                               f"(extraction {extraction_sk})")
+    cur.execute("""SELECT d.code_departement, lower(c.coverage_period), upper(c.coverage_period), c.coverage_status
+                     FROM dw.f_source_coverage c JOIN dw.dim_departement d USING (departement_sk)
+                    WHERE c.extraction_sk = %s""", (extraction_sk,))
+    couverture_base = sorted(tuple(r) for r in cur.fetchall())
+    couverture_lot = sorted((code, debut, fin, groupe["completude"])
+                            for code, periodes in groupe["periodes"].items() for debut, fin in periodes)
+    if couverture_base != couverture_lot:
+        raise ConflitDeContenu(f"dw.f_source_coverage : couverture différente du lot (extraction {extraction_sk})")
 
 
 def _inserer_faits(cur, extraction_sk, annee, attendues, resultat):
@@ -457,14 +488,17 @@ def _promouvoir(cur, extraction_sk, annee):
 
 
 def consigner_echec(dsn, extraction_sk, groupe, erreur):
-    """Journalise l'échec dans une transaction séparée ; renvoie True si le journal l'a accepté."""
+    """Journalise l'échec dans une transaction séparée ; True si le journal est FAILED (un journal
+    RECONCILED n'est jamais réécrit : la réponse est alors False)."""
     psycopg2 = _psycopg()
     try:
         with psycopg2.connect(dsn) as connexion, connexion.cursor() as cur:
             cur.execute("SELECT infra.record_load_failure(%s, %s, %s, %s, %s, %s, %s)",
                         (extraction_sk, CIBLE, groupe["sha256_tranche"], PARSER_VERSION,
                          len(groupe["lignes"]), getattr(erreur, "code", "ERREUR_SQL"), str(erreur)[:1000]))
-        return True
+            cur.execute("SELECT status FROM infra.load_journal WHERE extraction_sk = %s AND target_table = %s",
+                        (extraction_sk, CIBLE))
+            return cur.fetchone()[0] == "FAILED"
     except psycopg2.Error:
         return False
 
