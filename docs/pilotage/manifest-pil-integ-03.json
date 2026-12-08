@@ -1,0 +1,562 @@
+{
+  "status": "CANDIDAT_NON_QUALIFIE",
+  "base": "9ecdc1496ca4f8c5cf6f2ad10d9b8529e2eb07ca",
+  "sources": {
+    "dw": "f1d8d1d54ff4d585162e2d4395fabee4efa855b8",
+    "etl": "0910a84c2a1b2e5556c424cf6a03ac7f52a6f83f",
+    "mdf": "14b8bab54f2cd0d47006bd917a525ecd1a4451c8",
+    "pilotage": "7a842b9ad8cce5ebfd297ee286d765f0181dc6b7"
+  },
+  "records": [
+    {
+      "path": ".env.example",
+      "lot": "dw",
+      "sourceSha": "be3215d672ff1d7e251817a06f4da1c5f3b45f24",
+      "sha": "be3215d672ff1d7e251817a06f4da1c5f3b45f24",
+      "action": "identical"
+    },
+    {
+      "path": ".github/workflows/postgres-integration.yml",
+      "lot": "dw",
+      "sourceSha": "3e06548beded6ec497c86d385516abbe4effbb96",
+      "sha": "3e06548beded6ec497c86d385516abbe4effbb96",
+      "action": "identical",
+      "sourceRef": "f1d8d1d54ff4d585162e2d4395fabee4efa855b8"
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "lot": "dw",
+      "sourceSha": "c4840d21353353c114efbe514efb402b86b671af",
+      "sha": "c4840d21353353c114efbe514efb402b86b671af",
+      "action": "identical"
+    },
+    {
+      "path": "README.md",
+      "lot": "dw",
+      "sourceSha": "b998ce7dbb3d801298a4883e61f0e267a6e59c83",
+      "action": "reconciled",
+      "sha": "368bccaea86e29a4e69a196b58a1c5c1c4668fdc",
+      "pilotageSourceSha": "2e6ccef3fdcc3611921c5b54d8ee13bd6c616be6",
+      "sourceRef": "5fe135e6e77460f7df02c80802a86b642b25abfe",
+      "pilotageRef": "7a842b9ad8cce5ebfd297ee286d765f0181dc6b7"
+    },
+    {
+      "path": "database/migrations/001_socle_dimensions.sql",
+      "lot": "dw",
+      "sourceSha": "2504f95477bb7cfa65aa3a6a049271a21d014d63",
+      "sha": "2504f95477bb7cfa65aa3a6a049271a21d014d63",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/002_staging_et_faits.sql",
+      "lot": "dw",
+      "sourceSha": "e7872590b43cb717988e34aad2afb12c43ee919c",
+      "sha": "e7872590b43cb717988e34aad2afb12c43ee919c",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/003_vues_q2_q3.sql",
+      "lot": "dw",
+      "sourceSha": "ccb03650f03721e6a2581a33e14d11bd7973b37d",
+      "sha": "ccb03650f03721e6a2581a33e14d11bd7973b37d",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/004_proteger_extractions_reference.sql",
+      "lot": "dw",
+      "sourceSha": "f6395971458d8e6ab0edaf36ba40c358af9480ca",
+      "sha": "f6395971458d8e6ab0edaf36ba40c358af9480ca",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/005_integrite_territoriale.sql",
+      "lot": "dw",
+      "sourceSha": "5db1948ca498a7b2d6dbaf1364627cd5b9bf95a8",
+      "sha": "5db1948ca498a7b2d6dbaf1364627cd5b9bf95a8",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/006_scoper_vue_bdiff_reference.sql",
+      "lot": "dw",
+      "sourceSha": "05771d560f816e157ab10f9df7620a60d96781e9",
+      "sha": "05771d560f816e157ab10f9df7620a60d96781e9",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/007_fk_et_rattachement_temporaires.sql",
+      "lot": "dw",
+      "sourceSha": "9a20f6a4e72a606c0e8838a2d12a4f69223f5ff6",
+      "sha": "9a20f6a4e72a606c0e8838a2d12a4f69223f5ff6",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/008_contrat_chargement_couverture.sql",
+      "lot": "dw",
+      "sourceSha": "661b8b3dd4c535869b85ca6a970fb06e487f36f2",
+      "sha": "661b8b3dd4c535869b85ca6a970fb06e487f36f2",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/009_kpi_couverture_et_paires.sql",
+      "lot": "dw",
+      "sourceSha": "30b201c491b0365184a546e138955eb45428c381",
+      "sha": "30b201c491b0365184a546e138955eb45428c381",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/010_idempotence_conflits_contenu.sql",
+      "lot": "dw",
+      "sourceSha": "654022dba9c774b424d47433bd4b02907f41257f",
+      "sha": "654022dba9c774b424d47433bd4b02907f41257f",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/011_referentiel_commune_scd2.sql",
+      "lot": "dw",
+      "sourceSha": "6db281b528ecf58e1e4d89c0565012bfc2d48c45",
+      "sha": "6db281b528ecf58e1e4d89c0565012bfc2d48c45",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/012_horodatage_mdf_obligatoire.sql",
+      "lot": "dw",
+      "sourceSha": "ae9d95d974095ac0c38f3d2c8eabfddae0fcf8c4",
+      "sha": "ae9d95d974095ac0c38f3d2c8eabfddae0fcf8c4",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/013_lot_cog_atomique.sql",
+      "lot": "dw",
+      "sourceSha": "7a3efa8cc8d974ac8a58b947c8afc759dbbd986a",
+      "sha": "7a3efa8cc8d974ac8a58b947c8afc759dbbd986a",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/014_scope_occitanie_et_validite_departement.sql",
+      "lot": "dw",
+      "sourceSha": "b2b71f724d11cfe0f038d638732d7fe9cb1cc386",
+      "sha": "b2b71f724d11cfe0f038d638732d7fe9cb1cc386",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/015_qualification_finale_entrepot.sql",
+      "lot": "dw",
+      "sourceSha": "3c3b28330873b677b8f3e3f5f19ab675a442d3ad",
+      "sha": "3c3b28330873b677b8f3e3f5f19ab675a442d3ad",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/016_sceller_rejeux_et_lots_cog.sql",
+      "lot": "dw",
+      "sourceSha": "3872539ef6194dfe840edd0d512280da3511e86a",
+      "sha": "3872539ef6194dfe840edd0d512280da3511e86a",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/017_serialiser_promotions_couverture.sql",
+      "lot": "dw",
+      "sourceSha": "be3726eff492a8b01a9fcc1110b055b425143825",
+      "sha": "be3726eff492a8b01a9fcc1110b055b425143825",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/018_sceller_old_new_et_borner_scd2.sql",
+      "lot": "dw",
+      "sourceSha": "e289b5c9b16c0d58a6ba0164196eed1afc14e2a6",
+      "sha": "e289b5c9b16c0d58a6ba0164196eed1afc14e2a6",
+      "action": "identical"
+    },
+    {
+      "path": "database/migrations/019_proteger_metadonnees_controle.sql",
+      "lot": "dw",
+      "sourceSha": "0daff8b16558f622e1ea865ec2ad2e4d100cd57e",
+      "sha": "0daff8b16558f622e1ea865ec2ad2e4d100cd57e",
+      "action": "identical"
+    },
+    {
+      "path": "docker-compose.yml",
+      "lot": "dw",
+      "sourceSha": "4cb6af08143a10357a041bc37489ee59e807263e",
+      "sha": "4cb6af08143a10357a041bc37489ee59e807263e",
+      "action": "identical"
+    },
+    {
+      "path": "docs/decisions/journal.md",
+      "lot": "dw",
+      "sourceSha": "3c5dbfbef162bb31a164b2eda10f78d4f4ad1cdb",
+      "action": "reconciled",
+      "sha": "6e3e4ce0c4dd5367b41e2d72aaeb9420a51e7be3",
+      "pilotageSourceSha": "63ca81426c26fd3f57ec4f2488e4692ae07622c4",
+      "sourceRef": "5fe135e6e77460f7df02c80802a86b642b25abfe",
+      "pilotageRef": "7a842b9ad8cce5ebfd297ee286d765f0181dc6b7"
+    },
+    {
+      "path": "docs/entrepot/README.md",
+      "lot": "dw",
+      "sourceSha": "2d9ca91970b03dcdc041cf9076cc0cbe6ad27cb2",
+      "sha": "9f1b292a74a1eb19c3b5c20c6d20b36d45d3e3d0",
+      "action": "redacted_documented"
+    },
+    {
+      "path": "docs/entrepot/contrat-staging.md",
+      "lot": "dw",
+      "sourceSha": "55f2746671e12d5f208344a1b92eb1a09260ad38",
+      "sha": "55f2746671e12d5f208344a1b92eb1a09260ad38",
+      "action": "identical"
+    },
+    {
+      "path": "docs/entrepot/dictionnaire-v0.md",
+      "lot": "dw",
+      "sourceSha": "c99fbca8604622f8704eeff1106522b899a4f337",
+      "sha": "c99fbca8604622f8704eeff1106522b899a4f337",
+      "action": "identical"
+    },
+    {
+      "path": "docs/entrepot/exemple-scd2-conques.md",
+      "lot": "dw",
+      "sourceSha": "9a3f33421600b930d323e60118464df0f75ef7cc",
+      "sha": "9a3f33421600b930d323e60118464df0f75ef7cc",
+      "action": "identical"
+    },
+    {
+      "path": "docs/entrepot/schema-etoile.md",
+      "lot": "dw",
+      "sourceSha": "7ce80045d071a6b6b449b568d73b31d7809bad5c",
+      "sha": "7ce80045d071a6b6b449b568d73b31d7809bad5c",
+      "action": "identical"
+    },
+    {
+      "path": "docs/entrepot/schema-etoile.mmd",
+      "lot": "dw",
+      "sourceSha": "87fb14e22da5f7d5512f8dc43557895bad86a21e",
+      "sha": "87fb14e22da5f7d5512f8dc43557895bad86a21e",
+      "action": "identical"
+    },
+    {
+      "path": "docs/entrepot/schema-physique-final.md",
+      "lot": "dw",
+      "sourceSha": "5d53af8e3c87fabad2ea913ca5d0baa44a738acf",
+      "sha": "5d53af8e3c87fabad2ea913ca5d0baa44a738acf",
+      "action": "identical"
+    },
+    {
+      "path": "docs/kpi/definitions-q2-q3.md",
+      "lot": "dw",
+      "sourceSha": "6d13e16e09d6effa07315b7d9292ba89b0c4d957",
+      "sha": "6d13e16e09d6effa07315b7d9292ba89b0c4d957",
+      "action": "identical"
+    },
+    {
+      "path": "docs/modelisation/schema-conceptuel-final.md",
+      "lot": "dw",
+      "sourceSha": "86666356027161156e3913138984c12cfab4db68",
+      "sha": "86666356027161156e3913138984c12cfab4db68",
+      "action": "identical"
+    },
+    {
+      "path": "docs/pilotage/PROJECT_STATUS.md",
+      "lot": "dw",
+      "sourceSha": "2147ac710ba5674c4706b09f20ccce352d8efaa6",
+      "action": "reconciled",
+      "sha": "c48fc4f167d028a3abed9008c3d17a0b134fbfdb",
+      "pilotageSourceSha": "b2b942ebead96bd018f1d8b8971e82cd1499fcb8",
+      "sourceRef": "5fe135e6e77460f7df02c80802a86b642b25abfe",
+      "pilotageRef": "7a842b9ad8cce5ebfd297ee286d765f0181dc6b7"
+    },
+    {
+      "path": "docs/resultats/intersection_j1_j2_feux.md",
+      "lot": "dw",
+      "sourceSha": "3644ecc4edfd3ec4462cb937be6c8c0ecbdaaf66",
+      "sha": "518745565d86eff28eb3df8946b8928ca80dccb2",
+      "action": "redacted"
+    },
+    {
+      "path": "docs/resultats/qualification-q3-2024-2026.md",
+      "lot": "dw",
+      "sourceSha": "5818fa4790627e32bf723880f650722844be920c",
+      "sha": "5818fa4790627e32bf723880f650722844be920c",
+      "action": "identical"
+    },
+    {
+      "path": "docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv",
+      "lot": "dw",
+      "sourceSha": "ccb5a266fad617b935fe0db4eb71dd7be0df9737",
+      "sha": "ccb5a266fad617b935fe0db4eb71dd7be0df9737",
+      "action": "identical"
+    },
+    {
+      "path": "docs/resultats/references/kpi_scenarios_q2_q3_manifest_2024_2025.json",
+      "lot": "dw",
+      "sourceSha": "ed20b8a9cf05cdddc0a36253a3b9bfd079f184b8",
+      "sha": "ed20b8a9cf05cdddc0a36253a3b9bfd079f184b8",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/db/demo-soutenance.sql",
+      "lot": "dw",
+      "sourceSha": "f64047d6f06e14a5556c96434ec11d62def6541e",
+      "sha": "f64047d6f06e14a5556c96434ec11d62def6541e",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/db/migrate.sh",
+      "lot": "dw",
+      "sourceSha": "f2eb62f3d6080ff97510c89da6e2fdd0f2e9c877",
+      "sha": "f2eb62f3d6080ff97510c89da6e2fdd0f2e9c877",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/db/reconcile-j1-j2.sql",
+      "lot": "dw",
+      "sourceSha": "e60d13d3491bde8405b08b5bc4b902eccabb0496",
+      "sha": "e60d13d3491bde8405b08b5bc4b902eccabb0496",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/db/reconcile-q3.sql",
+      "lot": "dw",
+      "sourceSha": "e24bfc0f2b46fefc80c104cbe2f0b6171b38a399",
+      "sha": "e24bfc0f2b46fefc80c104cbe2f0b6171b38a399",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/db/reconcile-real-data.sql",
+      "lot": "dw",
+      "sourceSha": "262bee64fe1e7fd2dece1899942358d4be743e48",
+      "sha": "3b82bc9916f2f3342a777b69824223b462887a43",
+      "action": "redacted_private_input"
+    },
+    {
+      "path": "scripts/db/test-integration.sh",
+      "lot": "dw",
+      "sourceSha": "35cd016b5e5ce6fa5087e7d4abd6b5a3b324e740",
+      "sha": "35cd016b5e5ce6fa5087e7d4abd6b5a3b324e740",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/db/test-upgrade-014-018.sh",
+      "lot": "dw",
+      "sourceSha": "8fa06ce49cd076bfb04bba7d406644f51408eb79",
+      "sha": "8fa06ce49cd076bfb04bba7d406644f51408eb79",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/db/test-upgrade-014-019.sh",
+      "lot": "dw",
+      "sourceSha": "a217c57bf08593dd3991d45c81f44656013715bc",
+      "sha": "a217c57bf08593dd3991d45c81f44656013715bc",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/recette/__init__.py",
+      "lot": "dw",
+      "sourceSha": "b6707e630b364cbb8a296c2d6aa79d6930f34b68",
+      "sha": "b6707e630b364cbb8a296c2d6aa79d6930f34b68",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/recette/comparer_q3_2024_2026.py",
+      "lot": "dw",
+      "sourceSha": "a5f55c9ffbd7d4678bbe180d1239ff291972cdc7",
+      "sha": "a5f55c9ffbd7d4678bbe180d1239ff291972cdc7",
+      "action": "identical"
+    },
+    {
+      "path": "tests/sql/test_dw_final.sql",
+      "lot": "dw",
+      "sourceSha": "b4e9091765750eacb441633011dcb973833c5839",
+      "sha": "b4e9091765750eacb441633011dcb973833c5839",
+      "action": "identical",
+      "sourceRef": "f1d8d1d54ff4d585162e2d4395fabee4efa855b8"
+    },
+    {
+      "path": "tests/sql/test_warehouse.sql",
+      "lot": "dw",
+      "sourceSha": "8f0ec4d9487c860069a2c20624591bc2282265f9",
+      "sha": "8f0ec4d9487c860069a2c20624591bc2282265f9",
+      "action": "identical"
+    },
+    {
+      "path": "tests/test_comparer_q3_2024_2026.py",
+      "lot": "dw",
+      "sourceSha": "2e3e9729c5bcedc9ca9171ba52f40c734ed2e885",
+      "sha": "2e3e9729c5bcedc9ca9171ba52f40c734ed2e885",
+      "action": "identical"
+    },
+    {
+      "path": "tests/test_postgres_concurrency.py",
+      "lot": "dw",
+      "sourceSha": "d79b2827b7be0428b30d6d97a75bb1300434c261",
+      "sha": "d79b2827b7be0428b30d6d97a75bb1300434c261",
+      "action": "identical"
+    },
+    {
+      "path": ".github/workflows/chargeurs-postgresql.yml",
+      "lot": "etl",
+      "sourceSha": "6af08fb931c9bf09e0408cab937e0799b5d165b0",
+      "sha": "6af08fb931c9bf09e0408cab937e0799b5d165b0",
+      "action": "identical",
+      "sourceRef": "0910a84c2a1b2e5556c424cf6a03ac7f52a6f83f"
+    },
+    {
+      "path": "docs/pipeline/architecture-ingestion.md",
+      "lot": "etl",
+      "sourceSha": "f5d55b91fe1645bea300112412f8e940ffc315f4",
+      "sha": "f5d55b91fe1645bea300112412f8e940ffc315f4",
+      "action": "identical"
+    },
+    {
+      "path": "docs/pipeline/chargeur-postgresql.md",
+      "lot": "etl",
+      "sourceSha": "5086acf1f3e38d082c9386137dca66960a1e4fe2",
+      "sha": "5086acf1f3e38d082c9386137dca66960a1e4fe2",
+      "action": "identical",
+      "sourceRef": "0910a84c2a1b2e5556c424cf6a03ac7f52a6f83f"
+    },
+    {
+      "path": "docs/pipeline/contrat-chargement-postgresql.md",
+      "lot": "etl",
+      "sourceSha": "8d244a0050d48ef4c76e9b37ed07e1f547a06703",
+      "sha": "8d244a0050d48ef4c76e9b37ed07e1f547a06703",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/charger_cog_postgresql.py",
+      "lot": "etl",
+      "sourceSha": "dd7583ea49394d31dc25d7deff5afadfab8b6eb1",
+      "sha": "dd7583ea49394d31dc25d7deff5afadfab8b6eb1",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/charger_postgresql.py",
+      "lot": "etl",
+      "sourceSha": "108e58f2c885b6b66be8234a87324a764703d5a2",
+      "sha": "108e58f2c885b6b66be8234a87324a764703d5a2",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/consolider_cog.py",
+      "lot": "etl",
+      "sourceSha": "e7b6ff020653cb0e963de7663cf25bf7b7707b12",
+      "sha": "e7b6ff020653cb0e963de7663cf25bf7b7707b12",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/consolider_meteo.py",
+      "lot": "etl",
+      "sourceSha": "2198d849c0f5130ad4e3e1aaa461becde310f656",
+      "sha": "2198d849c0f5130ad4e3e1aaa461becde310f656",
+      "action": "identical"
+    },
+    {
+      "path": "scripts/recette/chargement_complet.py",
+      "lot": "etl",
+      "sourceSha": "216e683286603ad577d5990a4f0f2bbdcaf84813",
+      "sha": "216e683286603ad577d5990a4f0f2bbdcaf84813",
+      "action": "identical"
+    },
+    {
+      "path": "tests/test_charger_cog_postgresql.py",
+      "lot": "etl",
+      "sourceSha": "d55799339551f434b29f85708ea424d38db4b8c3",
+      "sha": "d55799339551f434b29f85708ea424d38db4b8c3",
+      "action": "identical"
+    },
+    {
+      "path": "tests/test_charger_postgresql.py",
+      "lot": "etl",
+      "sourceSha": "840044cf686c289dcd25070873185b10d6242710",
+      "sha": "840044cf686c289dcd25070873185b10d6242710",
+      "action": "identical"
+    },
+    {
+      "path": "tests/test_consolider_cog.py",
+      "lot": "etl",
+      "sourceSha": "f6c112aed188d20cf3be732a58c9508c45d0d0b3",
+      "sha": "f6c112aed188d20cf3be732a58c9508c45d0d0b3",
+      "action": "identical"
+    },
+    {
+      "path": "tests/test_consolider_meteo.py",
+      "lot": "etl",
+      "sourceSha": "bedcca047c964bc11302d9c57e26accb798a013f",
+      "sha": "bedcca047c964bc11302d9c57e26accb798a013f",
+      "action": "identical"
+    },
+    {
+      "path": "tests/test_recette_chargement_complet.py",
+      "lot": "etl",
+      "sourceSha": "dfd62f27ab79eeb8ee072eda7ab2ca95b2fb23d2",
+      "sha": "dfd62f27ab79eeb8ee072eda7ab2ca95b2fb23d2",
+      "action": "identical"
+    },
+    {
+      "path": "datasets/public/meteo_des_forets/README.md",
+      "lot": "mdf",
+      "sourceSha": "9160022dac16794af7d7004cc70166c394e0d42c",
+      "sha": "9160022dac16794af7d7004cc70166c394e0d42c",
+      "action": "identical",
+      "sourceRef": "14b8bab54f2cd0d47006bd917a525ecd1a4451c8"
+    },
+    {
+      "path": "datasets/public/meteo_des_forets/manifest.json",
+      "lot": "mdf",
+      "sourceSha": "d27b2ca388421077ddf613adbf47e2a782ba76a0",
+      "sha": "d27b2ca388421077ddf613adbf47e2a782ba76a0",
+      "action": "identical"
+    },
+    {
+      "path": "datasets/public/meteo_des_forets/mdf_2024.csv.gz",
+      "lot": "mdf",
+      "sourceSha": "c65cece5cc10d763aabfa4f6a148cfc6d4395f42",
+      "sha": "c65cece5cc10d763aabfa4f6a148cfc6d4395f42",
+      "action": "identical"
+    },
+    {
+      "path": "datasets/public/meteo_des_forets/mdf_2025.csv.gz",
+      "lot": "mdf",
+      "sourceSha": "7d688f8f6c5991ea3006a34ddd97a469afad9b45",
+      "sha": "7d688f8f6c5991ea3006a34ddd97a469afad9b45",
+      "action": "identical"
+    },
+    {
+      "path": "datasets/public/meteo_des_forets/mdf_2026.csv.gz",
+      "lot": "mdf",
+      "sourceSha": "7e5ef485566d5e2be8f695bc1025a2e59f4938d7",
+      "sha": "7e5ef485566d5e2be8f695bc1025a2e59f4938d7",
+      "action": "identical"
+    },
+    {
+      "path": "docs/sources/fiches/meteo_des_forets_2024_2026.md",
+      "lot": "mdf",
+      "sourceSha": "3f324b499a201564108048fbd5e1457760bf7c35",
+      "sha": "3f324b499a201564108048fbd5e1457760bf7c35",
+      "action": "identical",
+      "sourceRef": "14b8bab54f2cd0d47006bd917a525ecd1a4451c8"
+    },
+    {
+      "path": "database/migrations/020_coherer_code_erreur_failed.sql",
+      "lot": "dw",
+      "sourceSha": "ed4bb4e076447f5c2e4dc794b27d355e4fe6aa1a",
+      "sha": "ed4bb4e076447f5c2e4dc794b27d355e4fe6aa1a",
+      "action": "identical",
+      "sourceRef": "f1d8d1d54ff4d585162e2d4395fabee4efa855b8"
+    },
+    {
+      "path": "scripts/db/test-upgrade-019-020.sh",
+      "lot": "dw",
+      "sourceSha": "6c98e44c92b5a5409c477b806075b70c8f442ea5",
+      "sha": "6c98e44c92b5a5409c477b806075b70c8f442ea5",
+      "action": "identical",
+      "sourceRef": "f1d8d1d54ff4d585162e2d4395fabee4efa855b8"
+    }
+  ],
+  "limits": [
+    "Parent unique main après #61, aucun ancêtre #63 ou #44/#62 ajouté.",
+    "Recette BDIFF réelle exige une référence privée autorisée, non exécutée ; aucun GO Q2.",
+    "Correction 020 et CI à requalifier sur ce candidat ; contrôles de diffusion non exhaustifs.",
+    "L'historique déjà existant du dépôt n'est pas nettoyé ; ancien #63 non promouvable.",
+    "Rôle runtime non-superutilisateur non qualifié ; démonstration isolée."
+  ],
+  "previousCandidate": "8336021448b3664b6e23e3eaaa39597ff2bae04a"
+}
