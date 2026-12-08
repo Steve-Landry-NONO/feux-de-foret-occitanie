@@ -1,6 +1,6 @@
 # Fiche source — Archives Météo des forêts (2024, 2025, 2026)
 
-> **Statut d'intégration dans `main` (02/12/2026, ticket #37, lot L1).** Fiche reprise de la PR #3 (commit source `3912179`) avec cet encadré seul. Les liens vers les rapports de profilage (`docs/resultats/…`) et vers les scripts de collecte visent des fichiers **non repris** dans ce lot (résultats et scripts reportés, voir `docs/pipeline/decoupage-pr3.md`) : ils sont volontairement cassés et ne constituent pas une preuve disponible dans `main`.
+> **Candidat à l'intégration (02/12/2026, ticket #37, lot L1).** Fiche reprise de la PR #3 (commit source `3912179`), avec pour seuls ajouts cet encadré et la section « Attribution ». Les liens vers les rapports de profilage (`docs/resultats/…`) et vers les scripts de collecte visent des fichiers **non repris** dans ce lot (résultats et scripts reportés, voir `docs/pipeline/decoupage-pr3.md`) : ils sont volontairement cassés et ne constituent pas une preuve disponible dans `main`.
 >
 > **Réserve MDF-10 :** la mention « sémantique J+1/J+2 confirmée par Météo-France » ne règle pas l'équivalence entre la colonne `date` des fichiers et `Reference_time` (heure de production). Cette équivalence reste non confirmée.
 >
