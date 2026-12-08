@@ -557,6 +557,28 @@ La grille RACER reste évaluée sur ses cinq critères dans chaque fiche. La rev
 | Application partielle ou dérogations non tracées à la règle ≥3 | écart entre seuil théorique et activations réelles | cible théorique atteinte sans changement réel, ou inversement | journaliser décision, dérogation, motif et heures par activation ; propriétaire SDIS |
 | Cible de 50 % interprétée comme économies | conversion directe des jours en euros | promesse budgétaire infondée | séparer jours, agent-heures, temps réaffecté, dépense évitée et coût incrémental ; Steve/Chantal |
 
+### 8.8 Lissage, petits effectifs et matrice « si… alors… »
+
+**Lissage et agrégation.** Le polycopié recommande de comparer des fenêtres glissantes de trois ou cinq ans pour les phénomènes irréguliers, de publier les effectifs et de vérifier les résultats à la maille inférieure avant une conclusion agrégée. Application au dossier :
+- Q1 : ne pas interpréter une année isolée ; dès que BDIFF est autorisée et qualifiée sur une profondeur suffisante, publier le taux annuel et une moyenne glissante 3 ans (5 ans si l’historique le permet), avec les nombres d’événements et les surfaces sous-jacentes. À ce jour, aucun lissage Q1 n’est calculable.
+- Q2 : publier C, F, F−C et les jours hors couverture ; la rareté des jours avec feu interdit de conclure à partir d’un petit dénominateur. Pas de lissage qui masquerait un jour critique non couvert.
+- Q3/Q4 : les trois saisons 2024–2026 permettent un descriptif de sensibilité, pas une estimation robuste du bruit ni une tendance. Les jours successifs sont dépendants ; ne pas traiter 119 jours comme 119 observations indépendantes. Les comparaisons départementales doivent être examinées avant agrégation régionale (risque de paradoxe de Simpson).
+- Q5 : médiane pour le délai typique, P90 pour la queue ; moyenne seulement en complément si la question porte sur la charge totale de temps. Comparer à composition d’interventions constante.
+- Q6 : conserver le maximum par catégorie et scénario, accompagné de la distribution des plages et de leur fréquence ; ne pas laisser un scénario extrême devenir une estimation du besoin permanent.
+
+**Matrice « si… alors… » — règles à valider par le propriétaire métier :**
+
+| KPI / condition | Alors — action proposée | Limite avant déclenchement |
+|---|---|---|
+| Q1 : source BDIFF, surface ou géographie non comparable | Suspendre le classement territorial et demander la qualification/correction de la source | Pas de rang ni de cible chiffrée tant que la couverture et le millésime ne sont pas prouvés |
+| Q2 : couverture C/F inconnue, insuffisante ou F=0 | Ne pas relever le seuil météo ; ouvrir une revue de données et de sécurité | Aucun taux imputé à zéro ; marge de non-dégradation de 0 point encore à approuver |
+| Q3 : charge simulée supérieure à la capacité de surveillance fixée avant saison, ou incident critique un jour non activé | Transmettre au responsable opérationnel pour revue de capacité, dérogation ou règle d’activation | Capacité, incident critique, journal de dérogation et escalade à définir avant pilote |
+| Q4 : rupture de format, de couverture, de périmètre ou de convention entre saisons | Suspendre la comparaison interannuelle et recalculer une cohorte homogène | Une variation de taux ne déclenche pas seule une modification de doctrine |
+| Q5 : médiane ou P90 dépasse le seuil de délai approuvé par le SDIS | Analyser secteur, catégorie d’intervention et disponibilité ; proposer une revue de prépositionnement | Seuil de délai et délai de consolidation à définir par le SDIS |
+| Q6 : déficit positif sur une ressource déclarée critique dans un scénario validé | Escalader au responsable opérationnel pour arbitrage de renfort / mutualisation | Règles de besoin, criticité, disponibilité et non-double-comptage à valider |
+
+Une zone verte/orange/rouge n’est pas attribuée tant que les références, le bruit et les seuils d’action ne sont pas approuvés. Le seuil d’alerte statistique et le seuil d’action opérationnelle restent deux objets distincts.
+
 ### 8.8 Supports pédagogiques et limites d’accès
 
 L’alignement applique le polycopié MD5 « Définition de KPIs : mesurer pour décider » (séances 1 à 4, notamment la séance 3 du 7 décembre) : normalisation, lissage, moyenne/médiane, distinction cible/seuil d’action, Goodhart, petits effectifs, agrégation, fausses alertes et matrice « si… alors… ». Il applique aussi la fiche en treize champs et la distinction RACER (qualité de l’indicateur) / SMART (formulation de l’objectif).
