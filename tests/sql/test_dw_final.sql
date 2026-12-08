@@ -544,6 +544,24 @@ BEGIN
         END IF;
     END LOOP;
 
+    -- Tabulations et retours à la ligne seuls sont également des codes blancs.
+    v_rejected := FALSE;
+    BEGIN
+        PERFORM infra.record_load_failure(
+            v_extraction, 'dw.f_prevision_danger', repeat('a',64),
+            'dw-closure-03', 0, E' \\t\\n ', 'tab/newline only'
+        );
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    IF NOT v_rejected OR EXISTS (
+        SELECT 1 FROM infra.load_journal
+         WHERE extraction_sk = v_extraction
+           AND target_table = 'dw.f_prevision_danger'
+    ) THEN
+        RAISE EXCEPTION 'Les caractères blancs autres que l’espace simple ont été acceptés';
+    END IF;
+
     -- La garde protège également les INSERT SQL directs, pas seulement la fonction.
     v_rejected := FALSE;
     BEGIN
@@ -639,7 +657,14 @@ BEGIN
         SELECT 1 FROM infra.load_journal
          WHERE extraction_sk = v_extraction
            AND status = 'FAILED'
-           AND NULLIF(BTRIM(error_code), '') IS NULL
+           AND NULLIF(regexp_replace(error_code, '^[[:space:]]+|[[:space:]]+
+    ) THEN
+        RAISE EXCEPTION 'Un journal FAILED invalide subsiste après les scénarios';
+    END IF;
+END;
+$$;
+ROLLBACK;
+, '', 'g'), '') IS NULL
     ) THEN
         RAISE EXCEPTION 'Un journal FAILED invalide subsiste après les scénarios';
     END IF;
