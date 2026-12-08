@@ -1,0 +1,119 @@
+[
+  {
+    "code": "09",
+    "libelle": "Ariège",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "11",
+    "libelle": "Aude",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "12",
+    "libelle": "Aveyron",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "30",
+    "libelle": "Gard",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "31",
+    "libelle": "Haute-Garonne",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "32",
+    "libelle": "Gers",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "34",
+    "libelle": "Hérault",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "46",
+    "libelle": "Lot",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "48",
+    "libelle": "Lozère",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "65",
+    "libelle": "Hautes-Pyrénées",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "66",
+    "libelle": "Pyrénées-Orientales",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "81",
+    "libelle": "Tarn",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  },
+  {
+    "code": "82",
+    "libelle": "Tarn-et-Garonne",
+    "region": "76",
+    "valid_from": "2024-01-01",
+    "valid_to": "2025-01-01",
+    "validity_evidence": "official_reference",
+    "validity_source": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01 ; COG INSEE 2024–2026 ; consulté 2026-12-03 ; voir preuves.json"
+  }
+]
