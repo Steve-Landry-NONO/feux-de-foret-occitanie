@@ -1,0 +1,299 @@
+{
+  "mission": "QUA-ACCEL-02",
+  "date": "2026-12-08",
+  "composants": {
+    "dw_62": "5fe135e6e77460f7df02c80802a86b642b25abfe",
+    "dw_44": "a8ad241e2cdcf54463cd3780305ac11e375491fc",
+    "etl_50": "68afdd052d2e56a95f0dd063fce5088acd627adb",
+    "archives_46": "a762e0276ad8d88fdc0c63294f434957aa62be4e",
+    "referentiel_52": "ff34e9176e005d51363b5a2ee5b9fb5207e0a266",
+    "main_compare": "a384f678f38d1487f19fa9b10ce5e8ceca82865b"
+  },
+  "execution": {
+    "postgresql": "16.16",
+    "python": "3.12.14",
+    "psycopg2_binary": "2.9.11",
+    "base_jetable": true
+  },
+  "migrations": {
+    "fichiers_001_018_identiques": 18,
+    "sha256": {
+      "database/migrations/001_socle_dimensions.sql": "d3fb1d64c68feaef0765abf57ea26085ec4be51864d848013e12fd80e22988e7",
+      "database/migrations/002_staging_et_faits.sql": "989db511ad119701b6abd432b3a3b000bc4d5d4fe6a42963249510798aa75d69",
+      "database/migrations/003_vues_q2_q3.sql": "df3641b21cbe204d3a7b810ee2ed23689192309ff8456718ee6c4fe224a647d4",
+      "database/migrations/004_proteger_extractions_reference.sql": "3589cdf9318fbd8757d124024b401f226f719386e7ffb4b3cec145a140eed16a",
+      "database/migrations/005_integrite_territoriale.sql": "6bab75d2d70d89db1911e54f681bbf092ed991c116696521c949de1a21cd2b32",
+      "database/migrations/006_scoper_vue_bdiff_reference.sql": "1547cb8e29af8108386766baf26e50ab4f823219ca2708833016f3317b5670e0",
+      "database/migrations/007_fk_et_rattachement_temporaires.sql": "dc574a7684663ef3ec67e3327c12b6d762a0e93ade204eb79909dbcd96ed0e57",
+      "database/migrations/008_contrat_chargement_couverture.sql": "a18925e9a03dfc6b107801e8976ab9acc96c327d8da512755ec3456b14e7ee35",
+      "database/migrations/009_kpi_couverture_et_paires.sql": "483f9e378a1236efd4e49b25d183bec467c579f7b118593148ff88385b53e0ed",
+      "database/migrations/010_idempotence_conflits_contenu.sql": "21f9e660dfb67839092387c71e261b81fffc1f18c722a828096527902012f959",
+      "database/migrations/011_referentiel_commune_scd2.sql": "a13da4568408e65a7862d9699898c0056e76bfa063ed6bd3618eb732446dd0da",
+      "database/migrations/012_horodatage_mdf_obligatoire.sql": "83a84cef78eb9ec0a77d3bbb627479873072ed675176a825bf6b713e73c7e1da",
+      "database/migrations/013_lot_cog_atomique.sql": "5dcd986fb48b63ec08e5cf0a87104de1a5a9c2d193289044295a02d2e2b21cc6",
+      "database/migrations/014_scope_occitanie_et_validite_departement.sql": "c4e2d44112cd1df0e7e1e8e195dd4e878dd241ad3a9530a90c43fdb2074d977d",
+      "database/migrations/015_qualification_finale_entrepot.sql": "aaad9bffcecf640fd0ce102c6f7f43762b770cf79b68ec6186ff6a6b682d738d",
+      "database/migrations/016_sceller_rejeux_et_lots_cog.sql": "f33d54e7e968f3856c0e82deab2fc585542ffe4343a45905f9db7c03cf6f3b7e",
+      "database/migrations/017_serialiser_promotions_couverture.sql": "579a7ede7e594177f7932d693ab163482b1d7bcd59feadd0cd0c4dac7241b75d",
+      "database/migrations/018_sceller_old_new_et_borner_scd2.sql": "89604f3b5553b4d72793b3df0717abb224158e7e5024b8a945fb170277bcdb3f",
+      "database/migrations/019_proteger_metadonnees_controle.sql": "16447331edaaea01d9841583975e981a2df1da4d6b682cff4c774b61024770e3"
+    },
+    "upgrade_fixture": "014 → 019"
+  },
+  "sql_independant": {
+    "path": "scripts/recette/qua-accel-02-controle-019.sql",
+    "sha256": "648b35209f48d37ffb7a2a76bfdf6d46d24e8320e38b2457a86ff7900dca4c26",
+    "messages_observes": [
+      "N1: rétrogradation journal refusée (23514)",
+      "N2: suppression journal refusée (23514)",
+      "N3: mutation manifeste refusée (23514)",
+      "N4: rétrogradation lot refusée (23514)",
+      "N5: suppression lot refusée (23514)",
+      "N6: mutation extraction refusée (23514)",
+      "N7: suppression extraction refusée (23514)",
+      "N1-N7: contenu avant/après identique",
+      "T1 FAILED -> LOADING -> RECONCILED, même journal et état terminal conservé",
+      "T2 reprise FAILED -> VALIDATING ; conformité sans artefacts refusée (23514)",
+      "T3 promotion directe VALIDATING -> APPLIED refusée (23514)",
+      "A1 premier FAILED avec code vide accepté = t",
+      "A1 refus check_violation au chemin de mise à jour : Une transition FAILED exige failed_at et error_code",
+      "R1 lecture autorisée, écriture refusée (42501) pour le rôle de test"
+    ],
+    "triggers_avant_update_delete": 3,
+    "role_recette": {
+      "nom": "feux_app",
+      "superutilisateur": true,
+      "proprietaire_journal": true
+    },
+    "role_lecteur_fixture": {
+      "lecture": true,
+      "mise_a_jour": false,
+      "truncate": false
+    }
+  },
+  "suites_fixtures": {
+    "integration_sql_dw": "PASS",
+    "upgrade_dw": "PASS",
+    "concurrence": {
+      "tests": 1,
+      "succes": 1
+    },
+    "comparateur": {
+      "tests": 3,
+      "succes": 3
+    },
+    "chargeurs": {
+      "tests": 292,
+      "succes": 292,
+      "ignores": 0
+    }
+  },
+  "donnees_reelles": {
+    "chargement_et_rejeu": {
+      "premier_passage": {
+        "cog": "APPLIQUE",
+        "mdf": [
+          "CHARGE",
+          "CHARGE",
+          "CHARGE"
+        ]
+      },
+      "rejeu": {
+        "cog": "DEJA_APPLIQUE",
+        "mdf": [
+          "DEJA_CHARGE",
+          "DEJA_CHARGE",
+          "DEJA_CHARGE"
+        ]
+      },
+      "comptes": {
+        "previsions": 9646,
+        "communes_2024": 4453,
+        "communes_2025": 4446,
+        "mouvements": 26,
+        "attestations": 2,
+        "lots_cog": [
+          "APPLIED"
+        ],
+        "journaux": {
+          "RECONCILED": 8
+        },
+        "references_mdf": 3
+      },
+      "rejeu_sans_ecriture": true
+    },
+    "artefacts_cog": [
+      {
+        "nom": "ecarts_communes_2024_2025.csv",
+        "source": "COG_INSEE_OCCITANIE_ECARTS",
+        "millesime": 2025,
+        "cible": "infra.cog_artifact_validation",
+        "effectif_source": 15,
+        "sha256": "6474bdee490923c89cde704a3b61b7f16ee994aecadfce4e5b365ef8c49489ff",
+        "journal": "RECONCILED",
+        "lignes_attendues_journal": 1,
+        "conflits": 0,
+        "concordances_sql": {
+          "sha_artefact_et_manifeste": true,
+          "sha_artefact_extraction_et_journal": true,
+          "cible_source_et_millesime_du_contrat": true
+        }
+      },
+      {
+        "nom": "mouvements_communes_2024_2025.csv",
+        "source": "COG_INSEE_OCCITANIE_MOUVEMENTS",
+        "millesime": 2025,
+        "cible": "dw.ref_commune_movement",
+        "effectif_source": 26,
+        "sha256": "ec43a909aa3a61bdf4405f1fe2595390b89e9a53ce6d655ea3a38b7760aa51f3",
+        "journal": "RECONCILED",
+        "lignes_attendues_journal": 26,
+        "conflits": 0,
+        "concordances_sql": {
+          "sha_artefact_et_manifeste": true,
+          "sha_artefact_extraction_et_journal": true,
+          "cible_source_et_millesime_du_contrat": true
+        }
+      },
+      {
+        "nom": "occitanie_communes_2024.csv",
+        "source": "COG_INSEE_OCCITANIE_COMMUNES",
+        "millesime": 2024,
+        "cible": "dw.dim_commune",
+        "effectif_source": 4453,
+        "sha256": "ffb503b7c783f4268ba46fe0e064493490986d6edb1407cec02030ce24bbe6e3",
+        "journal": "RECONCILED",
+        "lignes_attendues_journal": 4453,
+        "conflits": 0,
+        "concordances_sql": {
+          "sha_artefact_et_manifeste": true,
+          "sha_artefact_extraction_et_journal": true,
+          "cible_source_et_millesime_du_contrat": true
+        }
+      },
+      {
+        "nom": "occitanie_communes_2025.csv",
+        "source": "COG_INSEE_OCCITANIE_COMMUNES",
+        "millesime": 2025,
+        "cible": "dw.dim_commune",
+        "effectif_source": 4446,
+        "sha256": "65b1e52415d250cb5e5ffbe33edbf63b88173d2bd2b6af1e654021718105c06d",
+        "journal": "RECONCILED",
+        "lignes_attendues_journal": 4446,
+        "conflits": 0,
+        "concordances_sql": {
+          "sha_artefact_et_manifeste": true,
+          "sha_artefact_extraction_et_journal": true,
+          "cible_source_et_millesime_du_contrat": true
+        }
+      },
+      {
+        "nom": "occitanie_departements_2025.csv",
+        "source": "COG_INSEE_OCCITANIE_DEPARTEMENTS",
+        "millesime": 2025,
+        "cible": "infra.cog_artifact_validation",
+        "effectif_source": 13,
+        "sha256": "51a99b758b11e06aad4c5ae4772d157aafb12d7f267558d7ff62892a4289a3e2",
+        "journal": "RECONCILED",
+        "lignes_attendues_journal": 1,
+        "conflits": 0,
+        "concordances_sql": {
+          "sha_artefact_et_manifeste": true,
+          "sha_artefact_extraction_et_journal": true,
+          "cible_source_et_millesime_du_contrat": true
+        }
+      }
+    ],
+    "controles_sql_agreges": [
+      "BEGIN",
+      "lot|APPLIED|1",
+      "artefact|ecarts_communes_2024_2025.csv|COG_INSEE_OCCITANIE_ECARTS|2025|infra.cog_artifact_validation|15|6474bdee490923c89cde704a3b61b7f16ee994aecadfce4e5b365ef8c49489ff|RECONCILED|1|0|t|t|t",
+      "artefact|mouvements_communes_2024_2025.csv|COG_INSEE_OCCITANIE_MOUVEMENTS|2025|dw.ref_commune_movement|26|ec43a909aa3a61bdf4405f1fe2595390b89e9a53ce6d655ea3a38b7760aa51f3|RECONCILED|26|0|t|t|t",
+      "artefact|occitanie_communes_2024.csv|COG_INSEE_OCCITANIE_COMMUNES|2024|dw.dim_commune|4453|ffb503b7c783f4268ba46fe0e064493490986d6edb1407cec02030ce24bbe6e3|RECONCILED|4453|0|t|t|t",
+      "artefact|occitanie_communes_2025.csv|COG_INSEE_OCCITANIE_COMMUNES|2025|dw.dim_commune|4446|65b1e52415d250cb5e5ffbe33edbf63b88173d2bd2b6af1e654021718105c06d|RECONCILED|4446|0|t|t|t",
+      "artefact|occitanie_departements_2025.csv|COG_INSEE_OCCITANIE_DEPARTEMENTS|2025|infra.cog_artifact_validation|13|51a99b758b11e06aad4c5ae4772d157aafb12d7f267558d7ff62892a4289a3e2|RECONCILED|1|0|t|t|t",
+      "attestation|ecarts_communes_2024_2025.csv|15|t|t|t",
+      "attestation|occitanie_departements_2025.csv|13|t|t|t",
+      "communes|2024|4453|4453|0|4453",
+      "communes|2025|4446|4446|0|4446",
+      "chevauchement_commune|0",
+      "mouvements|26|26",
+      "mdf|2024|3120|3120",
+      "mdf|2025|3120|3120",
+      "mdf|2026|3406|3406",
+      "horizons_anormaux|0",
+      "references_bdiff|0",
+      "ROLLBACK"
+    ],
+    "rollback_et_reprise_avec_injection": {
+      "snapshot_intermediaire_lignes": 4453,
+      "rejet": {
+        "statut": "ECHEC",
+        "code": "RECONCILIATION_REFUSEE",
+        "erreur": "Injection indépendante après application du snapshot 2024",
+        "journal_echec": true
+      },
+      "restes_cog_apres_rollback": {
+        "infra.load_lot": 0,
+        "infra.load_lot_artifact": 0,
+        "infra.cog_artifact_validation": 0,
+        "stg.cog_commune_snapshot": 0,
+        "stg.cog_commune_movement": 0,
+        "dw.dim_commune": 0,
+        "dw.ref_commune_movement": 0
+      },
+      "journaux_failed": 5,
+      "empreintes_mdf_stables_apres_rollback": true,
+      "reprise": "APPLIQUE",
+      "empreintes_mdf_stables_apres_reprise": true,
+      "comptes_apres_reprise": {
+        "previsions": 9646,
+        "communes_2024": 4453,
+        "communes_2025": 4446,
+        "mouvements": 26,
+        "attestations": 2,
+        "lots_cog": [
+          "APPLIED"
+        ],
+        "journaux": {
+          "RECONCILED": 8
+        },
+        "references_mdf": 3
+      }
+    },
+    "q3": {
+      "cles_2024_2025_concordantes": 168,
+      "cles_2026_sans_oracle": 84,
+      "lignes_sql": 252,
+      "couverture_bdiff": false,
+      "hors_couverture_q2_et_ventilation_feu": "NULL",
+      "trace": "168 compteurs Q3 historiques concordants ; 84 clés Q3 2026 présentes ; 252 combinaisons SQL ; oracle MDF seul ; couverture BDIFF absente (Q2/ventilation feu NULL)."
+    }
+  },
+  "integrite_oracle": {
+    "identite_csv_main": true,
+    "manifeste_adapte_nom_et_attribution": true,
+    "cles": 168,
+    "oracle_sha256": "a25727228b12532c2dbcf7b76b57ebbd8a148b6e94e205a477e2ecb2dfd2eed7",
+    "manifeste_sha256": "24733a90c4e4521d324c73b0877420a2d45d15129c2541d7531da3ddadf4e4f9",
+    "anciens_blobs_mixtes_atteignables_depuis_62": true,
+    "anciens_blobs_mixtes_absents_arbre_head_62": true,
+    "anciens_blobs_mixtes_absents_main": true
+  },
+  "ci_observee": {
+    "statut": "SUCCESS",
+    "linux_windows": [
+      48049561190,
+      48049565840
+    ],
+    "postgresql_16": 48049561291
+  },
+  "ecart": {
+    "id": "019-05",
+    "statut": "FAIL",
+    "type": "fixture",
+    "code_vide_premier_appel": "ACCEPTE",
+    "second_appel": "23514",
+    "signalement": "https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/62#issuecomment-7515830960"
+  }
+}
