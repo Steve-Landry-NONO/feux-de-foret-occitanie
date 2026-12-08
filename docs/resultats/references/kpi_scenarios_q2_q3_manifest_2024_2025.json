@@ -4,11 +4,18 @@
     "2024": "2026-06-24",
     "2025": "2026-06-25"
   },
+  "cohorte": "Intersection des deux horizons par département et jour pour les 13 départements d’Occitanie",
+  "reserve": "Aucune donnée BDIFF ni agrégation dérivée BDIFF. Les indicateurs feu/Q2 restent NULL hors couverture BDIFF qualifiée.",
+  "lignes": 168,
+  "fichier": "kpi_scenarios_q2_q3_2024_2025.csv",
+  "sha256": "a25727228b12532c2dbcf7b76b57ebbd8a148b6e94e205a477e2ecb2dfd2eed7",
+  "attribution": "Météo-France, Archives de la Météo des forêts, Licence Ouverte 2.0 ; calculs et agrégations du groupe",
+  "source_oracle": "PR #59, SHA 678cb97cb930a46623d5398fc394fc5dfd950b5d ; oracle MDF seul",
+  "regle_mdf10": "date archive utilisée comme date de référence par hypothèse ; J+1 = date + 1 jour civil, J+2 = date + 2 jours civils ; équivalence date/Reference_time non validée opérationnellement",
   "entrees": [
     {
       "annee_archive": "2024",
       "source": "Météo-France — Archives de la Météo des forêts",
-      "page_catalogue": "https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets",
       "url_ressource_stable": "https://www.data.gouv.fr/api/1/datasets/r/59f2c103-f8d5-4216-9e46-de2327f4dc5a",
       "identifiant_ressource": "59f2c103-f8d5-4216-9e46-de2327f4dc5a",
       "licence_catalogue": "Licence Ouverte / Open Licence 2.0",
@@ -16,24 +23,11 @@
       "fichier": "datasets/public/meteo_des_forets/mdf_2024.csv.gz",
       "taille_octets": 40309,
       "sha256": "e3f87c1161d30491ec7ad1149e0f8b5b89f3974d34dd3200ecbdd1d41b55115f",
-      "lignes_y_compris_entete": 11521,
-      "en_tetes_observees": [
-        "date",
-        "num_dep",
-        "niveau_j1",
-        "niveau_j2",
-        "nom_dep"
-      ],
-      "separateur_csv": ",",
-      "statut": "fichier_telecharge_et_structure_initiale_observee",
-      "grain_reel": "a_confirmer",
-      "couverture_reelle": "a_confirmer",
-      "jointures": "non_validees"
+      "lignes_y_compris_entete": 11521
     },
     {
       "annee_archive": "2025",
       "source": "Météo-France — Archives de la Météo des forêts",
-      "page_catalogue": "https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets",
       "url_ressource_stable": "https://www.data.gouv.fr/api/1/datasets/r/c1f8f7c8-e8cc-4d70-9372-43da3c878c81",
       "identifiant_ressource": "c1f8f7c8-e8cc-4d70-9372-43da3c878c81",
       "licence_catalogue": "Licence Ouverte / Open Licence 2.0",
@@ -41,24 +35,9 @@
       "fichier": "datasets/public/meteo_des_forets/mdf_2025.csv.gz",
       "taille_octets": 43511,
       "sha256": "dd0a095b1744ef7c64e44c3a4560bdbd75a1fcbd7292942ba539c85b79e9e3b0",
-      "lignes_y_compris_entete": 11521,
-      "en_tetes_observees": [
-        "date",
-        "num_dep",
-        "niveau_j1",
-        "niveau_j2",
-        "dep_nom"
-      ],
-      "separateur_csv": ",",
-      "statut": "fichier_telecharge_et_structure_initiale_observee",
-      "grain_reel": "a_confirmer",
-      "couverture_reelle": "a_confirmer",
-      "jointures": "non_validees"
+      "lignes_y_compris_entete": 11521
     }
   ],
-  "cohorte": "Intersection des deux horizons par département et jour pour les 13 départements d’Occitanie",
-  "reserve": "MDF-10 : date supposée instant d’émission, validité calculée par décalage calendaire J+1/J+2",
-  "lignes": 168,
-  "fichier": "oracle-q3-meteo-2024-2025.csv",
-  "sha256": "a25727228b12532c2dbcf7b76b57ebbd8a148b6e94e205a477e2ecb2dfd2eed7"
+  "perimetre": "13 départements d’Occitanie et agrégat régional, saisons 2024–2025, jours communs J+1/J+2",
+  "denominateur": "jours départementaux où J+1 et J+2 sont tous deux disponibles ; total 3 094 jours-départements"
 }
