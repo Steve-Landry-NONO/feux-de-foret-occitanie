@@ -17,3 +17,7 @@ Coordination Steve Landry NONO, assistance ChatGPT. **Candidat de recette, pas d
 4. Actualiser les SHA candidats dès publication de correctifs, réconcilier les documents sans perdre les apports et contrôler à nouveau le diff. Ne pas fusionner #44/#62 par merge de leur historique ; la promotion du candidat propre doit conserver un parentage sans nouveaux ancêtres réservés.
 
 Registre machine : [manifest-pil-integ-03.json](manifest-pil-integ-03.json).
+
+## PIL-DOC-01 / PIL-SRC-01 — actualisation du 8 décembre
+
+Le relevé initial ci-dessus reste historique. Trois documents communs réconciliés avec #54 `7a842b9ad8cce5ebfd297ee286d765f0181dc6b7` et #62 `5fe135e6e77460f7df02c80802a86b642b25abfe` ; les passages historiques réservés sont neutralisés, les preuves et limites DW conservées. Deux documents MDF repris à l'identique de #46 `14b8bab54f2cd0d47006bd917a525ecd1a4451c8`, les quatre blobs d'archives/manifeste restent inchangés. Registre mis à jour. Aucun code, workflow ni migration modifié dans ce commit. Les revues #54 et #46 restent distinctes ; leur présence candidate ne vaut pas fusion. #61 et #60 restent hors assemblage. Les correctifs 019-05 et CI sont attendus. Revue indépendante et contrôle de diffusion nécessaires. Le parent du nouveau commit est le candidat précédent, lui-même à parent unique main ; aucun ancêtre des branches historiques ajouté.

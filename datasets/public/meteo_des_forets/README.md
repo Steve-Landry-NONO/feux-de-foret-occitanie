@@ -6,7 +6,7 @@
 **Collecte :** 19 novembre 2026, via GitHub Actions  
 **Statut :** fichiers téléchargés, intégrité enregistrée, premiers champs observés ; analyse métier et jointures à confirmer.
 
-> **Statut d'intégration dans `main` (02/12/2026, ticket #37, lot L1).** Les archives et le manifeste sont repris **à l'identique** de la PR #3 (commit source `b18d7f2`, produit par `github-actions[bot]`) ; seul cet encadré a été ajouté à ce README.
+> **Candidat à l'intégration (02/12/2026, ticket #37, lot L1).** Les archives et le manifeste sont repris **à l'identique** de la PR #3 (commit source `b18d7f2`, produit par `github-actions[bot]`) ; dans ce README, seuls cet encadré et la section « Attribution » ont été ajoutés.
 >
 > - **Non repris :** le script `scripts/collecter_archives_mdf_ci.py` et le workflow `collecte-mdf.yml` cités plus bas (audit de la PR #3, R1, R4 à R7). La section « Reproductibilité » décrit donc l'historique de la collecte, pas une commande disponible dans `main`. Pour charger ces fichiers, utiliser la couche brute (`scripts/ingerer_brut.py`, PR #35).
 > - **Réserve sur la colonne `date` :** le producteur décrit `Reference_time` comme l'heure de production ; les en-têtes de ces fichiers contiennent `date`. Cette correspondance n'est pas confirmée (règle MDF-10) : aucune date de validité calculée à partir de `date` n'est un résultat définitif.

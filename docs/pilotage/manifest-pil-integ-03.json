@@ -4,7 +4,8 @@
   "sources": {
     "dw": "5fe135e6e77460f7df02c80802a86b642b25abfe",
     "etl": "68afdd052d2e56a95f0dd063fce5088acd627adb",
-    "mdf": "a762e0276ad8d88fdc0c63294f434957aa62be4e"
+    "mdf": "14b8bab54f2cd0d47006bd917a525ecd1a4451c8",
+    "pilotage": "7a842b9ad8cce5ebfd297ee286d765f0181dc6b7"
   },
   "records": [
     {
@@ -32,7 +33,11 @@
       "path": "README.md",
       "lot": "dw",
       "sourceSha": "b998ce7dbb3d801298a4883e61f0e267a6e59c83",
-      "action": "deferred"
+      "action": "reconciled",
+      "sha": "49ce505bdbe8fac9a1d95ff14f018acdf90ef10e",
+      "pilotageSourceSha": "2e6ccef3fdcc3611921c5b54d8ee13bd6c616be6",
+      "sourceRef": "5fe135e6e77460f7df02c80802a86b642b25abfe",
+      "pilotageRef": "7a842b9ad8cce5ebfd297ee286d765f0181dc6b7"
     },
     {
       "path": "database/migrations/001_socle_dimensions.sql",
@@ -178,7 +183,11 @@
       "path": "docs/decisions/journal.md",
       "lot": "dw",
       "sourceSha": "3c5dbfbef162bb31a164b2eda10f78d4f4ad1cdb",
-      "action": "deferred"
+      "action": "reconciled",
+      "sha": "e20bb2517f3daae5901248c38ffa995ce2cfe7c9",
+      "pilotageSourceSha": "63ca81426c26fd3f57ec4f2488e4692ae07622c4",
+      "sourceRef": "5fe135e6e77460f7df02c80802a86b642b25abfe",
+      "pilotageRef": "7a842b9ad8cce5ebfd297ee286d765f0181dc6b7"
     },
     {
       "path": "docs/entrepot/README.md",
@@ -247,7 +256,11 @@
       "path": "docs/pilotage/PROJECT_STATUS.md",
       "lot": "dw",
       "sourceSha": "2147ac710ba5674c4706b09f20ccce352d8efaa6",
-      "action": "deferred"
+      "action": "reconciled",
+      "sha": "9bff10c7d683ec810859d586426562201ed8b7a8",
+      "pilotageSourceSha": "b2b942ebead96bd018f1d8b8971e82cd1499fcb8",
+      "sourceRef": "5fe135e6e77460f7df02c80802a86b642b25abfe",
+      "pilotageRef": "7a842b9ad8cce5ebfd297ee286d765f0181dc6b7"
     },
     {
       "path": "docs/resultats/intersection_j1_j2_feux.md",
@@ -476,9 +489,10 @@
     {
       "path": "datasets/public/meteo_des_forets/README.md",
       "lot": "mdf",
-      "sourceSha": "a07eabc1bfac62889194f5f3d3cfb4d2a44ffe63",
-      "sha": "a07eabc1bfac62889194f5f3d3cfb4d2a44ffe63",
-      "action": "identical"
+      "sourceSha": "9160022dac16794af7d7004cc70166c394e0d42c",
+      "sha": "9160022dac16794af7d7004cc70166c394e0d42c",
+      "action": "identical",
+      "sourceRef": "14b8bab54f2cd0d47006bd917a525ecd1a4451c8"
     },
     {
       "path": "datasets/public/meteo_des_forets/manifest.json",
@@ -511,17 +525,19 @@
     {
       "path": "docs/sources/fiches/meteo_des_forets_2024_2026.md",
       "lot": "mdf",
-      "sourceSha": "5615a9e05da3e423ba6b21b6a462ea3774cecabd",
-      "sha": "5615a9e05da3e423ba6b21b6a462ea3774cecabd",
-      "action": "identical"
+      "sourceSha": "3f324b499a201564108048fbd5e1457760bf7c35",
+      "sha": "3f324b499a201564108048fbd5e1457760bf7c35",
+      "action": "identical",
+      "sourceRef": "14b8bab54f2cd0d47006bd917a525ecd1a4451c8"
     }
   ],
   "limits": [
-    "Aucune ascendance des branches candidates reprise. Les documents pilotage concurrents restent à réconcilier.",
-    "MDF #46 candidat sous conditions ; libellé à corriger par auteur avant promotion.",
+    "Aucune ascendance des branches candidates reprise ; trois documents réconciliés à partir de #54 et #62, relecture auteurs requise.",
+    "MDF #46 candidat sous conditions ; deux documents corrigés au SHA 14b8bab5 repris, archives et manifeste inchangés.",
     "Deux documents techniques expurgés des effectifs BDIFF historiques ; revue Maeva/Chantal requise.",
-    "Aucune qualification 019 ou finale présumée ; vérification complète des objets et du contenu avant promotion.",
-    "Les fichiers de main sont conservés sans changement ; cet assemblage ne nettoie pas l'historique déjà existant du dépôt.",
+    "Recette 019 partielle rapportée ; 019-05 FAIL, CI chargeurs FAIL par configuration ; qualification finale et contrôle diffusion requis.",
+    "Aucune suppression des fichiers de main ; trois documents communs modifiés pour réconciliation. Aucun nettoyage de l'historique déjà existant.",
     "Ne pas exposer la base de démonstration ; compte administrateur local."
-  ]
+  ],
+  "previousCandidate": "043a61cd3955f5bc93684b56ea640cc312411452"
 }
