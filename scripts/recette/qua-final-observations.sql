@@ -1,5 +1,21 @@
+\set ON_ERROR_STOP on
 -- Requêtes de lecture sur la base jetable alimentée par les chargeurs de recette.
 BEGIN READ ONLY;
+
+-- Garde de diffusion : refuser toute base mixte avant le premier SELECT de restitution.
+DO $
+BEGIN
+    IF EXISTS (SELECT 1 FROM stg.bdiff_event)
+       OR EXISTS (SELECT 1 FROM dw.f_bdiff_event_version)
+       OR EXISTS (
+           SELECT 1 FROM dw.dim_extraction x
+           JOIN dw.dim_source s USING (source_sk)
+           WHERE upper(s.source_code) LIKE '%BDIFF%'
+       ) THEN
+        RAISE EXCEPTION 'Base mixte interdite pour la démonstration diffusable MDF/COG';
+    END IF;
+END;
+$;
 
 SELECT 'stg_mdf' AS controle, source_year, count(*) AS lignes,
        count(DISTINCT (extraction_sk, source_row_number)) AS lignes_source
@@ -17,9 +33,7 @@ SELECT 'dw_mdf_reference' AS controle, source_year, count(*) AS faits,
        count(DISTINCT (departement_sk, date_validite, echeance)) AS cles
 FROM dw.v_prevision_danger_reference GROUP BY source_year ORDER BY source_year;
 
-SELECT annee, territoire, horizon, seuil, q3_jours_eligibles, q3_jours_surveillance,
-       q2_jours_bdiff_couverts, q2_jours_feu_denominateur,
-       q3_jours_avec_feu, q3_jours_sans_feu
+SELECT annee, territoire, horizon, seuil, q3_jours_eligibles, q3_jours_surveillance
 FROM mart.v_q2_q3_j1_j2
 ORDER BY annee, territoire, horizon, seuil;
 

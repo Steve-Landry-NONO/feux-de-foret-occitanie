@@ -1,3 +1,13 @@
+\set ON_ERROR_STOP on
+-- SCRIPT STRICTEMENT PRIVE : sorties détaillées BDIFF, jamais en CI publique ni dans un export de soutenance.
+\if :{?bdiff_private}
+  \if :bdiff_private
+  \else
+    DO $$ BEGIN RAISE EXCEPTION 'Exécution privée BDIFF non autorisée'; END $$;
+  \endif
+\else
+  DO $$ BEGIN RAISE EXCEPTION 'Exécution privée BDIFF non autorisée'; END $$;
+\endif
 -- Intersection réelle BDIFF × prévisions J+1/J+2, sur les références sélectionnées.
 -- Le résultat est une recette de cohorte ; il ne publie pas un KPI définitif.
 

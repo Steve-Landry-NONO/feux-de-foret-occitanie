@@ -1,3 +1,5 @@
+\set ON_ERROR_STOP on
+-- Exécution privée uniquement. Ne pas activer echo, traces SQL ou export des logs.
 -- Recette BDIFF réelle : référence privée autorisée requise dans la même session psql.
 -- La table temporaire bdiff_expected contient annee, evenements, jours_feu,
 -- jours_j1, jours_j2, intersection. Ne pas utiliser de fixture pour une preuve réelle.
@@ -49,23 +51,14 @@ BEGIN
            AND p2.echeance = 'J+2'
          WHERE EXTRACT(YEAR FROM f.date_feu)::SMALLINT = y;
 
-        RAISE NOTICE
-            '%, événements=%, jours_feu=%, J1=%, J2=%, intersection=%',
-            y, v_events, v_fire_days, v_j1, v_j2, v_both;
-
         IF v_events <> expected.evenements
            OR v_fire_days <> expected.jours_feu
            OR v_j1 <> expected.jours_j1
            OR v_j2 <> expected.jours_j2
            OR v_both <> expected.intersection THEN
-            RAISE EXCEPTION
-                'Écart de réconciliation pour % : events %/%, jours %/%, J1 %/%, J2 %/%, intersection %/%',
-                y, v_events, expected.evenements,
-                v_fire_days, expected.jours_feu,
-                v_j1, expected.jours_j1,
-                v_j2, expected.jours_j2,
-                v_both, expected.intersection;
+            RAISE EXCEPTION 'Écart de réconciliation BDIFF : consulter uniquement le canal privé habilité';
         END IF;
     END LOOP;
+    RAISE NOTICE 'Réconciliation BDIFF : contrôle conforme (aucun compteur publié)';
 END;
 $$;

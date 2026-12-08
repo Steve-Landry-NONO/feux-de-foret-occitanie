@@ -1,0 +1,823 @@
+{
+  "status": "INVENTAIRE_NON_AUTORISANT",
+  "commit": "b50c941cc79aafd10c57df34efe8891e58b4adf6",
+  "tree": "6a2ca4e1642f55e0142d7b5dcd12a235dd190fae",
+  "rule": "Aucun chemin autorisé par défaut. Ne pas transformer cet inventaire en autorisation sans revue indépendante du SHA final.",
+  "entries": [
+    {
+      "path": ".cursor/rules/projet.mdc",
+      "blob": "d77eb7b8d7067250c7edb61e830969057b643812",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": ".env.example",
+      "blob": "be3215d672ff1d7e251817a06f4da1c5f3b45f24",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": ".gitattributes",
+      "blob": "c1c31ca57adeeaf5682cb2e0fce30b379ba3e1f0",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/tache.md",
+      "blob": "f3ca62f37fe6ef699f1e019139e7015b5c649f34",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": ".github/copilot-instructions.md",
+      "blob": "c14ae69bdd00d6e1facceffaf9a5a95d6cf981f5",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "blob": "005c2ddfae7cd938b401b492d312a754034346ae",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": ".github/workflows/chargeurs-postgresql.yml",
+      "blob": "6af08fb931c9bf09e0408cab937e0799b5d165b0",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": ".github/workflows/postgres-integration.yml",
+      "blob": "3e06548beded6ec497c86d385516abbe4effbb96",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "blob": "c4840d21353353c114efbe514efb402b86b671af",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": ".gitignore",
+      "blob": "6ff7378f20ee9570a320cf59ae0fe9c5b100e722",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "AGENTS.md",
+      "blob": "a2924ccfbf6ef982a7d9403e7580c0b778de5990",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "CLAUDE.md",
+      "blob": "f43ed14c36fadb1c80e145c722cec0cbdb4600d7",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "blob": "9d6d6dcf63adb1037a483d323657c6e1b2693f94",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "LICENSE",
+      "blob": "9ccc5da1f2049a39cc7fe00563f38f727c56caff",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "README.md",
+      "blob": "368bccaea86e29a4e69a196b58a1c5c1c4668fdc",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "data/.gitignore",
+      "blob": "80cfaec1bc5bb77f353df48243c8384ddfd688cf",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/001_socle_dimensions.sql",
+      "blob": "2504f95477bb7cfa65aa3a6a049271a21d014d63",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/002_staging_et_faits.sql",
+      "blob": "e7872590b43cb717988e34aad2afb12c43ee919c",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/003_vues_q2_q3.sql",
+      "blob": "ccb03650f03721e6a2581a33e14d11bd7973b37d",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/004_proteger_extractions_reference.sql",
+      "blob": "f6395971458d8e6ab0edaf36ba40c358af9480ca",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/005_integrite_territoriale.sql",
+      "blob": "5db1948ca498a7b2d6dbaf1364627cd5b9bf95a8",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/006_scoper_vue_bdiff_reference.sql",
+      "blob": "05771d560f816e157ab10f9df7620a60d96781e9",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/007_fk_et_rattachement_temporaires.sql",
+      "blob": "9a20f6a4e72a606c0e8838a2d12a4f69223f5ff6",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/008_contrat_chargement_couverture.sql",
+      "blob": "661b8b3dd4c535869b85ca6a970fb06e487f36f2",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/009_kpi_couverture_et_paires.sql",
+      "blob": "30b201c491b0365184a546e138955eb45428c381",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/010_idempotence_conflits_contenu.sql",
+      "blob": "654022dba9c774b424d47433bd4b02907f41257f",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/011_referentiel_commune_scd2.sql",
+      "blob": "6db281b528ecf58e1e4d89c0565012bfc2d48c45",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/012_horodatage_mdf_obligatoire.sql",
+      "blob": "ae9d95d974095ac0c38f3d2c8eabfddae0fcf8c4",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/013_lot_cog_atomique.sql",
+      "blob": "7a3efa8cc8d974ac8a58b947c8afc759dbbd986a",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/014_scope_occitanie_et_validite_departement.sql",
+      "blob": "b2b71f724d11cfe0f038d638732d7fe9cb1cc386",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/015_qualification_finale_entrepot.sql",
+      "blob": "3c3b28330873b677b8f3e3f5f19ab675a442d3ad",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/016_sceller_rejeux_et_lots_cog.sql",
+      "blob": "3872539ef6194dfe840edd0d512280da3511e86a",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/017_serialiser_promotions_couverture.sql",
+      "blob": "be3726eff492a8b01a9fcc1110b055b425143825",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/018_sceller_old_new_et_borner_scd2.sql",
+      "blob": "e289b5c9b16c0d58a6ba0164196eed1afc14e2a6",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/019_proteger_metadonnees_controle.sql",
+      "blob": "0daff8b16558f622e1ea865ec2ad2e4d100cd57e",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "database/migrations/020_coherer_code_erreur_failed.sql",
+      "blob": "ed4bb4e076447f5c2e4dc794b27d355e4fe6aa1a",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/insee_cog_2025/ecarts_communes_2024_2025.csv",
+      "blob": "82ce157fe33610b93e228e1c061aac5aad49304b",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/insee_cog_2025/manifest.json",
+      "blob": "bdee87e516ff78b612150c509d0876a474e9e9ac",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/insee_cog_2025/mouvements_communes_2024_2025.csv",
+      "blob": "99160dcff16b45068d62363bccdfbbbcd2437fab",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/insee_cog_2025/occitanie_communes_2024.csv",
+      "blob": "57c9b82a901582403e609a205149ced2f61f8969",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/insee_cog_2025/occitanie_communes_2025.csv",
+      "blob": "9254fc6afd70591572fb9e5f6feb9c85099015fa",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/insee_cog_2025/occitanie_departements_2025.csv",
+      "blob": "12ce6a93b4b0f7e51cb7452c42a7f9135b86d494",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/meteo_des_forets/README.md",
+      "blob": "9160022dac16794af7d7004cc70166c394e0d42c",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/meteo_des_forets/manifest.json",
+      "blob": "d27b2ca388421077ddf613adbf47e2a782ba76a0",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/meteo_des_forets/mdf_2024.csv.gz",
+      "blob": "c65cece5cc10d763aabfa4f6a148cfc6d4395f42",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/meteo_des_forets/mdf_2025.csv.gz",
+      "blob": "7d688f8f6c5991ea3006a34ddd97a469afad9b45",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/meteo_des_forets/mdf_2026.csv.gz",
+      "blob": "7e5ef485566d5e2be8f695bc1025a2e59f4938d7",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/validite_departements_mdf/departements_mdf_2024.json",
+      "blob": "09551d4b7f4f837cb6d77b017a0c1410091bc8cc",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/validite_departements_mdf/departements_mdf_2024_2026.json",
+      "blob": "df3176cdccd152429997d8f515d44290b77c5e6e",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "datasets/public/validite_departements_mdf/preuves.json",
+      "blob": "ec0298c3a68e11d0a6943b85bc5db755bf3e1bd2",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docker-compose.yml",
+      "blob": "4cb6af08143a10357a041bc37489ee59e807263e",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/accompagnement/README.md",
+      "blob": "122227b9b9bb61b58695d380fde62896f67b6550",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/analyse/commande-chantal-camara.md",
+      "blob": "1475134b602e03894a2dc35040e50181d94411ed",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/analyse/commande-ludovic-tuekam.md",
+      "blob": "fa5259cf74334b02ac21f0bb625d07b8eba33e51",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/analyse/commande-maeva-quenum.md",
+      "blob": "527777627a64df8cfbfe27e54e1eb65666314a13",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/analyse/commande-stephane-domi.md",
+      "blob": "729eb776ff65343b3be31c3e7d39c1df7a96ebc3",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/analyse/commande-steve-landry-nono.md",
+      "blob": "e2e4fa28e6de509028d0efffb2b16dfc5b5b637f",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/collectif/questions-retenues-proposition.md",
+      "blob": "e349e22fd18f0e6085bb236190a08988f835f108",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/decisions/journal.md",
+      "blob": "6e3e4ce0c4dd5367b41e2d72aaeb9420a51e7be3",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/entrepot/README.md",
+      "blob": "9f1b292a74a1eb19c3b5c20c6d20b36d45d3e3d0",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/entrepot/contrat-staging.md",
+      "blob": "55f2746671e12d5f208344a1b92eb1a09260ad38",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/entrepot/dictionnaire-v0.md",
+      "blob": "c99fbca8604622f8704eeff1106522b899a4f337",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/entrepot/exemple-scd2-conques.md",
+      "blob": "9a3f33421600b930d323e60118464df0f75ef7cc",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/entrepot/schema-etoile.md",
+      "blob": "7ce80045d071a6b6b449b568d73b31d7809bad5c",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/entrepot/schema-etoile.mmd",
+      "blob": "87fb14e22da5f7d5512f8dc43557895bad86a21e",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/entrepot/schema-physique-final.md",
+      "blob": "5d53af8e3c87fabad2ea913ca5d0baa44a738acf",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/glossaire.md",
+      "blob": "2ef53a92bb9cd20664b8a9ffef7e81066fb15e34",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/kpi/atelier-01-2026-11-19.md",
+      "blob": "65f567c1c3d3cb5285518d0fec71d27a8467d71d",
+      "disposition": "REVUE_P0"
+    },
+    {
+      "path": "docs/kpi/definitions-q2-q3.md",
+      "blob": "6d13e16e09d6effa07315b7d9292ba89b0c4d957",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/modelisation/schema-conceptuel-final.md",
+      "blob": "86666356027161156e3913138984c12cfab4db68",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pedagogie/audit-livrables-occitanie.md",
+      "blob": "f195af50cef9c177079fd8e19a8a8e51d2f5ef57",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pedagogie/faisabilite-q1-q6-occitanie.md",
+      "blob": "16c60a63c6f7e86f83d7eae0a069bb14dc7c3677",
+      "disposition": "REVUE_P0"
+    },
+    {
+      "path": "docs/pedagogie/glossaire-qualite-territoire.md",
+      "blob": "0cd38bd59d0b92b4d5952a8e1a0dba9fb3e26373",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pilotage/CONTEXTE.md",
+      "blob": "49cb6ac6d402185bae3c614872f2dfc63b296afb",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pilotage/PROJECT_STATUS.md",
+      "blob": "c48fc4f167d028a3abed9008c3d17a0b134fbfdb",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pilotage/RISQUES.md",
+      "blob": "57c2d36e0d7ee4a6f84307e8116ef351f41e06af",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pilotage/ROADMAP.md",
+      "blob": "79b479b966747eb204f575b6e4a15bc3c69a5f50",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pilotage/manifest-pil-integ-03.json",
+      "blob": "6f33c3258745daca7a5b09f4e0eb7ee23b4e54dc",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pilotage/pil-integ-03-candidat.md",
+      "blob": "9d89e50a7596f8d0cbf058ecfdb433b032b04677",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pilotage/qualification-pr31-pr47-2026-12-04.md",
+      "blob": "741006508772dc630792993e80560fb45601f087",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pilotage/reconciliation-pr3-pr32-2026-12-04.md",
+      "blob": "9250b9bc14b0711edfe5dbfb9f20d0fbeb0c9c6d",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pipeline/architecture-ingestion.md",
+      "blob": "f5d55b91fe1645bea300112412f8e940ffc315f4",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pipeline/audit-pr3.md",
+      "blob": "d83a7aa6bbafddf665b095692f4c32d525fdd480",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pipeline/chargeur-postgresql.md",
+      "blob": "5086acf1f3e38d082c9386137dca66960a1e4fe2",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/pipeline/contrat-chargement-postgresql.md",
+      "blob": "8d244a0050d48ef4c76e9b37ed07e1f547a06703",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/contrats-pipeline-complement-recette.md",
+      "blob": "076467c161c4bc6a67e285e3f5951331ef7797d9",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/contrats-pipeline.md",
+      "blob": "fecc8e6f5ad7c7b52356fb2a062011ae7ac29650",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/criteres-scd2-territoire.md",
+      "blob": "9b64c41946523da37add8350b5781ea6f5393c56",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/matrice-recette-qua-final-01.md",
+      "blob": "7da3b8cfe3fd3cf056aee9aa7a9d8032ce8ea2e8",
+      "disposition": "REVUE_P0"
+    },
+    {
+      "path": "docs/qualite/matrice-recette.md",
+      "blob": "06c6e383b3bb2d3c04a7799bcf09e41615fd7c0e",
+      "disposition": "REVUE_P0"
+    },
+    {
+      "path": "docs/qualite/preuve-controles-mdf.json",
+      "blob": "07d2f844d568b97519737f22519d38521a23061c",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/preuve-qua-accel-01-rollback.json",
+      "blob": "a7f4364ab4bd24a2cc3aba8c44435e96996d284d",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/preuve-qua-accel-01.json",
+      "blob": "0039d8b27c71089be0fa21485db5ea401a6df38d",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/preuve-qua-accel-02.json",
+      "blob": "f4f2420e0652e65d2201a500850ecfc2d267ce5a",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/qua-accel-01-convergence.md",
+      "blob": "1f7dc953c28faca86eac51967f04ede2d3b9746b",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/qua-accel-01-suivi-sources-demo.md",
+      "blob": "f19ad2e238cbea1c521f40bf705e2591f835aaeb",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/qua-accel-02-migration-019.md",
+      "blob": "9e370eab5e37ac35a92d77d4bb9b4bac07ba5e1c",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/recette-mdf-referentiel-52.md",
+      "blob": "6570402692ae93d2cd6667a0acb90c1efce56097",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/qualite/registre-regles-qualite.md",
+      "blob": "a8458aac683a20d43ecf54fe1e05cdf7f389c847",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/resultats/intersection_j1_j2_feux.md",
+      "blob": "518745565d86eff28eb3df8946b8928ca80dccb2",
+      "disposition": "REVUE_P0"
+    },
+    {
+      "path": "docs/resultats/qualification-q3-2024-2026.md",
+      "blob": "5818fa4790627e32bf723880f650722844be920c",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv",
+      "blob": "ccb5a266fad617b935fe0db4eb71dd7be0df9737",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/resultats/references/kpi_scenarios_q2_q3_manifest_2024_2025.json",
+      "blob": "ed20b8a9cf05cdddc0a36253a3b9bfd079f184b8",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/sources/arbitrage-2026-12-08.md",
+      "blob": "c327d6c118a0747ff365c4bc387bd238a09459e6",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/sources/fiches/cog_insee_occitanie.md",
+      "blob": "8b740425907b4c5d77646d12d380af37bd583cd8",
+      "disposition": "REVUE_P0"
+    },
+    {
+      "path": "docs/sources/fiches/meteo_des_forets_2024_2026.md",
+      "blob": "3f324b499a201564108048fbd5e1457760bf7c35",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/sources/inventaire.md",
+      "blob": "00cdb22d1ab36286b42bdd85e49d601bc05978f0",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/sources/matrice-src-accel-2026-12-08.md",
+      "blob": "b8de8154f5874e3bf87abd23c2fb4bb48ea3a806",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/sources/matrice.md",
+      "blob": "3470c86f9876fe491adcdf596e116d84d43bf79e",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/sources/preuves/manifest-q3-meteo-2024-2025.json",
+      "blob": "f9e4ac4922d79917ee1eec70acfbcd787dc4a80c",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/sources/preuves/oracle-q3-meteo-2024-2025.csv",
+      "blob": "ccb5a266fad617b935fe0db4eb71dd7be0df9737",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/sources/revue-meteo-haute-garonne.md",
+      "blob": "2d294767870439b3be23d96452cbd282932a590c",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/sources/revue-provenance-bdiff.md",
+      "blob": "365a7f435cf836036c03ea3b8138cb8df43a7731",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/specification/specification-v1-2026-11-17.md",
+      "blob": "f45b6d6eb10b8e5ee1e963f0011ee45c62f1f454",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "docs/suivi/actions-faisabilite.md",
+      "blob": "2a59598f01fac5c0b4e035ddcabe5047ce7b47e6",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "modules/definition-de-kpi/README.md",
+      "blob": "036136485c2b77e9bfd2486f69d1aee8cbe58c39",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "modules/definition-de-kpi/atelier-01/Atelier1_KPI_Equipe_Michel_Marine.pdf",
+      "blob": "56ec4a1bdf612bd2299066e5bd231da0159617a3",
+      "disposition": "EXCLUSION_PRIORITAIRE"
+    },
+    {
+      "path": "modules/definition-de-kpi/atelier-01/Atelier1_calcul_Equipe_Michel_Marine.ipynb",
+      "blob": "d88e285a023ca79574aaff46bf65ff356e2af93a",
+      "disposition": "EXCLUSION_PRIORITAIRE"
+    },
+    {
+      "path": "modules/definition-de-kpi/atelier-01/README.md",
+      "blob": "6fca0243a0e1636ff91c809d1ea64aba0beaa8be",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "modules/definition-de-kpi/atelier-01/rapport_validation_atelier1.md",
+      "blob": "ae3f38f7449aa60dbb747c23770600ff13785e3a",
+      "disposition": "REVUE_P0"
+    },
+    {
+      "path": "scripts/charger_cog_postgresql.py",
+      "blob": "dd7583ea49394d31dc25d7deff5afadfab8b6eb1",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/charger_postgresql.py",
+      "blob": "108e58f2c885b6b66be8234a87324a764703d5a2",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/collecter_cog_insee.py",
+      "blob": "a4fe12bbd4fa9e3f5b186a1a3641dd7bcc4e7206",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/consolider_cog.py",
+      "blob": "e7b6ff020653cb0e963de7663cf25bf7b7707b12",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/consolider_meteo.py",
+      "blob": "2198d849c0f5130ad4e3e1aaa461becde310f656",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/controler_qualite_bdiff.py",
+      "blob": "2f9f6370d4c67a8e451a344fa1605853da63126c",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/controler_qualite_mdf.py",
+      "blob": "431e055e9f7a3205dad847d2fa3fdcd075c24000",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/db/demo-soutenance.sql",
+      "blob": "f64047d6f06e14a5556c96434ec11d62def6541e",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/db/migrate.sh",
+      "blob": "f2eb62f3d6080ff97510c89da6e2fdd0f2e9c877",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/db/reconcile-j1-j2.sql",
+      "blob": "e60d13d3491bde8405b08b5bc4b902eccabb0496",
+      "disposition": "EXCLUSION_PRIORITAIRE"
+    },
+    {
+      "path": "scripts/db/reconcile-q3.sql",
+      "blob": "e24bfc0f2b46fefc80c104cbe2f0b6171b38a399",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/db/reconcile-real-data.sql",
+      "blob": "3b82bc9916f2f3342a777b69824223b462887a43",
+      "disposition": "EXCLUSION_PRIORITAIRE"
+    },
+    {
+      "path": "scripts/db/test-integration.sh",
+      "blob": "35cd016b5e5ce6fa5087e7d4abd6b5a3b324e740",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/db/test-upgrade-014-018.sh",
+      "blob": "8fa06ce49cd076bfb04bba7d406644f51408eb79",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/db/test-upgrade-014-019.sh",
+      "blob": "a217c57bf08593dd3991d45c81f44656013715bc",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/db/test-upgrade-019-020.sh",
+      "blob": "6c98e44c92b5a5409c477b806075b70c8f442ea5",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/ingerer_brut.py",
+      "blob": "a764f73450a988ecc2ab8629c4217e016645e4a1",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/qualifier_cog_occitanie.py",
+      "blob": "a8d2965cfc00ba7900096d96865d348a76127616",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/recette/__init__.py",
+      "blob": "b6707e630b364cbb8a296c2d6aa79d6930f34b68",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/recette/chargement_complet.py",
+      "blob": "216e683286603ad577d5990a4f0f2bbdcaf84813",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/recette/comparer-q3-2025.py",
+      "blob": "338ede497c9a167c4b01b0c6a051a81f3a3b072f",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/recette/comparer_q3_2024_2026.py",
+      "blob": "a5f55c9ffbd7d4678bbe180d1239ff291972cdc7",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/recette/qua-accel-01-controles.sql",
+      "blob": "8b8313b04b84b521fa0618398106104439016b37",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/recette/qua-accel-02-controle-019.sql",
+      "blob": "e480f0e1fab0fa511f4724d5e09c5c2dfd0d5056",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "scripts/recette/qua-final-observations.sql",
+      "blob": "28698936fab460817457a3e9d104ec9acbbb93df",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/fixtures/territoire_scd2/conques.json",
+      "blob": "390601bdc0945ce1273b136f966b2eb010e22aa5",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/sql/test_dw_final.sql",
+      "blob": "b4e9091765750eacb441633011dcb973833c5839",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/sql/test_warehouse.sql",
+      "blob": "8f0ec4d9487c860069a2c20624591bc2282265f9",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_charger_cog_postgresql.py",
+      "blob": "d55799339551f434b29f85708ea424d38db4b8c3",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_charger_postgresql.py",
+      "blob": "840044cf686c289dcd25070873185b10d6242710",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_codes_sortie_mdf.py",
+      "blob": "5455aa1928a6bbf0968156ff1df6e0afca10a11f",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_collecter_cog_insee.py",
+      "blob": "0deec651adb99033d1d08c87243498af93c33d76",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_comparer_q3_2024_2026.py",
+      "blob": "2e3e9729c5bcedc9ca9171ba52f40c734ed2e885",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_consolider_cog.py",
+      "blob": "f6c112aed188d20cf3be732a58c9508c45d0d0b3",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_consolider_meteo.py",
+      "blob": "bedcca047c964bc11302d9c57e26accb798a013f",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_controle_qualite_bdiff.py",
+      "blob": "388b39c30c7da88274a0765e6be11c89df8fe3ed",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_controle_qualite_mdf.py",
+      "blob": "f92134b3cf28a32d99c6b5efade0475b75593dcf",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_ingerer_brut.py",
+      "blob": "55c158ba11a3a66bea968a5d76bcafa41bde7f5e",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_ingerer_brut_durcissement.py",
+      "blob": "ecca3e2c47816928b337b923a0af65d45692847e",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_postgres_concurrency.py",
+      "blob": "d79b2827b7be0428b30d6d97a75bb1300434c261",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_qualification_scd2_territoire.py",
+      "blob": "75c5f4c7e1b01b8ad595028cb2acdcff8e74e863",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_qualifier_cog_occitanie.py",
+      "blob": "9b038a999c5a0ab1c23773d6b6d5a94638883280",
+      "disposition": "A_REVOIR"
+    },
+    {
+      "path": "tests/test_recette_chargement_complet.py",
+      "blob": "dfd62f27ab79eeb8ee072eda7ab2ca95b2fb23d2",
+      "disposition": "A_REVOIR"
+    }
+  ]
+}

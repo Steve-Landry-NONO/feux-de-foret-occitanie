@@ -1,3 +1,4 @@
+\set ON_ERROR_STOP on
 -- Contrôle technique Q3 sur les seules extractions météo sélectionnées en référence.
 -- Ce script ne publie pas de KPI définitif : MDF-10 et la cohorte métier doivent être confirmés.
 -- À exécuter après chargement autorisé et promotion de la météo.
@@ -47,8 +48,7 @@ BEGIN
 END;
 $$;
 
--- Résultat Q3 technique. Q2 reste séparé et sa calculabilité est exposée uniquement
--- pour rendre visible l'état de couverture BDIFF ; aucune valeur manquante n'est imputée.
+-- Résultat Q3 technique exclusivement météo ; aucune colonne BDIFF restituée.
 SELECT
     annee,
     territoire,
@@ -56,9 +56,7 @@ SELECT
     seuil,
     q3_jours_eligibles,
     q3_jours_surveillance,
-    q3_mobilisation_pct,
-    q2_statut_couverture_bdiff,
-    q2_calculable
+    q3_mobilisation_pct
 FROM mart.v_q2_q3_j1_j2
 WHERE q3_jours_eligibles > 0
 ORDER BY annee, territoire, horizon, seuil;
