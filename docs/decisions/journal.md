@@ -79,3 +79,22 @@ Les commits de correction décrivent l'assistance à la rédaction ; ils ne cert
 - **Tests :** sur le commit `7c266d6472e70d7e486239cdc827f06e42b292e2`, les quatre contrôles CI ont réussi : tests unitaires Ubuntu, tests unitaires Windows, PostgreSQL 16 sur push et PostgreSQL 16 sur pull_request. Les migrations 001–014 et les fixtures SQL ont été exécutées réellement sur PostgreSQL 16.16. Les quatre contrôles CI ont réussi sur le commit 76e9a039d49dde42d4b06ff52cd4db836c8559c7. La migration 013 impose les cinq sorties COG conformes avant publication atomique ; la migration 014 filtre le premier lot sur les 13 départements et exige une preuve de validité départementale avant chargement des faits. La migration 012 rend l'horodatage UTC MDF obligatoire ; les quatre contrôles CI ont réussi sur le commit ef0dfc0dc14359f52debb957113dd0a1f0e75e68. Les tests couvrent deux échéances d'une même ligne, rejeu, conflit, rollback, absence de couverture, scopes chevauchants, extraction partielle, ambiguïté de prévision, COG SCD2, mouvements et remplacement atomique de photographie.
 - **Limites :** aucune donnée réelle MDF/BDIFF/COG n'est réputée chargée par cette contribution ; la réconciliation 413/472 et 159/208 attend le chargement autorisé et reproductible.
 - **Livrable :** PR #44 en brouillon, liée à #39/#16/#6. Revue demandée à Stéphane (Killroy27), Steve et Chantal. La PR #43 reste en brouillon sur sa branche et n'est pas modifiée.
+
+
+## 8 décembre 2026 — DW-ACCEL-02, dernière convergence physique
+
+- **Recette indépendante QUA-ACCEL-01 (#61) :** PASS rapporté par Chantal sur #44 `a8ad241`, #50 `68afdd0`, #46 `a762e027` ; deux bases PostgreSQL 16.16 jetables, 292 tests, 9 646 faits MDF, cinq artefacts COG, deux attestations, rejeu sans écriture, rollback/reprise réussis. 168 clés Q3 historiques concordantes et 84 clés 2026 présentes.
+- **Oracle Q3 :** remplacer le CSV/manifeste mixtes par la projection météo MDF seule issue de #59 `678cb97`. Les six colonnes strictement autorisées sont `annee, territoire, horizon, seuil, jours_eligibles, jours_surveillance`. Aucune colonne BDIFF ni agrégation dérivée n'est reprise. Q2 et indicateurs feu restent NULL hors couverture BDIFF qualifiée.
+- **Intégrité :** migration additive 019, sans modification de 001–018 ; protection des journaux réconciliés, des identités/manifeste de lot et des métadonnées d'extraction. Tests négatifs ajoutés ; validation CI et recette ciblée à obtenir sur le nouveau SHA.
+- **Permissions :** le compte Docker local `feux_app` est le compte POSTGRES_USER d'initialisation, donc superutilisateur par défaut. Les triggers ne protègent pas contre le propriétaire/superutilisateur. Définir un rôle runtime non-superutilisateur distinct avant exposition ; aucun rôle de ce type n'est encore fourni.
+- **Historique diffusé :** l'ancien blob oracle mixte reste dans l'ascendance historique de la branche #44. La suppression/remplacement au HEAD ne le retire pas de l'historique. Préparer l'intégration par squash depuis un arbre final nettoyé ; contrôler les fichiers et les objets atteignables avant toute fusion.
+- **Décision :** aucune fusion prématurée. Demander à Chantal une recette ciblée après CI sur le candidat DW-ACCEL-02 ; Maeva vérifie attribution/périmètre MDF, Stéphane valide la compatibilité des transitions avec le chargeur, Steve coordonne l'intégration.
+
+
+## 8 décembre 2026 — preuves CI DW-ACCEL-02
+
+- HEAD candidat : `8d6e4fd1e0a0dc61c7ef85837a33258fb8e1763d`.
+- Tests unitaires Ubuntu + Windows : PASS, run [48049376519](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/48049376519).
+- PostgreSQL 16.16 : PASS, run [48049376572](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/48049376572) ; migrations 001–019, tests SQL, upgrade 014→019 sur base déjà alimentée et concurrence à deux connexions tous verts.
+- Un premier essai avait correctement révélé un conflit entre l'append-only des journaux et le nettoyage du test de concurrence. Le test a été corrigé pour conserver les journaux et identités immuables ; le rerun complet est vert.
+- Ces preuves automatisées ne remplacent pas la recette indépendante ciblée de Chantal sur la migration 019 et l'oracle MDF seul.

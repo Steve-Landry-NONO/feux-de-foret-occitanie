@@ -50,6 +50,15 @@ class ComparateurQ3Test(unittest.TestCase):
         self.assertEqual(result["total_sql_keys"], 252)
         self.assertTrue(result["bdiff_coverage_absent"])
 
+    def test_refuse_un_schema_oracle_avec_colonnes_bdiff(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sql, history = self._fixtures(directory)
+            lines = history.read_text(encoding="utf-8").splitlines()
+            lines[0] += ",jours_feu_couverts"
+            history.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Schéma oracle interdit"):
+                verifier(sql, history)
+
     def test_refuse_une_combinaison_2026_manquante(self):
         with tempfile.TemporaryDirectory() as directory:
             sql, history = self._fixtures(directory)

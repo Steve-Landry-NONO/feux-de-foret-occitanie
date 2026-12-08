@@ -1,30 +1,39 @@
-# Qualification Q3 — 2024, 2025 et extension 2026
+# Qualification Q3 — oracle météo MDF 2024–2025 et extension 2026
 
-**Sources de preuve :** recette indépendante #42 et reprise MDF #52.  
-**Statut :** concordance historique rapportée PASS ; extension 2026 présente en SQL ; validation métier MDF-10 et couverture BDIFF non acquises.
+**État au 8 décembre 2026 :** les 168 clés historiques et leurs deux compteurs ont été réconciliés indépendamment par Maeva et Chantal avec les résultats SQL réels (recette QUA-ACCEL-01, PR #61). L'extension 2026 contient 84 clés SQL supplémentaires sans oracle historique.
 
-## Comptage des combinaisons
+## Périmètre de l'oracle
 
-| Période | Années | Territoires | Horizons | Seuils | Clés attendues | État |
-|---|---:|---:|---:|---:|---:|---|
-| Historique | 2024–2025 | 14 | 2 | 3 | 168 | PASS rapporté par la recette indépendante |
-| Extension | 2026 | 14 | 2 | 3 | 84 | Présentes en SQL, sans oracle historique 2026 |
-| Total | 2024–2026 | 14 | 2 | 3 | 252 | 252 combinaisons dans la recette MDF |
+Le CSV `docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv` est une projection météo MDF seule, issue de la PR #59 au SHA `678cb97cb930a46623d5398fc394fc5dfd950b5d`. Il comporte exactement six colonnes : `annee,territoire,horizon,seuil,jours_eligibles,jours_surveillance`.
 
-Les 14 territoires sont les 13 départements d'Occitanie et le total régional Occitanie.
+- 168 clés : 2 années × 14 territoires (13 départements et Occitanie) × 2 horizons × 3 seuils.
+- 3 094 jours-départements éligibles dans l'intersection commune J+1/J+2.
+- Sources : archives Météo-France 2024 et 2025, Licence Ouverte 2.0, attribution à conserver.
+- SHA-256 annoncé dans le manifeste : `a25727228b12532c2dbcf7b76b57ebbd8a148b6e94e205a477e2ecb2dfd2eed7`.
+- Aucun champ BDIFF, compteur feu, taux de couverture incendie ou proxy de coût n'est publié dans cet oracle.
 
-## Preuves indépendantes
+Le manifeste associé est limité aux deux archives MDF, à leurs identifiants de ressource, tailles, SHA-256, date de collecte, attribution et hypothèse de calcul. Il ne référence plus `jours_feu_et_31.csv` ni de fichier BDIFF.
 
-- La matrice QUA-FINAL-01 (#42) indique 84/84 clés Q3 concordantes pour 2025. Exemple publié : Occitanie, seuil ≥2, 651 journées de surveillance en J+1 et 613 en J+2 sur 1 547 journées éligibles.
-- Le complément de recette MDF lié au référentiel #52 rapporte 168 clés historiques concordantes sur 2024–2025 et 84 combinaisons 2026 présentes en SQL.
-- Le test MDF #52 porte sur une base PostgreSQL 16.16 jetable et des références MDF candidates. Il ne contient aucun BDIFF promu : sur les 252 combinaisons, les jours BDIFF couverts valent 0 et les dénominateurs Q2 ainsi que les ventilations Q3 avec/sans feu restent NULL.
-- Les trois millésimes MDF produisent 4 823 lignes source et 9 646 faits (deux horizons par ligne), avec zéro insertion au rejeu dans l'essai indépendant.
+## Recette et extension
 
-Ces résultats ne prouvent ni MDF-10, ni une exhaustivité BDIFF, ni l'accord métier sur les KPI. Ils ne remplacent pas la recette conjointe dans une base partagée.
+La PR #61 rapporte la concordance indépendante des 168 clés Q3 météo avec les résultats SQL réels. Elle rapporte également les 84 combinaisons 2026 supplémentaires. Il n'existe pas de référence historique 2026 ; ces clés sont contrôlées en présence et cohérence, jamais comparées à un oracle inventé.
+
+Le comparateur `scripts/recette/comparer_q3_2024_2026.py` :
+- impose exactement les six colonnes de l'oracle ;
+- refuse les clés dupliquées, compteurs invalides et valeurs surveillance supérieures aux jours éligibles ;
+- vérifie 168 clés historiques et 84 clés 2026 ;
+- exige que les champs liés aux feux restent NULL en l'absence de couverture BDIFF.
+
+Un test négatif ajoute une colonne BDIFF et vérifie le rejet du fichier.
+
+## Réserves
+
+- **MDF-10 reste ouvert :** l'équivalence entre le champ `date` des archives et `Reference_time`, ainsi que la convention de jour civil, restent des hypothèses documentées. La concordance reproduit la convention historique ; elle ne constitue pas une validation opérationnelle.
+- **BDIFF reste hors périmètre :** droits, provenance et couverture ne sont pas qualifiés pour les exports et agrégats dérivés. Les blobs réservés ne doivent pas être intégrés à main.
+- **Q2 et Q3 avec/sans feu :** aucun KPI définitif ; valeurs NULL hors couverture BDIFF qualifiée.
+- Les 84 clés 2026 ne possèdent pas d'oracle historique.
 
 ## Reproduction
-
-Après chargement MDF autorisé, promotion des références et exécution de la requête d'observation :
 
 ```bash
 psql -At -F '|' -v ON_ERROR_STOP=1 \
@@ -34,13 +43,4 @@ python scripts/recette/comparer-q3-2024-2026.py \
   observations.txt docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv
 ```
 
-Le CSV historique de 168 lignes est maintenant archivé dans `docs/resultats/references/kpi_scenarios_q2_q3_2024_2025.csv` (blob Git source `53b669018a5ee9c5737a3a53449c602982046b13`, commit source `479e5d91296a5994eaed304678504cdc05fb3a17`) avec son manifeste associé. Le comparateur n'utilise que `jours_eligibles` et `jours_surveillance` pour Q3 ; les colonnes BDIFF/Q2 du CSV historique ne sont pas une preuve Q2 actuelle et ne doivent pas être reprises comme résultat définitif. Le script exige les 168 clés et compteurs concordants, puis 84 clés 2026 présentes avec des compteurs météo valides. Il vérifie également que l'absence de couverture BDIFF n'a pas été transformée en zéro feu.
-
-## Décision de publication
-
-- Q3 météo : concordance technique historique documentée ; extension 2026 présente, à faire relire métier après arbitrage MDF-10.
-- Q3 avec/sans feu : NULL tant que la couverture BDIFF n'est pas complète.
-- Q2 : aucun KPI définitif tant que les droits, la provenance, la cohorte et la couverture BDIFF nécessaire ne sont pas confirmés.
-- Les valeurs 159/208 d'intersection feu/météo restent non reproduites en SQL faute de référence BDIFF autorisée.
-
-Le CSV de référence est conservé comme oracle historique, pas comme table de faits ni comme preuve de couverture BDIFF actuelle. Les compteurs Q3 historiques doivent être comparés aux observations SQL d'une base issue du chargeur #52. Le relevé indépendant #52 rapporte cette concordance ; le fichier de sortie SQL brut de cette exécution n'a pas été archivé dans le dépôt, donc la reproduction par le comparateur est encore à exécuter dès qu'un export SQL complet est disponible.
+La recette indépendante #61 rapporte le rapprochement effectif. La commande ci-dessus reste la reproduction technique autonome à partir d'un export SQL sauvegardé.
