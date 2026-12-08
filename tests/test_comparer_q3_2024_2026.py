@@ -55,7 +55,7 @@ class ComparateurQ3Test(unittest.TestCase):
             sql, history = self._fixtures(directory)
             lines = history.read_text(encoding="utf-8").splitlines()
             lines[0] += ",jours_feu_couverts"
-            history.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+            history.write_text("\n".join(lines) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Schéma oracle interdit"):
                 verifier(sql, history)
 
