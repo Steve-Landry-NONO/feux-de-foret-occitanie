@@ -1,5 +1,21 @@
 # Journal des décisions
 
+## Synthèse des arbitrages à défendre en soutenance
+
+Ce registre distingue les décisions de coordination, les conventions analytiques, les restrictions de diffusion et les propositions non encore retenues. Les alternatives explicitées sont des comparaisons méthodologiques, non des votes supposés. Les entrées historiques et les preuves restent ci-dessous.
+
+| Enjeu métier | Choix du projet | Pourquoi | Preuve |
+|---|---|---|---|
+| Qu'est-ce qu'un feu dangereux ? | Distinguer danger anticipé, criticité, gravité et capacité de réponse | Une surface seule ne suffit pas à caractériser les menaces | DEC-013 ; [glossaire](../glossaire.md) |
+| Quels territoires comparer ? | Fréquence rapportée aux hectares forestiers, pas à la surface administrative | Les dénominateurs mesurent des réalités différentes | DEC-002, DEC-011 ; [arbitrage Sources](../sources/arbitrage-2026-12-08.md) |
+| Comment comparer les seuils ? | Même cohorte J+1/J+2, mêmes périodes | Éviter les biais de population | DEC-003 |
+| Quel résultat présenter ? | Q3 météo seul, sous MDF-10 | Reproductible sans exposition de résultats BDIFF réservés | DEC-009, DEC-010 ; [oracle](../sources/preuves/oracle-q3-meteo-2024-2025.csv) |
+| Quel seuil recommander ? | Aucun seuil opérationnel prescrit | Q2 non démontré et outil météo public distinct des outils professionnels | DEC-014, DEC-018 |
+| Comment chiffrer le gain ? | Jours activés = proxy de charge ; ROI uniquement simulé | Pas de coûts marginaux locaux ni d'attribution causale | DEC-005, DEC-020, DEC-021 |
+| Comment traiter l'absence ? | Inconnu distinct de zéro ; simultanéité = chevauchement | Ne pas transformer une lacune en observation | DEC-006, DEC-015 |
+| Quand livrer ? | Revue de diffusion et recette indépendante du candidat exact | CI verte ne suffit pas à qualifier la diffusion | DEC-017, DEC-023 |
+
+
 | Date | Objet | Décision | Justification | Statut |
 |---|---|---|---|---|
 | 2026-11-17 | Région et commanditaire | Occitanie, commande pédagogique SDIS 31 (Haute-Garonne) | Sujet attribué au groupe | **Validé** |
@@ -161,3 +177,15 @@ Rédaction assistée par ChatGPT ; aucune clôture métier ni GO de livraison.
 | Livraison #60 | Procédure corrigée par Steve après revue Chantal : registre via migrate.sh sur base de démo, nouvelle répétition attendue. |
 
 Rédaction assistée par ChatGPT ; aucun GO final. L'avis Chantal #53 était un commentaire favorable, non une approbation GitHub.
+
+
+## 8 décembre 2026 — arbitrages de clôture et vitrine
+
+| ID | Décision / limite | Alternative écartée | Justification | État et preuve |
+|---|---|---|---|---|
+| DEC-023 | Ouvrir PIL-INTEG-06 pour limiter les sorties BDIFF et contrôler l'export | Fusionner #68 sur seule CI verte | Réserves de diffusion et de sécurité SQL | Correctif candidat [#73](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/73), ticket [#72](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues/72) ; aucune diffusion autorisée |
+| DEC-024 | Refaire la vitrine, créditer les quatre enseignants retrouvés et privilégier le métier | Conserver le README de novembre et ses badges | Compréhension et traçabilité avant volume de code | Orientation de coordination ; [#75](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/75), revue en cours |
+| DEC-025 | Qualifier chaque notion séparément de la disponibilité des données | Tout marquer à vérifier ou tout présenter comme approuvé | Les définitions sourcées et conventions explicites sont utiles même lorsque les mesures manquent | Référentiel enrichi par coordination dans #71 ; revue humaine attendue |
+| DEC-026 | Distinguer activation météo, couverture des jours avec feu, surveillance sans feu et économie réelle | Assimiler une activation sans feu à une dépense inutile | Préserver le sens opérationnel, ne pas inventer d'efficacité ni de coûts | Convention pédagogique documentée ; Q2 bloqué, Q3 météo démontrable sous MDF-10 |
+
+Origine : demandes de coordination du 8 décembre et revues des PR associées ; rédaction assistée par ChatGPT. Aucune approbation SDIS ou collective ajoutée. Les décisions DEC-024/025 concernent la présentation et la méthode documentaire.

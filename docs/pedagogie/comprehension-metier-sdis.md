@@ -32,7 +32,7 @@ Comparer >=2, >=3 et >=4 à cohorte et horizon identiques. Un seuil plus bas act
 
 ## Contrôle de soutenance
 
-Chaque membre doit expliquer un cas métier, sa mesure et une limite sans réciter le code. Montrer d'abord la commande, les concepts, les arbitrages, puis les données et le modèle comme moyens de preuve. Chantal (glossaire), Maeva (sources), Ludovic (KPI), Stéphane (traçabilité des traitements), Steve (journal et récit) : revue proposée, aucun accord individuel présumé. Les exemples ci-dessus sont inventés uniquement pour expliquer les calculs, ne constituent pas des résultats du projet.
+Chaque membre doit expliquer un cas métier, sa mesure et une limite sans réciter le code. Montrer d'abord la commande, les concepts, les arbitrages, puis les données et le modèle comme moyens de preuve. Chantal (glossaire), Maeva (sources), Ludovic (KPI), Stéphane (traçabilité des traitements), Steve (journal et récit) : revue proposée, aucun accord individuel présumé. Les exemples ci-dessus sont inventés uniquement pour expliquer les calculs, ne constituent pas des résultats du projet. Les notions et conventions sont qualifiées individuellement dans le [glossaire](../glossaire.md) ; les arbitrages clés sont indexés en tête du [journal](../decisions/journal.md).
 
 ## Ancrage local et alignement KPI
 
