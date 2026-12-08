@@ -168,6 +168,10 @@ BEGIN
                           AND j.status = 'RECONCILED'
                           AND j.reconciled_at IS NOT NULL
                           AND rtrim(j.output_sha256) = rtrim(a.output_sha256)
+                          AND j.expected_rows = CASE
+                              WHEN a.target_table = 'infra.cog_artifact_validation' THEN 1
+                              ELSE a.row_count
+                          END
                           AND j.staged_rows = j.expected_rows
                           AND j.inserted_rows + j.identical_rows = j.expected_rows
                    )
