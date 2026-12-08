@@ -489,3 +489,160 @@ BEGIN
     END IF;
 END;
 $$;
+
+
+-- DW-CLOSURE-03 / 019-05 — aucun FAILED ne peut naître avec un code NULL/blanc.
+BEGIN;
+DO $$
+DECLARE
+    v_source BIGINT;
+    v_extraction BIGINT;
+    v_journal BIGINT;
+    v_rejected BOOLEAN;
+    v_code TEXT;
+    v_target TEXT;
+BEGIN
+    INSERT INTO dw.dim_source (source_code, source_name)
+    VALUES ('DW_CLOSURE_03', 'Fixture DW-CLOSURE-03')
+    RETURNING source_sk INTO v_source;
+
+    INSERT INTO dw.dim_extraction
+        (source_sk, source_year, scope_hash, file_sha256, source_uri,
+         extracted_at, parser_version, completeness_status, tls_status)
+    VALUES
+        (v_source, 2025, repeat('1',64), repeat('2',64),
+         'fixture://dw-closure-03/failed-code', now(), 'dw-closure-03',
+         'complete', 'not_applicable')
+    RETURNING extraction_sk INTO v_extraction;
+
+    -- Premier appel : NULL, chaîne vide et espaces seuls doivent échouer
+    -- avant l'INSERT, sur trois identités/cibles distinctes.
+    FOREACH v_code IN ARRAY ARRAY[NULL::TEXT, '', '   ']
+    LOOP
+        v_target := CASE
+            WHEN v_code IS NULL THEN 'dw.f_prevision_danger'
+            WHEN v_code = '' THEN 'dw.dim_commune'
+            ELSE 'dw.f_bdiff_event_version'
+        END;
+        v_rejected := FALSE;
+        BEGIN
+            PERFORM infra.record_load_failure(
+                v_extraction, v_target, repeat('a',64), 'dw-closure-03',
+                0, v_code, 'fixture invalid error code'
+            );
+        EXCEPTION WHEN check_violation THEN
+            v_rejected := TRUE;
+        END;
+        IF NOT v_rejected THEN
+            RAISE EXCEPTION 'record_load_failure a accepté error_code=%', quote_nullable(v_code);
+        END IF;
+        IF EXISTS (
+            SELECT 1 FROM infra.load_journal
+             WHERE extraction_sk = v_extraction AND target_table = v_target
+        ) THEN
+            RAISE EXCEPTION 'Un journal invalide a été créé après rejet pour %', v_target;
+        END IF;
+    END LOOP;
+
+    -- La garde protège également les INSERT SQL directs, pas seulement la fonction.
+    v_rejected := FALSE;
+    BEGIN
+        INSERT INTO infra.load_journal
+            (extraction_sk, target_table, output_sha256, parser_version,
+             expected_rows, status, failed_at, error_code, error_detail)
+        VALUES
+            (v_extraction, 'dw.f_bdiff_event_version', repeat('b',64),
+             'dw-closure-03', 0, 'FAILED', now(), '   ', 'direct insert invalid');
+        RAISE EXCEPTION 'Un INSERT direct FAILED avec espaces a été accepté';
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    IF NOT v_rejected THEN
+        RAISE EXCEPTION 'La garde INSERT FAILED n''a pas refusé un code blanc';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM infra.load_journal
+         WHERE extraction_sk = v_extraction
+           AND target_table = 'dw.f_bdiff_event_version'
+    ) THEN
+        RAISE EXCEPTION 'Un journal direct invalide subsiste après rejet';
+    END IF;
+
+    -- Premier appel valide, puis appel répété : une seule ligne et code actualisé.
+    PERFORM infra.record_load_failure(
+        v_extraction, 'dw.f_prevision_danger', repeat('a',64),
+        'dw-closure-03', 0, 'ERR_INITIAL', 'first failure'
+    );
+    PERFORM infra.record_load_failure(
+        v_extraction, 'dw.f_prevision_danger', repeat('a',64),
+        'dw-closure-03', 0, 'ERR_REPEATED', 'repeated failure'
+    );
+    SELECT load_journal_sk, error_code
+      INTO v_journal, v_code
+      FROM infra.load_journal
+     WHERE extraction_sk = v_extraction
+       AND target_table = 'dw.f_prevision_danger';
+    IF v_journal IS NULL OR v_code <> 'ERR_REPEATED'
+       OR (SELECT COUNT(*) FROM infra.load_journal
+            WHERE extraction_sk = v_extraction
+              AND target_table = 'dw.f_prevision_danger') <> 1 THEN
+        RAISE EXCEPTION 'Les appels FAILED répétés ne sont pas idempotents';
+    END IF;
+
+    -- Un appel répété invalide est refusé sans altérer le FAILED valide existant.
+    v_rejected := FALSE;
+    BEGIN
+        PERFORM infra.record_load_failure(
+            v_extraction, 'dw.f_prevision_danger', repeat('a',64),
+            'dw-closure-03', 0, E' \t ', 'invalid repeated failure'
+        );
+    EXCEPTION WHEN check_violation THEN
+        v_rejected := TRUE;
+    END;
+    IF NOT v_rejected THEN
+        RAISE EXCEPTION 'Un appel répété avec error_code blanc a été accepté';
+    END IF;
+    IF (SELECT error_code FROM infra.load_journal
+         WHERE load_journal_sk = v_journal) <> 'ERR_REPEATED' THEN
+        RAISE EXCEPTION 'Un appel invalide a modifié le FAILED valide existant';
+    END IF;
+
+    -- Reprise légitime FAILED -> LOADING, nouvelle panne, puis nouvelle reprise.
+    IF infra.begin_load(v_extraction, 'dw.f_prevision_danger', repeat('a',64),
+                        'dw-closure-03-retry', 0) <> v_journal THEN
+        RAISE EXCEPTION 'La reprise n''a pas conservé l''identité du journal';
+    END IF;
+    IF (SELECT status FROM infra.load_journal WHERE load_journal_sk = v_journal) <> 'LOADING' THEN
+        RAISE EXCEPTION 'FAILED -> LOADING a échoué';
+    END IF;
+    PERFORM infra.record_load_failure(
+        v_extraction, 'dw.f_prevision_danger', repeat('a',64),
+        'dw-closure-03-retry', 0, 'ERR_SECOND_FAILURE', 'second failure'
+    );
+    PERFORM infra.begin_load(v_extraction, 'dw.f_prevision_danger', repeat('a',64),
+                             'dw-closure-03-retry', 0);
+    PERFORM infra.finish_load(v_journal, 0, 0, 0, 0);
+    IF (SELECT status FROM infra.load_journal WHERE load_journal_sk = v_journal) <> 'RECONCILED' THEN
+        RAISE EXCEPTION 'La reprise FAILED -> LOADING -> RECONCILED a échoué';
+    END IF;
+
+    -- Un échec tardif ne rétrograde toujours pas un journal RECONCILED.
+    PERFORM infra.record_load_failure(
+        v_extraction, 'dw.f_prevision_danger', repeat('a',64),
+        'dw-closure-03-retry', 0, 'ERR_AFTER_RECONCILED', 'late failure report'
+    );
+    IF (SELECT status FROM infra.load_journal WHERE load_journal_sk = v_journal) <> 'RECONCILED' THEN
+        RAISE EXCEPTION 'record_load_failure a rétrogradé un journal RECONCILED';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM infra.load_journal
+         WHERE extraction_sk = v_extraction
+           AND status = 'FAILED'
+           AND NULLIF(BTRIM(error_code), '') IS NULL
+    ) THEN
+        RAISE EXCEPTION 'Un journal FAILED invalide subsiste après les scénarios';
+    END IF;
+END;
+$$;
+ROLLBACK;
