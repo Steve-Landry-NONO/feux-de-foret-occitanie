@@ -3,28 +3,28 @@
 Usage :
     DATABASE_URL=postgresql://... python scripts/charger_cog_postgresql.py data/processed/insee_cog
 
-Le chargeur n'écrit AUCUN DDL : il utilise les migrations 011 et 013 de la PR #44
+Le chargeur n'écrit AUCUN DDL : il utilise les migrations 011, 013 et 015 à 018 de la PR #44
 (stg.cog_commune_snapshot, stg.cog_commune_movement, dw.dim_commune, dw.ref_commune_movement,
-infra.begin_lot, register_lot_artifact, finish_lot, mark_lot_applied, dw.apply_commune_*).
+infra.cog_artifact_validation, infra.begin_lot, register_lot_artifact, finish_lot, mark_lot_applied,
+dw.apply_commune_*).
 Il ne lit que les tables et le manifeste produits par consolider_cog.py.
 
-Le LOT COG est l'unité logique : les cinq sorties du manifeste (communes 2024, communes 2025,
-départements 2025, mouvements, écarts) sont enregistrées, conformes et identiques en SHA-256
-avant toute application ; les snapshots 2024 puis 2025 et les mouvements sont appliqués dans UNE
-SEULE transaction, réconciliés cible par cible, puis le lot passe à APPLIED. Une erreur sur l'une
-des cibles annule les trois. Les artefacts départements et écarts sont contrôlés (SHA, effectifs)
-mais ne sont pas chargés dans le DW (arbitrage de la PR #44).
+Le LOT COG est l'unité logique. Ses cinq sorties ont chacune une extraction, une cible et un
+journal réconcilié (contrat de la migration 015) : communes 2024 et 2025 vers dw.dim_commune,
+mouvements vers dw.ref_commune_movement, départements et écarts vers une attestation de contrôle
+(infra.cog_artifact_validation), qui n'est pas un chargement dimensionnel. Tout est écrit dans UNE
+SEULE transaction ; une erreur sur l'une des cinq cibles annule tout.
 
 Étapes :
   1. Vérification du lot Staging avant toute connexion (empreintes, colonnes, payloads, cinq
-     sorties attendues, collecte).
-  2. Transaction d'identité (validée seule) : DIM_SOURCE, DIM_EXTRACTION des trois extractions.
+     sorties, collecte, 13 départements, écarts recalculés depuis les communes).
+  2. Transaction d'identité (validée seule) : DIM_SOURCE, DIM_EXTRACTION des cinq artefacts.
   3. Transaction de lot : verrou, begin_lot, cinq artefacts, finish_lot, puis par cible
-     begin_load, insertion staging, recomparaison du contenu, fonction d'application,
-     finish_load (réconciliation), enfin mark_lot_applied.
+     begin_load, écriture, recomparaison du contenu, finish_load, enfin mark_lot_applied.
   4. Échec : rollback complet, puis infra.record_load_failure dans une transaction séparée.
-Un lot déjà APPLIED n'est pas réécrit, mais son contenu est recomparé au staging en base : une
-différence bloque (jamais ignorée, jamais mise à jour).
+Un lot déjà APPLIED n'est pas réécrit : artefacts, journaux, staging, DW et attestations sont
+recomparés au lot et toute dérive bloque. Un second lot (autre manifeste) est refusé : le contrat
+SQL ne prévoit pas de remplacement, le dernier lot valide est conservé.
 
 Codes de sortie : 0 lot appliqué ou déjà appliqué ; 1 refus ou échec.
 """
@@ -35,6 +35,7 @@ import io
 import json
 import os
 import sys
+from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
 
@@ -51,14 +52,26 @@ from scripts.ingerer_brut import decrire_erreur, lire_json  # noqa: E402
 SOURCE_LOT = "COG_INSEE_OCCITANIE"
 SOURCE_COMMUNES = "COG_INSEE_OCCITANIE_COMMUNES"
 SOURCE_MOUVEMENTS = "COG_INSEE_OCCITANIE_MOUVEMENTS"
-PARSER_VERSION = "cog-staging-1/charger-1"
+SOURCE_DEPARTEMENTS = "COG_INSEE_OCCITANIE_DEPARTEMENTS"
+SOURCE_ECARTS = "COG_INSEE_OCCITANIE_ECARTS"
+ATTESTATION = "infra.cog_artifact_validation"
+NOMS_SOURCES = {
+    SOURCE_COMMUNES: "COG INSEE — communes d'Occitanie (snapshots au 1er janvier)",
+    SOURCE_DEPARTEMENTS: "COG INSEE — départements d'Occitanie (fichier de contrôle)",
+    SOURCE_MOUVEMENTS: "COG INSEE — mouvements de communes (Occitanie)",
+    SOURCE_ECARTS: "COG INSEE — écarts de communes entre millésimes (fichier de contrôle)",
+}
+PARSER_VERSION = "cog-staging-1/charger-2"
 VERSION_SCOPE = 1
 ARTEFACTS = ("occitanie_communes_2024.csv", "occitanie_communes_2025.csv", "occitanie_departements_2025.csv",
              "mouvements_communes_2024_2025.csv", "ecarts_communes_2024_2025.csv")
-# (artefact, source DW, millésime de l'extraction, cible du journal) dans l'ordre d'application
+# (artefact, source DW, millésime de l'extraction, cible du journal) dans l'ordre d'application ;
+# la correspondance est celle de infra.cog_artifact_contract (migration 015).
 CIBLES = (("occitanie_communes_2024.csv", SOURCE_COMMUNES, 2024, "dw.dim_commune"),
           ("occitanie_communes_2025.csv", SOURCE_COMMUNES, 2025, "dw.dim_commune"),
-          ("mouvements_communes_2024_2025.csv", SOURCE_MOUVEMENTS, 2025, "dw.ref_commune_movement"))
+          ("mouvements_communes_2024_2025.csv", SOURCE_MOUVEMENTS, 2025, "dw.ref_commune_movement"),
+          ("occitanie_departements_2025.csv", SOURCE_DEPARTEMENTS, 2025, ATTESTATION),
+          ("ecarts_communes_2024_2025.csv", SOURCE_ECARTS, 2025, ATTESTATION))
 
 
 class LotAppliqueDifferent(ConflitDeContenu):
@@ -145,9 +158,37 @@ def lire_lot(dossier):
     mouvements = tables["mouvement_commune.csv"]
     if len(mouvements) != entrees[ARTEFACTS[3]]["lignes"] or len(tables["departement_cog.csv"]) != entrees[ARTEFACTS[2]]["lignes"]:
         raise LotInvalide("effectif des mouvements ou des départements incohérent avec le manifeste")
-    return {"manifeste": manifeste, "communes": communes, "mouvements": mouvements,
+    controles = {ARTEFACTS[2]: _controler_departements(tables["departement_cog.csv"]),
+                 ARTEFACTS[4]: _controler_ecarts(communes, entrees[ARTEFACTS[4]], manifeste)}
+    return {"manifeste": manifeste, "communes": communes, "mouvements": mouvements, "controles": controles,
             "extracted_at": collecte, "sha_manifeste_source": manifeste["sha256_manifeste_source"],
             "entrees": entrees, "sources": sources}
+
+
+def _controler_departements(lignes):
+    """Preuve de contrôle des 13 départements (attestation, pas un chargement de dimension)."""
+    codes = sorted(x["code_departement"] for x in lignes)
+    if codes != sorted(OCCITANIE) or any(x["code_region"] != "76" or x["millesime"] != "2025"
+                                         or x["fichier_source"] != ARTEFACTS[2] for x in lignes):
+        raise LotInvalide("départements : les 13 départements de la région 76 au millésime 2025 sont attendus")
+    empreintes = "\n".join(sorted(x["payload_sha256"] for x in lignes))
+    return {"controle": "13 départements attendus, région 76, millésime 2025", "codes": codes,
+            "sha256_lignes": hashlib.sha256(empreintes.encode("ascii")).hexdigest()}
+
+
+def _controler_ecarts(communes, entree, manifeste):
+    """Recalcule les écarts depuis les deux snapshots ; le Staging a déjà comparé les lignes exactes."""
+    avant, apres = ({x["code_commune"]: (x["code_departement"], x["libelle"]) for x in communes[a]}
+                    for a in (2024, 2025))
+    statuts = Counter("apparu" if c not in avant else "disparu" if c not in apres else "attribut_modifie"
+                      for c in avant.keys() | apres.keys() if avant.get(c) != apres.get(c))
+    declares = (manifeste.get("metriques") or {}).get("ecarts")
+    if sum(statuts.values()) != entree["lignes"] or dict(statuts) != declares:
+        raise LotInvalide(f"écarts : {sum(statuts.values())} recalculés depuis les communes, "
+                          f"{entree['lignes']} dans le fichier source")
+    return {"controle": "écarts recalculés depuis les communes 2024 et 2025",
+            "ecarts_par_statut": dict(sorted(statuts.items())),
+            "portee": "égalité exacte des lignes vérifiée au Staging ; effectifs par statut au chargement"}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -160,8 +201,7 @@ def resoudre_identite(connexion, lot):
     manifeste = lot["manifeste"]
     collecte = manifeste["collecte"]
     with connexion, connexion.cursor() as cur:
-        for code, nom in ((SOURCE_COMMUNES, "COG INSEE — communes d'Occitanie (snapshots au 1er janvier)"),
-                          (SOURCE_MOUVEMENTS, "COG INSEE — mouvements de communes (Occitanie)")):
+        for code, nom in NOMS_SOURCES.items():
             cur.execute("""INSERT INTO dw.dim_source (source_code, source_name, producer, distributor,
                                                       catalogue_url, licence_reference)
                            VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (source_code) DO NOTHING""",
@@ -188,6 +228,15 @@ def resoudre_identite(connexion, lot):
                 raise ConflitDeContenu(f"extraction {sk} déjà déclarée « {complétude} » ; le lot la présente complète")
             resultat[artefact] = sk
     return resultat
+
+
+def _attendues(lot, artefact, cible):
+    """Cardinalité du journal : une attestation vaut une ligne, quel que soit l'effectif du fichier."""
+    return 1 if cible == ATTESTATION else len(_lignes_attendues(lot, artefact))
+
+
+def _effectif_source(lot, artefact):
+    return lot["entrees"][artefact]["lignes"]
 
 
 def _lignes_attendues(lot, artefact):
@@ -259,13 +308,118 @@ def _appliquer(cur, artefact, extraction_sk):
     return cur.fetchone()[0]
 
 
+def _attestation_attendue(lot, artefact):
+    return (artefact, _effectif_source(lot, artefact), lot["sources"][artefact], lot["sha_manifeste_source"],
+            lot["controles"][artefact])
+
+
+def _lire_attestation(cur, extraction_sk):
+    cur.execute("""SELECT artifact_name, source_row_count, rtrim(output_sha256), rtrim(manifest_sha256),
+                          validation_evidence
+                     FROM infra.cog_artifact_validation WHERE extraction_sk = %s""", (extraction_sk,))
+    ligne = cur.fetchone()
+    return None if ligne is None else tuple(ligne)
+
+
+def _attester(cur, artefact, extraction_sk, lot):
+    """Persiste la preuve de contrôle d'un fichier qui n'alimente aucune dimension."""
+    nom, effectif, empreinte, manifeste_sha, preuve = _attestation_attendue(lot, artefact)
+    cur.execute("""INSERT INTO infra.cog_artifact_validation
+                       (extraction_sk, artifact_name, source_row_count, output_sha256, manifest_sha256,
+                        validation_evidence)
+                   VALUES (%s, %s, %s, %s, %s, %s::jsonb) ON CONFLICT (extraction_sk) DO NOTHING""",
+                (extraction_sk, nom, effectif, empreinte, manifeste_sha,
+                 json.dumps(preuve, ensure_ascii=False, sort_keys=True)))
+    if _lire_attestation(cur, extraction_sk) != _attestation_attendue(lot, artefact):
+        raise ConflitDeContenu(f"infra.cog_artifact_validation : attestation différente pour {artefact}")
+
+
+def _verifier_dw(cur, extraction_sk, artefact, annee, lignes):
+    """Recompare les lignes réellement présentes dans le DW (et non le seul staging)."""
+    if artefact == ARTEFACTS[3]:
+        table = "dw.ref_commune_movement"
+        cur.execute("""SELECT source_row_number, date_effect, mod, typecom_av, code_insee_av, libelle_av,
+                              typecom_ap, code_insee_ap, libelle_ap, payload_sha256, source_payload
+                         FROM dw.ref_commune_movement WHERE extraction_sk = %s""", (extraction_sk,))
+        attendu = {x["_ligne"]: _tuple_mouvement(x) + (json.loads(x["source_payload"]),) for x in lignes}
+        en_base = {r[0]: tuple(r[1:]) for r in cur.fetchall()}
+    else:
+        table = "dw.dim_commune"
+        cur.execute("""SELECT code_insee, code_departement, code_region, type_com, libelle, ncc, payload_sha256,
+                              millesime_cog, observed_from, observed_to, is_latest_observed, validity_evidence
+                         FROM dw.dim_commune WHERE extraction_sk = %s""", (extraction_sk,))
+        # 2024 est fermé par l'observation 2025 ; 2025 reste la dernière observation.
+        periode = (date(2024, 1, 1), date(2025, 1, 1), False) if annee == 2024 else (date(2025, 1, 1), None, True)
+        attendu = {x["code_commune"]: _tuple_commune(x)[1:] + (annee, *periode, "snapshot_only") for x in lignes}
+        en_base = {r[0]: tuple(r[1:]) for r in cur.fetchall()}
+    if en_base != attendu:
+        ecarts = len({k for k in attendu.keys() | en_base.keys() if attendu.get(k) != en_base.get(k)})
+        raise LotAppliqueDifferent(f"{table} : {ecarts} ligne(s) différente(s) du lot (extraction {extraction_sk})")
+
+
+def _verifier_lot_applique(cur, lot_sk, lot, extractions):
+    """Rejeu d'un lot APPLIED : aucune écriture ; toute dérive de la base bloque."""
+    cur.execute("""SELECT artifact_name, rtrim(output_sha256), row_count, validation_status, extraction_sk,
+                          target_table
+                     FROM infra.load_lot_artifact WHERE load_lot_sk = %s""", (lot_sk,))
+    artefacts = {r[0]: tuple(r[1:]) for r in cur.fetchall()}
+    attendus = {a: (lot["sources"][a], _effectif_source(lot, a), "CONFORME", extractions[a], c)
+                for a, _, _, c in CIBLES}
+    if artefacts != attendus:
+        raise LotAppliqueDifferent(f"infra.load_lot_artifact : lot {lot_sk} différent des cinq artefacts attendus")
+    for artefact, _, annee, cible in CIBLES:
+        sk = extractions[artefact]
+        cur.execute("""SELECT status, rtrim(output_sha256), expected_rows FROM infra.load_journal
+                        WHERE extraction_sk = %s AND target_table = %s""", (sk, cible))
+        if cur.fetchone() != ("RECONCILED", lot["sources"][artefact], _attendues(lot, artefact, cible)):
+            raise LotAppliqueDifferent(f"infra.load_journal : {artefact} sans journal réconcilié conforme")
+        if cible == ATTESTATION:
+            if _lire_attestation(cur, sk) != _attestation_attendue(lot, artefact):
+                raise LotAppliqueDifferent(f"infra.cog_artifact_validation : attestation différente pour {artefact}")
+        else:
+            lignes = _lignes_attendues(lot, artefact)
+            _verifier_staging(cur, sk, artefact, lignes, LotAppliqueDifferent)
+            _verifier_dw(cur, sk, artefact, annee, lignes)
+
+
+def _charger_cible(cur, artefact, annee, cible, extraction_sk, lot, execute_values):
+    """Journal, écriture et réconciliation d'une des cinq cibles ; renvoie son résumé."""
+    attendues = _attendues(lot, artefact, cible)
+    cur.execute("SELECT infra.begin_load(%s, %s, %s, %s, %s)",
+                (extraction_sk, cible, lot["sources"][artefact], PARSER_VERSION, attendues))
+    journal_sk = cur.fetchone()[0]
+    avant = _compter(cur, cible, extraction_sk)
+    if cible == ATTESTATION:
+        _attester(cur, artefact, extraction_sk, lot)
+    else:
+        lignes = _lignes_attendues(lot, artefact)
+        _inserer_staging(cur, extraction_sk, annee, artefact, lignes, execute_values)
+        _verifier_staging(cur, extraction_sk, artefact, lignes)
+        appliquees = _appliquer(cur, artefact, extraction_sk)
+        if appliquees != attendues:
+            raise Reconciliation(f"{artefact} : {appliquees} ligne(s) appliquée(s) pour {attendues} attendue(s)")
+    apres = _compter(cur, cible, extraction_sk)
+    if apres != attendues:
+        raise Reconciliation(f"{artefact} : {apres} ligne(s) en base pour {attendues} attendue(s)")
+    cur.execute("SELECT infra.finish_load(%s, %s, %s, %s, 0)", (journal_sk, attendues, apres - avant, avant))
+    return {"artefact": artefact, "source_year": annee, "extraction_sk": extraction_sk, "cible": cible,
+            "lignes_source": _effectif_source(lot, artefact), "inserees": apres - avant, "identiques": avant}
+
+
 def charger_lot(connexion, lot, extractions):
     """Transaction de lot ; renvoie le dictionnaire de résultat. L'appelant gère rollback et échec."""
     from psycopg2.extras import execute_values
     manifeste_sha = lot["sha_manifeste_source"]
     resultat = {"extractions": []}
     with connexion.cursor() as cur:
-        cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"feux:{SOURCE_LOT}:{manifeste_sha}",))
+        cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"feux:{SOURCE_LOT}",))
+        cur.execute("""SELECT load_lot_sk FROM infra.load_lot
+                        WHERE source_code = %s AND status = 'APPLIED' AND rtrim(manifest_sha256) <> %s""",
+                    (SOURCE_LOT, manifeste_sha))
+        autre = cur.fetchone()
+        if autre:
+            raise ConflitDeContenu(f"un autre lot COG est déjà appliqué (lot {autre[0]}) : remplacement non prévu "
+                                   "par le contrat, le dernier lot valide est conservé")
         cur.execute("SELECT infra.begin_lot(%s, %s, %s, %s::jsonb)",
                     (SOURCE_LOT, scope_hash(SOURCE_LOT), manifeste_sha, json.dumps(lot["sources"], sort_keys=True)))
         lot_sk = cur.fetchone()[0]
@@ -273,44 +427,27 @@ def charger_lot(connexion, lot, extractions):
         cur.execute("SELECT status FROM infra.load_lot WHERE load_lot_sk = %s", (lot_sk,))
         statut = cur.fetchone()[0]
         if statut == "APPLIED":
-            for artefact, _, annee, _cible in CIBLES:  # lot déjà appliqué : aucune écriture, contenu recomparé
-                _verifier_staging(cur, extractions[artefact], artefact, _lignes_attendues(lot, artefact),
-                                  LotAppliqueDifferent)
+            _verifier_lot_applique(cur, lot_sk, lot, extractions)
             resultat["statut"] = "DEJA_APPLIQUE"
             return resultat
         if statut != "VALIDATING":
             raise Reconciliation(f"lot COG dans un état inattendu : {statut}")
-        for artefact in ARTEFACTS:  # les cinq sorties, conformes (SHA vérifiés) : celles du DW portent leur cible
-            cible = next((c for a, _, _, c in CIBLES if a == artefact), None)
-            lignes = len(_lignes_attendues(lot, artefact)) if cible else lot["entrees"][artefact]["lignes"]
+        for artefact, _, _, cible in CIBLES:
             cur.execute("SELECT infra.register_lot_artifact(%s, %s, %s, %s, 'CONFORME', %s, %s)",
-                        (lot_sk, artefact, lot["sources"][artefact], lignes, extractions.get(artefact), cible))
+                        (lot_sk, artefact, lot["sources"][artefact], _effectif_source(lot, artefact),
+                         extractions[artefact], cible))
         cur.execute("SELECT infra.finish_lot(%s)", (lot_sk,))
-        for artefact, source, annee, cible in CIBLES:
-            lignes = _lignes_attendues(lot, artefact)
-            sk = extractions[artefact]
-            cur.execute("SELECT infra.begin_load(%s, %s, %s, %s, %s)",
-                        (sk, cible, lot["sources"][artefact], PARSER_VERSION, len(lignes)))
-            journal_sk = cur.fetchone()[0]
-            _inserer_staging(cur, sk, annee, artefact, lignes, execute_values)
-            _verifier_staging(cur, sk, artefact, lignes)
-            cible_table = "dw.ref_commune_movement" if artefact == ARTEFACTS[3] else "dw.dim_commune"
-            avant = _compter(cur, cible_table, sk)
-            appliquees = _appliquer(cur, artefact, sk)
-            apres = _compter(cur, cible_table, sk)
-            if appliquees != len(lignes) or apres != len(lignes):
-                raise Reconciliation(f"{artefact} : {apres} ligne(s) en base pour {len(lignes)} attendue(s)")
-            cur.execute("SELECT infra.finish_load(%s, %s, %s, %s, 0)", (journal_sk, len(lignes), apres - avant, avant))
-            resultat["extractions"].append({"artefact": artefact, "source_year": annee, "extraction_sk": sk,
-                                            "cible": cible, "lignes": len(lignes), "inserees": apres - avant,
-                                            "identiques": avant})
+        for artefact, _, annee, cible in CIBLES:
+            resultat["extractions"].append(
+                _charger_cible(cur, artefact, annee, cible, extractions[artefact], lot, execute_values))
         cur.execute("SELECT infra.mark_lot_applied(%s)", (lot_sk,))
         resultat["statut"] = "APPLIQUE"
     return resultat
 
 
 def consigner_echec(dsn, lot, extractions, erreur):
-    """Journalise l'échec de chaque cible dans une transaction séparée."""
+    """Journalise l'échec de chaque cible dans une transaction séparée ; True si les cinq journaux
+    sont FAILED (un journal RECONCILED n'est jamais réécrit : la réponse est alors False)."""
     psycopg2 = _psycopg()
     journalises = 0
     for artefact, _, _, cible in CIBLES:
@@ -318,9 +455,11 @@ def consigner_echec(dsn, lot, extractions, erreur):
             with psycopg2.connect(dsn) as connexion, connexion.cursor() as cur:
                 cur.execute("SELECT infra.record_load_failure(%s, %s, %s, %s, %s, %s, %s)",
                             (extractions[artefact], cible, lot["sources"][artefact], PARSER_VERSION,
-                             len(_lignes_attendues(lot, artefact)), getattr(erreur, "code", "ERREUR_SQL"),
+                             _attendues(lot, artefact, cible), getattr(erreur, "code", "ERREUR_SQL"),
                              str(erreur)[:1000]))
-            journalises += 1
+                cur.execute("SELECT status FROM infra.load_journal WHERE extraction_sk = %s AND target_table = %s",
+                            (extractions[artefact], cible))
+                journalises += cur.fetchone()[0] == "FAILED"
         except psycopg2.Error:
             pass
     return journalises == len(CIBLES)

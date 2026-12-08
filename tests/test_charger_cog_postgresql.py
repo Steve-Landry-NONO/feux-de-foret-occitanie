@@ -105,6 +105,30 @@ class TestVerificationDuLot(Staging):
         with self.assertRaisesRegex(cc.LotInvalide, "collecte"):
             cc.lire_lot(self.sortie)
 
+    def test_controles_des_departements_et_des_ecarts(self):
+        lot = cc.lire_lot(self.produire())
+        departements = lot["controles"]["occitanie_departements_2025.csv"]
+        self.assertEqual(departements["codes"], sorted(cc.OCCITANIE))
+        self.assertEqual(len(departements["sha256_lignes"]), 64)
+        ecarts = lot["controles"]["ecarts_communes_2024_2025.csv"]
+        self.assertEqual(sum(ecarts["ecarts_par_statut"].values()), 2)
+
+    def test_departement_manquant_refuse(self):
+        self.produire()
+        lignes = self.lire("departement_cog.csv")
+        self.reecrire("departement_cog.csv", lignes[1:])
+        self.modifier_manifeste(lambda m: [e.update(lignes=len(lignes) - 1) for e in m["entrees"]
+                                           if e["fichier"] == "occitanie_departements_2025.csv"])
+        with self.assertRaisesRegex(cc.LotInvalide, "départements"):
+            cc.lire_lot(self.sortie)
+
+    def test_ecarts_differents_du_recalcul_refuses(self):
+        self.produire()
+        self.modifier_manifeste(lambda m: [e.update(lignes=3) for e in m["entrees"]
+                                           if e["fichier"] == "ecarts_communes_2024_2025.csv"])
+        with self.assertRaisesRegex(cc.LotInvalide, "écarts"):
+            cc.lire_lot(self.sortie)
+
     def test_lot_absent_refuse(self):
         with self.assertRaisesRegex(cc.LotInvalide, "illisible"):
             cc.lire_lot(self.racine / "inexistant")
@@ -143,11 +167,28 @@ class TestIntegrationPostgreSQL(Staging):
             cur.execute(requete, params)
             return cur.fetchall()
 
+    def forcer(self, table, requete):
+        """Altère une table scellée en neutralisant ses triggers (base jetable uniquement)."""
+        with psycopg2.connect(self.dsn) as c, c.cursor() as cur:
+            cur.execute(f"ALTER TABLE {table} DISABLE TRIGGER USER")
+            cur.execute(requete)
+            self.assertEqual(cur.rowcount, 1, requete)
+            cur.execute(f"ALTER TABLE {table} ENABLE TRIGGER USER")
+
+    def instantane(self):
+        """Contenu du dernier lot valide : DW, attestations, journaux et lot."""
+        return [self.sql(r) for r in (
+            "SELECT * FROM dw.dim_commune ORDER BY millesime_cog, code_insee",
+            "SELECT * FROM dw.ref_commune_movement ORDER BY source_row_number",
+            "SELECT * FROM infra.cog_artifact_validation ORDER BY artifact_name",
+            "SELECT * FROM infra.load_journal WHERE status = 'RECONCILED' ORDER BY load_journal_sk",
+            "SELECT * FROM infra.load_lot ORDER BY load_lot_sk")]
+
     def comptes(self):
         return {t: self.sql(f"SELECT count(*) FROM {t}")[0][0]
                 for t in ("stg.cog_commune_snapshot", "stg.cog_commune_movement", "dw.dim_commune",
                           "dw.ref_commune_movement", "dw.dim_extraction", "infra.load_journal",
-                          "infra.load_lot", "infra.load_lot_artifact")}
+                          "infra.load_lot", "infra.load_lot_artifact", "infra.cog_artifact_validation")}
 
     # -- chaîne nominale -------------------------------------------------------------------
 
@@ -157,20 +198,33 @@ class TestIntegrationPostgreSQL(Staging):
         c = self.comptes()
         self.assertEqual((c["stg.cog_commune_snapshot"], c["dw.dim_commune"]), (29, 29))
         self.assertEqual((c["stg.cog_commune_movement"], c["dw.ref_commune_movement"]), (4, 4))
-        self.assertEqual((c["infra.load_lot"], c["infra.load_lot_artifact"], c["dw.dim_extraction"]), (1, 5, 3))
+        self.assertEqual((c["infra.load_lot"], c["infra.load_lot_artifact"], c["dw.dim_extraction"]), (1, 5, 5))
+        self.assertEqual(c["infra.cog_artifact_validation"], 2)
         self.assertEqual(self.sql("SELECT status FROM infra.load_lot"), [("APPLIED",)])
-        self.assertEqual(self.sql("SELECT status, count(*) FROM infra.load_journal GROUP BY 1"), [("RECONCILED", 3)])
+        self.assertEqual(self.sql("SELECT status, count(*) FROM infra.load_journal GROUP BY 1"), [("RECONCILED", 5)])
 
-    def test_artefacts_departements_et_ecarts_controles_mais_hors_dw(self):
+    def test_artefacts_departements_et_ecarts_attestes_sans_chargement_dimensionnel(self):
         cc.charger(self.produire(), self.dsn)
-        lignes = self.sql("SELECT artifact_name, validation_status, extraction_sk IS NULL, target_table, row_count "
-                          "FROM infra.load_lot_artifact ORDER BY 1")
+        lignes = self.sql("SELECT a.artifact_name, a.target_table, a.row_count, j.status, j.expected_rows, "
+                          "v.source_row_count, rtrim(v.output_sha256) = rtrim(a.output_sha256), "
+                          "rtrim(v.manifest_sha256) = rtrim(l.manifest_sha256) "
+                          "FROM infra.load_lot_artifact a JOIN infra.load_lot l USING (load_lot_sk) "
+                          "JOIN infra.load_journal j ON j.extraction_sk = a.extraction_sk "
+                          "AND j.target_table = a.target_table "
+                          "LEFT JOIN infra.cog_artifact_validation v ON v.extraction_sk = a.extraction_sk "
+                          "ORDER BY 1")
         par_nom = {x[0]: x[1:] for x in lignes}
-        self.assertEqual(par_nom["occitanie_departements_2025.csv"], ("CONFORME", True, None, 13))
-        self.assertEqual(par_nom["ecarts_communes_2024_2025.csv"], ("CONFORME", True, None, 2))
-        self.assertEqual(par_nom["occitanie_communes_2024.csv"], ("CONFORME", False, "dw.dim_commune", 15))
-        self.assertEqual(par_nom["mouvements_communes_2024_2025.csv"],
-                         ("CONFORME", False, "dw.ref_commune_movement", 4))
+        attestation = "infra.cog_artifact_validation"
+        self.assertEqual(par_nom["occitanie_departements_2025.csv"],
+                         (attestation, 13, "RECONCILED", 1, 13, True, True))
+        self.assertEqual(par_nom["ecarts_communes_2024_2025.csv"],
+                         (attestation, 2, "RECONCILED", 1, 2, True, True))
+        self.assertEqual(par_nom["occitanie_communes_2024.csv"][:4], ("dw.dim_commune", 15, "RECONCILED", 15))
+        self.assertEqual(par_nom["mouvements_communes_2024_2025.csv"][:4],
+                         ("dw.ref_commune_movement", 4, "RECONCILED", 4))
+        preuve = self.sql("SELECT validation_evidence FROM infra.cog_artifact_validation "
+                          "WHERE artifact_name = 'occitanie_departements_2025.csv'")[0][0]
+        self.assertEqual(preuve["codes"], sorted(cc.OCCITANIE))
 
     def test_codes_texte_millesimes_et_periodes_d_observation(self):
         cc.charger(self.produire(), self.dsn)
@@ -194,6 +248,7 @@ class TestIntegrationPostgreSQL(Staging):
                           "x.completeness_status FROM dw.dim_extraction x JOIN dw.dim_source s USING (source_sk) "
                           "ORDER BY 1, 2")
         self.assertEqual([(x[0], x[1]) for x in lignes], [(cc.SOURCE_COMMUNES, 2024), (cc.SOURCE_COMMUNES, 2025),
+                                                          (cc.SOURCE_DEPARTEMENTS, 2025), (cc.SOURCE_ECARTS, 2025),
                                                           (cc.SOURCE_MOUVEMENTS, 2025)])
         self.assertEqual(lignes[0][3].strip(), hashlib.sha256(
             self.sortie.parent.joinpath("depot", "occitanie_communes_2024.csv").read_bytes()).hexdigest())
@@ -230,28 +285,108 @@ class TestIntegrationPostgreSQL(Staging):
         self.assertEqual(self.comptes()["dw.dim_commune"], avant["dw.dim_commune"])
         self.assertEqual(self.sql("SELECT libelle FROM dw.dim_commune WHERE code_insee = '09287'"), [("Senconac",)])
 
-    def test_erreur_apres_le_snapshot_2024_annule_les_trois_cibles_et_est_journalisee(self):
+    def test_erreur_sur_la_derniere_attestation_annule_tout_et_journalise_les_cinq_cibles(self):
         dossier = self.produire()
-        vrai = cc._appliquer
+        vrai = cc._attester
 
-        def echouer(cur, artefact, extraction_sk):
-            if artefact == cc.ARTEFACTS[3]:
-                raise cc.Reconciliation("panne simulée sur les mouvements")
-            return vrai(cur, artefact, extraction_sk)
-        with mock.patch.object(cc, "_appliquer", side_effect=echouer):
+        def echouer(cur, artefact, *args):
+            if artefact == cc.ARTEFACTS[4]:
+                raise cc.Reconciliation("panne simulée sur la dernière attestation")
+            return vrai(cur, artefact, *args)
+        with mock.patch.object(cc, "_attester", side_effect=echouer):
             r = cc.charger(dossier, self.dsn)
-        self.assertEqual((r["statut"], r["code"]), ("ECHEC", "RECONCILIATION_REFUSEE"))
+        self.assertEqual((r["statut"], r["code"]), ("ECHEC", "RECONCILIATION_REFUSEE"), r)
+        self.assertTrue(r["journal_echec"])
         c = self.comptes()
         for table in ("stg.cog_commune_snapshot", "stg.cog_commune_movement", "dw.dim_commune",
-                      "dw.ref_commune_movement", "infra.load_lot", "infra.load_lot_artifact"):
+                      "dw.ref_commune_movement", "infra.load_lot", "infra.load_lot_artifact",
+                      "infra.cog_artifact_validation"):
             self.assertEqual(c[table], 0, table)
         self.assertEqual(self.sql("SELECT status, error_code, count(*) FROM infra.load_journal GROUP BY 1, 2"),
-                         [("FAILED", "RECONCILIATION_REFUSEE", 3)])
-        # La reprise après correction aboutit sur les mêmes extractions et le lot complet est rejouable.
+                         [("FAILED", "RECONCILIATION_REFUSEE", 5)])
+        # La reprise après correction aboutit sur les mêmes extractions.
         r = cc.charger(dossier, self.dsn)
         self.assertEqual(r["statut"], "APPLIQUE", r)
-        self.assertEqual(self.comptes()["dw.dim_extraction"], 3)
-        self.assertEqual(self.sql("SELECT status, count(*) FROM infra.load_journal GROUP BY 1"), [("RECONCILED", 3)])
+        self.assertEqual(self.comptes()["dw.dim_extraction"], 5)
+        self.assertEqual(self.sql("SELECT status, count(*) FROM infra.load_journal GROUP BY 1"), [("RECONCILED", 5)])
+
+    # -- rejeu : le contenu réellement en base est recomparé -------------------------------
+
+    def rejeu_apres_alteration(self, table, requete, attendu):
+        dossier = self.produire()
+        self.assertEqual(cc.charger(dossier, self.dsn)["statut"], "APPLIQUE")
+        self.forcer(table, requete)
+        r = cc.charger(dossier, self.dsn)
+        self.assertEqual((r["statut"], r.get("code")), ("ECHEC", "CONFLIT_DE_CONTENU"), r)
+        self.assertIn(attendu, r["erreur"])
+        self.assertFalse(r["journal_echec"])  # un journal RECONCILED n'est jamais réécrit
+
+    def test_rejeu_detecte_une_commune_alteree_dans_le_dw(self):
+        self.rejeu_apres_alteration(
+            "dw.dim_commune", "UPDATE dw.dim_commune SET libelle = 'Altérée' "
+            "WHERE code_insee = '09287' AND millesime_cog = 2024", "dw.dim_commune")
+
+    def test_rejeu_detecte_une_commune_supprimee_du_dw(self):
+        self.rejeu_apres_alteration(
+            "dw.dim_commune", "DELETE FROM dw.dim_commune WHERE code_insee = '09287'", "dw.dim_commune")
+
+    def test_rejeu_detecte_une_periode_d_observation_alteree(self):
+        self.rejeu_apres_alteration(
+            "dw.dim_commune", "UPDATE dw.dim_commune SET observed_to = DATE '2024-06-01' "
+            "WHERE code_insee = '09287' AND millesime_cog = 2024", "dw.dim_commune")
+
+    def test_rejeu_detecte_un_mouvement_altere_dans_le_dw(self):
+        self.rejeu_apres_alteration(
+            "dw.ref_commune_movement", "UPDATE dw.ref_commune_movement SET libelle_ap = 'Altéré' "
+            "WHERE source_row_number = (SELECT min(source_row_number) FROM dw.ref_commune_movement)",
+            "dw.ref_commune_movement")
+
+    def test_rejeu_detecte_une_attestation_alteree(self):
+        self.rejeu_apres_alteration(
+            "infra.cog_artifact_validation", "UPDATE infra.cog_artifact_validation SET source_row_count = 12 "
+            "WHERE artifact_name = 'occitanie_departements_2025.csv'", "infra.cog_artifact_validation")
+
+    def test_rejeu_detecte_un_journal_qui_n_est_plus_reconcilie(self):
+        self.rejeu_apres_alteration(
+            "infra.load_journal", "UPDATE infra.load_journal SET status = 'FAILED' "
+            "WHERE target_table = 'dw.ref_commune_movement'", "infra.load_journal")
+
+    # -- conservation du dernier lot valide ------------------------------------------------
+
+    def test_nouveau_manifeste_sur_un_lot_applique_est_refuse_et_l_ancien_conserve(self):
+        dossier = self.produire()
+        cc.charger(dossier, self.dsn)
+        avant = self.instantane()
+        self.modifier_manifeste(lambda m: m.update(sha256_manifeste_source="a" * 64))
+        r = cc.charger(dossier, self.dsn)
+        self.assertEqual((r["statut"], r.get("code")), ("ECHEC", "CONFLIT_DE_CONTENU"), r)
+        self.assertIn("déjà appliqué", r["erreur"])
+        self.assertEqual(self.instantane(), avant)
+
+    def test_fichier_source_corrige_est_refuse_et_l_ancien_lot_conserve(self):
+        dossier = self.produire()
+        cc.charger(dossier, self.dsn)
+        avant = self.instantane()
+        nom, empreinte = "occitanie_communes_2025.csv", "b" * 64
+        lignes = self.lire("commune_cog.csv")
+        for x in lignes:
+            if x["fichier_source"] == nom:
+                payload = json.loads(x["source_payload"])
+                payload["sha256_source"] = x["sha256_source"] = empreinte
+                x["source_payload"] = payload_canonique(payload)
+                x["payload_sha256"] = empreinte_payload(x["source_payload"])
+        self.reecrire("commune_cog.csv", lignes)
+
+        def corriger(m):
+            m["sources"][nom] = empreinte
+            m["sha256_manifeste_source"] = "c" * 64
+            for e in m["entrees"]:
+                if e["fichier"] == nom:
+                    e["sha256"] = empreinte
+        self.modifier_manifeste(corriger)
+        r = cc.charger(dossier, self.dsn)
+        self.assertEqual((r["statut"], r.get("code")), ("ECHEC", "CONFLIT_DE_CONTENU"), r)
+        self.assertEqual(self.instantane(), avant)
 
     def test_application_impossible_sans_lot_conforme(self):
         """La base elle-même refuse d'appliquer un snapshot hors lot (garde de la migration 013)."""
