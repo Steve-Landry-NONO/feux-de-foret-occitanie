@@ -1,0 +1,21 @@
+{
+  "snapshot_intermediaire_lignes": 4453,
+  "rejet": {
+    "statut": "ECHEC",
+    "code": "RECONCILIATION_REFUSEE",
+    "erreur": "Injection indépendante après application du snapshot 2024",
+    "journal_echec": true
+  },
+  "restes_cog_apres_rollback": {
+    "infra.load_lot": 0,
+    "infra.load_lot_artifact": 0,
+    "infra.cog_artifact_validation": 0,
+    "stg.cog_commune_snapshot": 0,
+    "stg.cog_commune_movement": 0,
+    "dw.dim_commune": 0,
+    "dw.ref_commune_movement": 0
+  },
+  "journaux_failed": 5,
+  "empreintes_mdf_stables": true,
+  "reprise": "APPLIQUE"
+}
