@@ -103,7 +103,7 @@ Nous remercions les enseignants qui nous accompagnent dans ce projet transversal
 | **Michel Cadennes** | Modélisation et pipelines de données |
 | **Paul Chesneau** | Datavisualisation décisionnelle |
 
-Attribution établie à partir des emplois du temps des 16–20 novembre et 7–11 décembre 2026 et des supports de cours disponibles. Ces remerciements n'impliquent pas une approbation des résultats ou recommandations du projet.
+
 
 ## Jalons et suivi
 
