@@ -64,3 +64,7 @@ Les commits de correction décrivent l'assistance à la rédaction ; ils ne cert
 **Méthode pour les entrées futures :** consigner date, auteur, fait ou preuve, décision, responsable, échéance, statut et lien vers livrable. Ne jamais inscrire « terminé » pour une tâche dont la preuve manque. Les propositions de la coordination restent « à valider » jusqu'à confirmation de l'équipe.
 
 **Références vérifiées :** [aide à l'export BDIFF](https://bdiff.agriculture.gouv.fr/aide/recherche) ; [BDIFF, précautions sur l'exhaustivité](https://bdiff.agriculture.gouv.fr/aide/generalites) ; [jeu « Surface »](https://www.data.gouv.fr/datasets/surface).
+
+## 8 décembre 2026 — VITRINE-01 (#74)
+
+Décision de coordination : faire du README une vitrine pédagogique centrée sur la commande, le métier, les résultats météo reproductibles et l'équipe. Remplacer les mentions de validation décoratives par des états factuels ; conserver les réserves et les statuts historiques du journal. Citer Bilel Maïz, Marine Prost, Michel Cadennes et Paul Chesneau d'après les emplois du temps TimeEdit des 16–20 novembre et 7–11 décembre 2026 ; ne pas publier les documents nominatifs. Graphique Q3 dérivé de l'oracle météo présent sur main, sans données BDIFF. Les références aux candidats non fusionnés restent explicites. Relecture indépendante requise et réconciliation avec #54/#71/#68 au moment de leur intégration. Rédaction assistée par ChatGPT.
