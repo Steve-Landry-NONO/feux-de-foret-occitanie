@@ -1,0 +1,3 @@
+# Les couches locales (raw, processed, exports) et le journal ne sont jamais versionnés.
+*
+!.gitignore
