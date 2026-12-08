@@ -89,3 +89,12 @@ Les commits de correction décrivent l'assistance à la rédaction ; ils ne cert
 - **Permissions :** le compte Docker local `feux_app` est le compte POSTGRES_USER d'initialisation, donc superutilisateur par défaut. Les triggers ne protègent pas contre le propriétaire/superutilisateur. Définir un rôle runtime non-superutilisateur distinct avant exposition ; aucun rôle de ce type n'est encore fourni.
 - **Historique diffusé :** l'ancien blob oracle mixte reste dans l'ascendance historique de la branche #44. La suppression/remplacement au HEAD ne le retire pas de l'historique. Préparer l'intégration par squash depuis un arbre final nettoyé ; contrôler les fichiers et les objets atteignables avant toute fusion.
 - **Décision :** aucune fusion prématurée. Demander à Chantal une recette ciblée après CI sur le candidat DW-ACCEL-02 ; Maeva vérifie attribution/périmètre MDF, Stéphane valide la compatibilité des transitions avec le chargeur, Steve coordonne l'intégration.
+
+
+## 8 décembre 2026 — preuves CI DW-ACCEL-02
+
+- HEAD candidat : `8d6e4fd1e0a0dc61c7ef85837a33258fb8e1763d`.
+- Tests unitaires Ubuntu + Windows : PASS, run [48049376519](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/48049376519).
+- PostgreSQL 16.16 : PASS, run [48049376572](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/actions/runs/48049376572) ; migrations 001–019, tests SQL, upgrade 014→019 sur base déjà alimentée et concurrence à deux connexions tous verts.
+- Un premier essai avait correctement révélé un conflit entre l'append-only des journaux et le nettoyage du test de concurrence. Le test a été corrigé pour conserver les journaux et identités immuables ; le rerun complet est vert.
+- Ces preuves automatisées ne remplacent pas la recette indépendante ciblée de Chantal sur la migration 019 et l'oracle MDF seul.
