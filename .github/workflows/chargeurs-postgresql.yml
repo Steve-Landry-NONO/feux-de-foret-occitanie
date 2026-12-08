@@ -1,0 +1,83 @@
+name: Chargeurs PostgreSQL
+
+# Lecture seule : ce workflow exécute les tests et ne committe jamais rien.
+# Aucun DDL ici : les migrations sont celles de l'entrepôt (PR #44).
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Révisions figées, utilisées seulement tant que ces fichiers ne sont pas dans la branche testée.
+  # Les changer est un acte de recette : relever le nouveau SHA dans docs/pipeline/chargeur-postgresql.md.
+  SHA_ENTREPOT: 9fb44c80ca8005c9e478a88e428ed10980d101fa  # PR #44, migrations 001-018
+  SHA_ARCHIVES_MDF: 43ddf5062eae5e6ba1c6c344792dd75e6cf41ef6  # PR #46, archives Météo des forêts
+
+jobs:
+  integration:
+    name: Intégration et chargement complet (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: jetable-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      FEUX_TEST_DATABASE_URL: postgresql://postgres:jetable-ci@localhost:5432/postgres
+      PGPASSWORD: jetable-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer le pilote PostgreSQL
+        run: python -m pip install psycopg2-binary==2.9.11
+      - name: Récupérer les migrations et les archives météo
+        run: |
+          set -euo pipefail
+          entrees="$RUNNER_TEMP/entrees"
+          mkdir -p "$entrees/database/migrations" "$entrees/datasets/public/meteo_des_forets"
+          recuperer() {  # $1 = chemin, $2 = révision figée
+            if [ -d "$1" ]; then
+              echo "$1 : version de la branche testée"
+              cp -r "$1/." "$entrees/$1/"
+            else
+              echo "$1 : révision figée $2"
+              git fetch --depth=1 origin "$2"
+              git archive "$2" "$1" | tar -x -C "$entrees"
+            fi
+          }
+          recuperer database/migrations "$SHA_ENTREPOT"
+          recuperer datasets/public/meteo_des_forets "$SHA_ARCHIVES_MDF"
+          echo "FEUX_MIGRATIONS_DIR=$entrees/database/migrations" >> "$GITHUB_ENV"
+          echo "DOSSIER_MDF=$entrees/datasets/public/meteo_des_forets" >> "$GITHUB_ENV"
+      - name: Tests Python et PostgreSQL, sans test ignoré
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          if grep -q "skipped=" "$RUNNER_TEMP/tests.log"; then
+            echo "Des tests ont été ignorés : l'intégration n'est pas prouvée."
+            exit 1
+          fi
+      - name: Chargement complet COG et météo sur une même base, puis rejeu
+        run: |
+          set -euo pipefail
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE recette"
+          for migration in "$FEUX_MIGRATIONS_DIR"/*.sql; do
+            psql -h localhost -U postgres -d recette -v ON_ERROR_STOP=1 -q -f "$migration"
+          done
+          DATABASE_URL="postgresql://postgres:jetable-ci@localhost:5432/recette" \
+            python scripts/recette/chargement_complet.py --mdf "$DOSSIER_MDF" --travail "$RUNNER_TEMP/travail"
