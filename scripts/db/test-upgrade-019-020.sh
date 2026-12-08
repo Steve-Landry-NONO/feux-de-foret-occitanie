@@ -168,16 +168,7 @@ BEGIN
     IF EXISTS (
         SELECT 1 FROM infra.load_journal
          WHERE status = 'FAILED'
-           AND NULLIF(regexp_replace(error_code, '^[[:space:]]+|[[:space:]]+
-    ) THEN
-        RAISE EXCEPTION 'Un journal FAILED invalide subsiste après migration 020';
-    END IF;
-END;
-$$;
-SQL
-
-echo "Upgrade 019 -> 020 réussi : legacy FAILED conservé/qualifié, codes invalides refusés sans écriture, répétition et reprise valides."
-, '', 'g'), '') IS NULL
+           AND NULLIF(regexp_replace(error_code, '[[:space:]]', '', 'g'), '') IS NULL
     ) THEN
         RAISE EXCEPTION 'Un journal FAILED invalide subsiste après migration 020';
     END IF;
