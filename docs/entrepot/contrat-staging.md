@@ -45,7 +45,7 @@ Fichier normalisé : **data/processed/meteo/prevision_meteo.csv** ; manifeste : 
 | colonnes originales de la ligne | source_payload | Objet JSON des valeurs sources, avec date_source, fichier_source et sha256_source conservés |
 | hash canonique du payload | payload_sha256 | SHA-256 calculé de façon déterministe sur les champs source retenus |
 
-**Adaptation CSV/manifest à fournir par le pipeline :** le CSV actuel expose fichier_source et sha256_source, mais ne transporte pas encore explicitement source_year ni source_row_number. Le chargeur doit recevoir ces deux valeurs par colonnes supplémentaires ou par un sidecar/manifest mapping déterministe. Il ne doit pas reconstituer le numéro de ligne à partir de la position après tri/concaténation.
+**Contrat effectivement implémenté dans le Staging actuel :** `scripts/consolider_meteo.py` émet directement les colonnes `source_year` et `source_row_number` dans `prevision_meteo.csv`. `source_year` est alimenté depuis `annee_archive` du manifeste de collecte fourni avec `--manifeste` ; sans manifeste, la valeur reste vide et le chargeur SQL refuse le lot. `source_row_number` est le numéro de ligne dans l'archive décompressée (en-tête = ligne 1), stable pour l'archive et partagé par les lignes J+1/J+2. Le chargeur ne le reconstitue jamais depuis l'ordre du CSV consolidé. `sha256_source` identifie le fichier brut d'origine ; `extraction_sk` est retrouvé à partir de l'identité source + millésime + périmètre + SHA brut.
 
 La date de validité est contrôlée par date_validite = date_reference + 1 pour J+1 et + 2 pour J+2. Le fuseau UTC est conservé dans source_reference_at. La conversion de la date civile métier en Europe/Paris reste une hypothèse à valider avec les tests de frontière minuit et la comparaison aux résultats historiques ; aucune conversion silencieuse n'est faite par SQL.
 
@@ -122,7 +122,7 @@ Le chargement est séquentiel 2024 puis 2025 via **dw.apply_commune_snapshot(ext
 
 ## 8. Points de validation conjointe
 
-1. Stéphane : confirmer l'ajout de source_year et source_row_number au CSV ou au sidecar de mapping.
+1. Contrat constaté au 08/12 : `source_year` et `source_row_number` sont déjà émis directement dans le CSV Staging ; maintenir le test de refus si le manifeste source_year ou le numéro de ligne manque.
 2. Stéphane : confirmer que sha256_source identifie le fichier brut source de chaque ligne et que le manifeste expose le scope canonique.
 3. Stéphane : confirmer que horodatage_reference_utc est bien le champ archive conservé, sans l'étiqueter comme heure de production Météo-France.
 4. Ludovic : confirmer les clés physiques et les appels aux fonctions de journalisation/promotion.
