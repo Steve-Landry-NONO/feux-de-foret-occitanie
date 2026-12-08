@@ -94,3 +94,70 @@ Entrées ajoutées le 08/12/2026 par la coordination avec assistance de ChatGPT.
 - Ludovic et Stéphane : contrôler la correspondance avec les mesures existantes, unités, grains, limites et données manquantes ; aucun chiffre nouveau sans preuve.
 - Steve : réconcilier les PR et tickets restants, confirmer les dates/attributions et obtenir une relecture collective. Tenir à jour les statuts après preuve ; la présence d'une entrée n'équivaut pas à son approbation.
 - Questions à un professionnel SDIS : critères de criticité, seuils et données réellement utilisés, définition des délais, disponibilité et dimensionnement des moyens, modalités de renfort et de surveillance.
+
+
+## 8 décembre — rapprochement des travaux KPI et du candidat d'intégration
+
+Revue documentaire de coordination assistée par ChatGPT ; les alternatives sont analytiques, non des votes attestés. Les PR ouvertes ne sont pas intégrées. 
+
+| ID | Choix / réserve | Justification et alternative écartée | Statut | Preuve |
+|---|---|---|---|---|
+| DEC-016 | Q3 météo seul : périmètre démontrable sur candidats 001–018 | Recette indépendante 292 tests, rejeu/rollback ; ne pas extrapoler à Q2 ni à migration 020. | Rapport intégré, validation bornée | [#61](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/61) |
+| DEC-017 | Candidat 020 nettoyé, sans reprendre ascendance #63 | Éviter diffusion des objets réservés ; recette/diffusion encore requis. | Candidat ouvert, aucun GO | [#68](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/68) |
+| DEC-018 | O1 charge théorique, O2 garde-fou sécurité ; O3/O4 reportés | Ne pas confondre réduction des jours et économie réelle ; 50 % cible proposée, marge zéro point proposée. | Proposition non approuvée | [#69](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/69) |
+| DEC-019 | Un KPI principal par Q, secondaires et garde-fous distincts | Éviter redondance ; Q6 déficit de ressources plutôt que seul pic de feux. | Candidat à revue | [#67](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/67) |
+| DEC-020 | Attribution prospective : heures effectives, comparateur, cohorte commune | Rejeu météo ne prouve pas causalité ; bruit non estimable de façon robuste. | Protocole candidat | [#66](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/66) |
+| DEC-021 | ROI à trois scénarios et coûts hypothétiques | Aucune économie SDIS démontrée ; garde-fou O2 bloque tout pilote réel. | Simulation pédagogique candidate | [#70](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/70), [#65](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/65) |
+| DEC-022 | Rechercher SDACR/RO applicables en 2027 et conventions BDIFF par zone/période | Page publique ne prouve pas moyens disponibles ; rupture BDIFF 2023. | Revue documentaire ; validation locale ouverte | [SDACR](https://www.sdis31.fr/le-sdis-31/nos-documents-de-reference/le-schema-departemental-danalyse-et-de-couverture-des-risques-sdacr/), [BDIFF](https://bdiff.agriculture.gouv.fr/aide/definitions) |
+
+### Réconciliation avec #54
+
+Les sections historiques du journal candidat #54 (SHA 7a842b9) sont reprises ci-dessous sans changer leur statut daté, pour préserver les décisions antérieures. Les anciennes affirmations sont des instantanés ; les preuves ultérieures priment. #54 modifie aussi README, état, risques et roadmap : sa fusion devra préserver les ajouts métier de #71, sans écrasement du journal. Coordination requise ; pas de fermeture automatique.
+
+## 27 novembre–4 décembre 2026 — consolidation des arbitrages de coordination
+
+Responsable : Steve Landry NONO ; rédaction assistée par ChatGPT. Les entrées ci-dessous distinguent décisions de coordination, preuves Git et propositions ; elles ne certifient pas un vote collectif.
+
+| Date | Objet | Décision et preuve | Statut / suite |
+|---|---|---|---|
+| 27/11 | Gouvernance IA | #26 fusionnée ; contexte partagé, branches par tâche, revue indépendante et contributions authentiques | En vigueur ; onboarding individuel à vérifier |
+| 28/11 | Atelier KPI | #29 fusionnée vers branche historique ; #33 vers main, pièces atelier disponibles ; deux années sur cinq | Remise enseignant non confirmée ; #32 à réconcilier |
+| 02/12 | Découpage #3 | #34 audit, #36 CI, #30 COG et #35 couche brute intégrées ; préserver #3 et exclure les collecteurs risqués | #37 ouvert ; lots atomiques |
+| 02/12 | Convergence SQL | [Contrat #39](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues/39#issuecomment-7356211417) : Stéphane chargeurs, Ludovic DDL, Chantal recette indépendante ; PostgreSQL 16 local ; identité extraction, couverture, transaction et réconciliation | Contrat de travail ; recette commune non clôturée |
+| 02–04/12 | Sources BDIFF | ZIP hors main ; droits de redistribution et provenance TLS à confirmer ; pas de zéro hors couverture | #5 bloqué ; aucune promotion BDIFF |
+| 03/12 | Consolidation pédagogique | #48 fusionnée ; matrice Q1–Q6 et limites | Référence documentaire, pas validation métier |
+| 04/12 | Portes qualité | #41 fusionnée (1c59025) | Critères de recette intégrés |
+| 04/12 | Référentiel départemental | #52 fusionnée (19dc982) après revue et preuve indépendante sur base neuve | Extension base existante non testée ; MDF-10 ouvert |
+| 04/12 | Recette indépendante | #42 fusionnée (3bf1a7e) ; 9 646 faits MDF et 168 compteurs concordants rapportés ; COG échoue sur candidat | PASS partiel uniquement ; #40 ouvert |
+| 04/12 | Séparation contrôles/preuves | #53 créée : sept blobs de Chantal identiques, sans rapports dérivés ni ZIP BDIFF ; revues #31/#47 publiées | CI 2/2 verte, revue indépendante attendue ; #31/#47 ouvertes |
+| 04/12 | Lots L1/L5a | [Arbitrage #37](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues/37#issuecomment-7405337749) : accord de principe #46 archives MDF sous attribution ; #51 V1 conceptuelle originale non approuvée | Brouillons, sortie et revue finale attendues |
+| 04/12 | Dernier candidat DW | #44 d38dede : migration 018 et tests étendus, deux contrôles PostgreSQL en échec au relevé | NO GO sur ce SHA ; ne pas extrapoler les preuves 001–017 |
+| 04/12 | Périmètre final | Priorité MDF/COG, Q3 conditionnel, Q1 pilote IGN, Q2/Q5/Q6 bloqués si prérequis absents | Proposition de pilotage ; aucune donnée fictive |
+
+Le statut de cette consolidation reste soumis à revue indépendante. Les échéances internes sont des objectifs, pas des engagements de résultat. Aucun ticket métier n'est clôturé par ce document.
+
+## 6 décembre 2026 — PIL-REV-02 / sprint final
+
+| Objet | Constat et décision de coordination |
+|---|---|
+| Main | `828f68c7660e9f1799eb014f1f031ebf865c8ef6` : #53 intégré, sept blobs conservés, revues Maeva et Chantal favorables ; CI verte. |
+| DW | Échec `d38dede` conservé comme historique ; #44 `9fb44c80ca8005c9e478a88e428ed10980d101fa` CI 4/4 verte, upgrade/concurrence sur fixtures et base dédiée ; recette réelle #50 non qualifiée. |
+| MDF #52 | Revue Chantal #54 : rattrapage sur base jetable préchargée 2025–2026 ; pas de preuve sur base partagée. |
+| Historique | #32 fermée sans fusion, trois blobs via #33 ; #55 réserve oracle #44 dérivé BDIFF, droits ou projection météo à qualifier. #3 reste ouverte. |
+| Produit | #58 `15d5b1d` CI verte, recette V0.1.5 et contrat B1 réel non démontrés ; #56 candidate. GO développement isolé, NO GO fusion et KPI incendie. Extensions non bloquantes. |
+| Sprint | Priorité pédagogique 9/11 décembre ; responsabilités individuelles conservées, renfort séparé si nécessaire, revue indépendante. Planning interne proposé, pas de validation collective présumée. |
+
+Rédaction assistée par ChatGPT ; aucune clôture métier ni GO de livraison.
+
+## 8 décembre 2026 — PIL-INTEG-02
+
+| Objet | Décision et preuve |
+|---|---|
+| Historique #55 | Fusion `d374c8435cebf300798ced82046dcd64f874036b`, approbation Maeva et avis favorable Chantal, CI verte. Matrice seule, #3 ouverte. |
+| Sources #59 | Fusion `a384f678f38d1487f19fa9b10ce5e8ceca82865b`, revue coordination et avis qualité #61 ; oracle météo seul 168 clés, attribution, manifeste et MDF-10. BDIFF et agrégats réservés. |
+| Recette #61 | PASS G2/G3 sur 001–018 aux SHA figés ; preuves 292 tests, cinq artefacts, 9 646 faits, rejeu et rollback. Réserve de diffusion ciblée publiée avant fusion. |
+| DW-ACCEL-02 | #62 additive 019 : intégrité des métadonnées, tests et remplacement oracle mixte ; requalification indépendante. Démonstration isolée, compte superutilisateur non sécurisé pour exposition. |
+| Intégration DW | Ne pas rendre les anciens blobs réservés atteignables depuis main ; arbre final nettoyé avec parent main seul, contrôle du diff et des objets ; préserver attribution des auteurs et historique sur branches d'origine. |
+| Livraison #60 | Procédure corrigée par Steve après revue Chantal : registre via migrate.sh sur base de démo, nouvelle répétition attendue. |
+
+Rédaction assistée par ChatGPT ; aucun GO final. L'avis Chantal #53 était un commentaire favorable, non une approbation GitHub.

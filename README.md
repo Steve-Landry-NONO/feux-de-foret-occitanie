@@ -77,7 +77,7 @@ Les questions sont **validées comme périmètre analytique**. Leur faisabilité
 
 ## Priorité métier — retour pédagogique du 8 décembre
 
-Le livrable doit démontrer la compréhension du métier avant l'implémentation. Lire en priorité le [glossaire métier](docs/glossaire.md), la [fiche compréhension métier et Q1–Q6](docs/pedagogie/comprehension-metier-sdis.md), le [journal des décisions](docs/decisions/journal.md) et l'[arbitrage Sources du 8 décembre](docs/sources/arbitrage-2026-12-08.md). La Météo des forêts publique sert de proxy pédagogique et non de règle de mobilisation du SDIS ; aucun seuil opérationnel n'est validé. Les anciens statuts du README sont des instantanés de cadrage ; les notes datées et preuves récentes priment.
+Le livrable doit démontrer la compréhension du métier avant l'implémentation. Lire en priorité le [glossaire métier](docs/glossaire.md), la [fiche compréhension métier et Q1–Q6](docs/pedagogie/comprehension-metier-sdis.md), l'[argumentaire de soutenance](docs/pedagogie/soutenance-argumentaire-metier.md), le [journal des décisions](docs/decisions/journal.md) et l'[arbitrage Sources du 8 décembre](docs/sources/arbitrage-2026-12-08.md). La Météo des forêts publique sert de proxy pédagogique et non de règle de mobilisation du SDIS ; aucun seuil opérationnel n'est validé. Les anciens statuts du README sont des instantanés de cadrage ; les notes datées et preuves récentes priment.
 
 ## Méthode
 

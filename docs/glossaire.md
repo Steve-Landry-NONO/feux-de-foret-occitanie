@@ -1,6 +1,6 @@
 # Glossaire métier — Feux de forêt Occitanie / SDIS 31
 
-**V1 proposée le 8 décembre 2026 — coordination assistée par ChatGPT ; revue humaine et métier à effectuer.** Le SDIS 31 est le commanditaire du cas pédagogique, non un client ayant validé ces règles. Ce document remplace la V0 de dix termes (conservée dans l'historique Git). 63 notions ; les termes techniques détaillés restent dans le [complément de Chantal](pedagogie/glossaire-qualite-territoire.md), dont les propositions restent à valider. Les définitions sont des reformulations, pas des citations de doctrine ni des consignes d'intervention.
+**V1 proposée le 8 décembre 2026 — coordination assistée par ChatGPT ; revue humaine et métier à effectuer.** Le SDIS 31 est le commanditaire du cas pédagogique, non un client ayant validé ces règles. Ce document remplace la V0 de dix termes (conservée dans l'historique Git). 70 notions ; les termes techniques détaillés restent dans le [complément de Chantal](pedagogie/glossaire-qualite-territoire.md), dont les propositions restent à valider. Les définitions sont des reformulations, pas des citations de doctrine ni des consignes d'intervention.
 
 ## Statuts et références
 
@@ -23,7 +23,7 @@ Il n'existe pas dans les preuves du projet de seuil local validé. Distinguer qu
 | ID | Terme | Définition de travail | Application / mesure / limite | Réf. |
 |---|---|---|---|---|
 | GLO-001 | Départ de feu | Éclosion d'un incendie ; l'heure réelle peut précéder sa détection. | Q1/Q2 ; utiliser la première alerte comme approximation temporelle, pas l'heure d'éclosion. | B, P |
-| GLO-002 | Feu de forêt | Incendie qui atteint un milieu forestier ; le classement BDIFF tient compte de l'évolution du feu et des conventions régionales. | Q1/Q2 ; filtre type F à contrôler ; ne pas assimiler tout feu végétal à F. | B |
+| GLO-002 | Feu de forêt | Incendie né en forêt ou qui atteint forêt ou autres terres boisées ; en aire méditerranéenne, les maquis et garrigues sont aussi inclus selon BDIFF. | Q1/Q2 ; filtre type F à contrôler ; ne pas assimiler tout feu végétal à F. | B |
 | GLO-003 | Feu de végétation | Incendie touchant des végétaux, y compris des milieux non forestiers. | Q1 ; hors filtre F si la classification source l'exclut. | B, G |
 | GLO-004 | Feu naissant | Incendie à un stade initial, avant développement important ; aucun seuil universel retenu ici. | Q5 ; enjeu d'arrivée rapide ; stade non observé. | T, P |
 | GLO-005 | Combustible végétal | Matière végétale susceptible de brûler, dont l'état hydrique influence le comportement. | Q2 ; données de végétation détaillées absentes. | M |
@@ -72,7 +72,7 @@ Il n'existe pas dans les preuves du projet de seuil local validé. Distinguer qu
 
 | ID | Terme | Définition de travail | Application / mesure / limite | Réf. |
 |---|---|---|---|---|
-| GLO-036 | SDIS | Service départemental d'incendie et de secours ; organisation départementale des secours. | Q1–Q6 ; SDIS 31 commanditaire fictif du cas pédagogique. | S |
+| GLO-036 | SDIS | Service départemental d'incendie et de secours ; organisation départementale des secours. | Q1–Q6 ; SDIS 31, organisme réel pris comme commanditaire du cas pédagogique, sans mandat opérationnel. | S |
 | GLO-037 | CIS | Centre d'incendie et de secours ; implantation de moyens et d'équipes. | Q5/Q6 ; inventaire et disponibilité nécessaires. | S |
 | GLO-038 | CTA | Centre de traitement de l'alerte ; réception et traitement des demandes de secours. | Q5 ; horodatages internes nécessaires. | S |
 | GLO-039 | CODIS | Centre opérationnel départemental d'incendie et de secours ; coordination opérationnelle départementale. | Q5/Q6 ; heure de réception BDIFF distincte de l'arrivée. | S, B |
@@ -109,3 +109,21 @@ Il n'existe pas dans les preuves du projet de seuil local validé. Distinguer qu
 ## Validation et maintenance
 
 Chantal : revue des définitions et statuts ; Maeva : sources et millésimes ; Ludovic : métriques ; Stéphane : champs, granularité et limites ; Steve : arbitrages et cohérence. Ces missions de revue sont proposées dans cette PR, non attestées comme réalisées. Chaque modification substantielle renvoie au [journal](decisions/journal.md). Exemples fictifs et liens de calcul dans la [fiche métier](pedagogie/comprehension-metier-sdis.md). Les règles exactes de qualification opérationnelle, délais, seuils et composition du dispositif sont à demander à un interlocuteur SDIS ; aucune réponse n'est présumée.
+
+## Qualification locale complémentaire — sources consultées le 8 décembre
+
+**L** : [organisation territoriale du SDIS 31](https://www.sdis31.fr/le-sdis-31/notre-fonctionnement/lorganisation-territoriale/) (page mise à jour 17/01/2025), [SDACR](https://www.sdis31.fr/le-sdis-31/nos-documents-de-reference/le-schema-departemental-danalyse-et-de-couverture-des-risques-sdacr/) (16/12/2024), [règlement opérationnel](https://www.sdis31.fr/le-sdis-31/nos-documents-de-reference/le-reglement-operationnel-ro/) (20/01/2025). Pages institutionnelles consultées ; leurs PDF et leur validité 2027 ne sont pas certifiés.
+
+| ID | Terme | Définition de travail | Application / mesure / limite | Réf. |
+|---|---|---|---|---|
+| GLO-064 | RO | Règlement opérationnel : règles d'organisation des secours et de mobilisation des moyens. | Q5/Q6 ; vérifier version applicable et règles spécialisées feux de forêt. | L |
+| GLO-065 | CSP | Centre de secours principal ; catégorie de centre avec exigences de capacité simultanée. | Q5/Q6 ; catégorie ne prouve pas disponibilité instantanée. | L |
+| GLO-066 | CS | Centre de secours ; catégorie définie par les capacités de départ. | Q5/Q6 ; inventaire et effectifs à distinguer. | L |
+| GLO-067 | Garde | Personnel susceptible de partir immédiatement selon organisation locale. | Q5/Q6 ; horodatages et disponibilité effective nécessaires. | L |
+| GLO-068 | Astreinte | Personnel mobilisable selon délai fixé par le règlement. | Q5/Q6 ; ne pas assimiler à présence au centre. | L |
+| GLO-069 | Centre de premier appel | Centre désigné comme le plus prompt à intervenir pour une commune ; plusieurs centres peuvent la couvrir. | Q5 ; ne pas affecter automatiquement selon distance à vol d'oiseau. | L |
+| GLO-070 | Indice de danger intégré | Indicateur professionnel élaboré par Météo-France à partir notamment de l'IFM, transmis à la Sécurité civile. | Q2 ; distinct de la MDF publique ; accès et échelle locale à confirmer. | A |
+
+### Précisions BDIFF vérifiées
+
+La page Définitions distingue les conventions de surfaces selon la zone et le changement de modèle en 2023 ; les départements 11, 30, 34, 48, 66 relèvent de l'aire méditerranéenne dans cette documentation, contrairement au 31. Distinguer estimation et mesure de surface. Ne pas comparer des séries antérieures à 2023 sans harmonisation, ni assimiler la surface forestière de référence IGN à la superficie forestière touchée par un incendie. La date d'alerte est une réception d'information au CODIS, non la date certaine d'éclosion. Source : [BDIFF](https://bdiff.agriculture.gouv.fr/aide/definitions), sections Évolution du modèle, Incendie de forêt, Données temporelles, Surfaces parcourues. 
