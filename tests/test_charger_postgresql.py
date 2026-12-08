@@ -290,6 +290,45 @@ class TestIntegrationPostgreSQL(Staging):
         self.assertEqual(self.comptes(), avant)
         self.assertEqual(self.sql("SELECT load_journal_sk, reconciled_at FROM infra.load_journal"), journal)
 
+    def rejeu_apres_alteration(self, table, requete, attendu):
+        """Neutralise les triggers (base jetable) pour simuler une dérive du DW après réconciliation."""
+        dossier = self.produire()
+        self.assertEqual(self.charger(dossier, promouvoir=True)["statut"], "OK")
+        with psycopg2.connect(self.dsn) as c, c.cursor() as cur:
+            cur.execute(f"ALTER TABLE {table} DISABLE TRIGGER USER")
+            cur.execute(requete)
+            self.assertEqual(cur.rowcount, 1, requete)
+            cur.execute(f"ALTER TABLE {table} ENABLE TRIGGER USER")
+        journal = self.sql("SELECT * FROM infra.load_journal")
+        (element,) = self.charger(dossier, promouvoir=True)["extractions"]
+        self.assertEqual((element["statut"], element.get("code")), ("ECHEC", "CONFLIT_DE_CONTENU"), element)
+        self.assertIn(attendu, element["erreur"])
+        self.assertFalse(element["journal_echec"])  # un journal RECONCILED n'est jamais réécrit
+        self.assertEqual(self.sql("SELECT * FROM infra.load_journal"), journal)
+
+    UN_FAIT = "(SELECT ctid FROM dw.f_prevision_danger ORDER BY departement_sk, date_validite, echeance LIMIT 1)"
+
+    def test_rejeu_detecte_un_niveau_altere_dans_le_dw(self):
+        self.rejeu_apres_alteration("dw.f_prevision_danger", "UPDATE dw.f_prevision_danger SET niveau_danger = 4 "
+                                    f"WHERE ctid = {self.UN_FAIT}", "dw.f_prevision_danger")
+
+    def test_rejeu_detecte_un_fait_supprime_du_dw(self):
+        self.rejeu_apres_alteration("dw.f_prevision_danger", "DELETE FROM dw.f_prevision_danger "
+                                    f"WHERE ctid = {self.UN_FAIT}", "dw.f_prevision_danger")
+
+    def test_rejeu_detecte_un_rattachement_departemental_altere(self):
+        self.rejeu_apres_alteration("dw.dim_departement", "UPDATE dw.dim_departement SET code_departement = '99' "
+                                    "WHERE code_departement = '09'", "dw.f_prevision_danger")
+
+    def test_rejeu_detecte_un_staging_altere(self):
+        self.rejeu_apres_alteration("stg.mdf_prevision", "UPDATE stg.mdf_prevision SET niveau_danger = 4 WHERE ctid = "
+                                    "(SELECT ctid FROM stg.mdf_prevision ORDER BY source_row_number, echeance LIMIT 1)",
+                                    "stg.mdf_prevision")
+
+    def test_rejeu_detecte_une_couverture_disparue(self):
+        self.rejeu_apres_alteration("dw.f_source_coverage", "DELETE FROM dw.f_source_coverage WHERE ctid = "
+                                    "(SELECT ctid FROM dw.f_source_coverage LIMIT 1)", "dw.f_source_coverage")
+
     def test_collision_de_cle_avec_contenu_different_bloque_le_lot(self):
         dossier = self.produire()
         self.charger(dossier)
