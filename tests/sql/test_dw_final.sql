@@ -550,7 +550,7 @@ BEGIN
     BEGIN
         PERFORM infra.record_load_failure(
             v_extraction, 'dw.f_prevision_danger', repeat('a',64),
-            'dw-closure-03', 0, E' \t\n ', 'tab/newline only'
+            'dw-closure-03', 0, ' ' || chr(9) || chr(10) || ' ', 'tab/newline only'
         );
     EXCEPTION WHEN check_violation THEN
         v_rejected := TRUE;
@@ -613,7 +613,7 @@ BEGIN
     BEGIN
         PERFORM infra.record_load_failure(
             v_extraction, 'dw.f_prevision_danger', repeat('a',64),
-            'dw-closure-03', 0, E' \t ', 'invalid repeated failure'
+            'dw-closure-03', 0, ' ' || chr(9) || ' ', 'invalid repeated failure'
         );
     EXCEPTION WHEN check_violation THEN
         v_rejected := TRUE;
