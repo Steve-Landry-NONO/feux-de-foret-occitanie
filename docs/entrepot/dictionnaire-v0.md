@@ -39,7 +39,7 @@
 | stg.cog_commune_snapshot | Commune active × extraction/millésime | COM uniquement, codes texte, hash du payload |
 | stg.cog_commune_movement | Ligne de mouvement INSEE × extraction | DATE_EFF, MOD, types et codes avant/après ; COMD conservé comme mouvement |
  
-Le CSV MDF actuel ne fournit pas encore explicitement source_year et source_row_number ; ces valeurs doivent être ajoutées ou associées par un sidecar déterministe. extraction_sk est résolu via l'identité de l'archive source, pas à partir du SHA du CSV consolidé.
+Le Staging MDF actuel transporte désormais explicitement `source_year` et `source_row_number` dans `prevision_meteo.csv` lorsque le manifeste de collecte est fourni à `scripts/consolider_meteo.py`. `source_year` provient de `annee_archive` dans le manifeste ; sans manifeste, il reste vide et le chargeur PostgreSQL refuse le lot. `source_row_number` est le numéro stable de ligne dans l'archive décompressée (en-tête = ligne 1), conservé à l'identique pour J+1 et J+2 ; il n'est jamais recalculé après tri ou concaténation. `extraction_sk` est résolu par `sha256_source + source_year + scope_hash`, puis par l'identité immuable de l'extraction ; le SHA du CSV consolidé ne remplace pas le SHA du fichier brut.
 
 ## 4. Faits
 
