@@ -1,12 +1,8 @@
-"""Comparer les 168 compteurs Q3 historiques 2024–2025 et qualifier les 84 clés 2026.
+"""Comparer les compteurs Q3 météo historiques 2024–2025 et qualifier l’extension 2026.
 
-Entrées :
-- observations SQL de scripts/recette/qua-final-observations.sql (psql -At -F '|')
-- CSV historique contenant annee, territoire, horizon, seuil,
-  jours_eligibles et jours_surveillance.
-
-2026 est qualifié en présence et cohérence des 84 clés ; aucune référence historique
-2026 n'est supposée.
+L’oracle historique est strictement MDF : six colonnes, aucune donnée BDIFF.
+2026 est contrôlé en présence/cohérence des clés ; aucun oracle historique 2026
+n’est supposé. Les indicateurs liés aux feux restent NULL hors couverture BDIFF.
 """
 import argparse
 import csv
@@ -17,6 +13,7 @@ HORIZONS = {"J+1", "J+2"}
 SEUILS = {"2", "3", "4"}
 ANNEES_HISTORIQUES = {"2024", "2025"}
 ANNEE_EXTENSION = "2026"
+COLONNES_ORACLE = ["annee", "territoire", "horizon", "seuil", "jours_eligibles", "jours_surveillance"]
 
 
 def _cles_attendues(annees):
@@ -32,17 +29,31 @@ def _cles_attendues(annees):
 def verifier(observations_sql: Path, historique_csv: Path):
     historique = {}
     with historique_csv.open(encoding="utf-8-sig", newline="") as stream:
-        for row in csv.DictReader(stream):
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != COLONNES_ORACLE:
+            raise ValueError(
+                "Schéma oracle interdit : colonnes attendues exactement "
+                + ",".join(COLONNES_ORACLE)
+            )
+        for row in reader:
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError("Ligne oracle mal formée ou colonnes supplémentaires")
             annee = row["annee"]
             if annee not in ANNEES_HISTORIQUES:
                 continue
             key = tuple(row[name] for name in ("annee", "territoire", "horizon", "seuil"))
             if key in historique:
                 raise ValueError(f"Clé historique dupliquée : {key}")
-            historique[key] = (int(row["jours_eligibles"]), int(row["jours_surveillance"]))
+            try:
+                eligible, surveillance = int(row["jours_eligibles"]), int(row["jours_surveillance"])
+            except (TypeError, ValueError):
+                raise ValueError(f"Compteurs oracle non entiers pour {key}") from None
+            if eligible <= 0 or surveillance < 0 or surveillance > eligible:
+                raise ValueError(f"Compteurs oracle incohérents pour {key}")
+            historique[key] = (eligible, surveillance)
 
     if set(historique) != _cles_attendues(ANNEES_HISTORIQUES):
-        raise ValueError(f"Le CSV historique doit contenir exactement 168 clés 2024–2025 ; reçu={len(historique)}")
+        raise ValueError(f"Le CSV oracle MDF doit contenir exactement 168 clés 2024–2025 ; reçu={len(historique)}")
 
     observations = {}
     for line in observations_sql.read_text(encoding="utf-8").splitlines():
@@ -62,9 +73,6 @@ def verifier(observations_sql: Path, historique_csv: Path):
                 raise ValueError("compteurs Q3 incohérents")
         except ValueError as exc:
             raise ValueError(f"Compteurs Q3 invalides pour {key}: {exc}") from None
-
-        # Sans couverture BDIFF, le zéro n'est pas imputé : seuls les compteurs
-        # Q3 météo sont numériques ; les dénominateurs et ventilations feu restent vides.
         if row[6:] != ["0", "", "", ""]:
             raise ValueError(f"Une valeur feu a été imputée hors couverture BDIFF pour {key}: {row[6:]}")
         observations[key] = (eligible, surveillance)
@@ -102,4 +110,4 @@ if __name__ == "__main__":
     except (OSError, ValueError, KeyError) as exc:
         parser.exit(1, f"{exc}\n")
     print("168 compteurs Q3 historiques concordants ; 84 clés Q3 2026 présentes ; "
-          "252 combinaisons SQL ; couverture BDIFF absente (Q2/ventilation feu NULL).")
+          "252 combinaisons SQL ; oracle MDF seul ; couverture BDIFF absente (Q2/ventilation feu NULL).")
