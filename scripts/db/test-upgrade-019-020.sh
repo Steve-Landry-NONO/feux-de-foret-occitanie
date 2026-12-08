@@ -121,7 +121,7 @@ BEGIN
         RAISE EXCEPTION '020 n''a pas qualifié et conservé le journal FAILED historique';
     END IF;
 
-    FOREACH v_code IN ARRAY ARRAY[NULL::TEXT, '', '   ', E' \\t\\n ']
+    FOREACH v_code IN ARRAY ARRAY[NULL::TEXT, '', '   ', ' ' || chr(9) || chr(10) || ' ']
     LOOP
         v_rejected := FALSE;
         BEGIN
