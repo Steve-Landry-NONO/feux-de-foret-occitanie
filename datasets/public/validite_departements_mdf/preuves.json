@@ -1,0 +1,47 @@
+{
+  "consultation": "2026-12-03",
+  "nature": "Article 1 réglementaire en vigueur + confirmation des codes et de REG=76 par les CSV COG INSEE 2024–2026",
+  "decret_article_1": "https://www.legifrance.gouv.fr/loda/id/LEGIARTI000033554856/2017-01-01",
+  "limite": "Bornes techniques réservées à MDF. Elles ne datent ni la création ni la suppression des départements. Les dates MDF restent calculées sous hypothèse MDF-10.",
+  "cog": {
+    "2024": {
+      "url": "https://www.insee.fr/fr/statistiques/fichier/7766585/v_departement_2024.csv",
+      "sha256": "513900ca23edc682ef9b912d7bfc317129eac3a7d71ff19bc22b40ea4838e6eb",
+      "octets": 6076
+    },
+    "2025": {
+      "url": "https://www.insee.fr/fr/statistiques/fichier/8377162/v_departement_2025.csv",
+      "sha256": "513900ca23edc682ef9b912d7bfc317129eac3a7d71ff19bc22b40ea4838e6eb",
+      "octets": 6076
+    },
+    "2026": {
+      "url": "https://www.insee.fr/fr/statistiques/fichier/8740222/v_departement_2026.csv",
+      "sha256": "513900ca23edc682ef9b912d7bfc317129eac3a7d71ff19bc22b40ea4838e6eb",
+      "octets": 6076
+    }
+  },
+  "fenetres_mdf_j1_j2_inclusives": {
+    "2024": [
+      "2024-06-04",
+      "2024-10-02"
+    ],
+    "2025": [
+      "2025-06-04",
+      "2025-10-02"
+    ],
+    "2026": [
+      "2026-05-29",
+      "2026-10-07"
+    ]
+  },
+  "sorties": {
+    "departements_mdf_2024.json": {
+      "sha256": "2805dd4aa4c4dab9e1a490fa9075322e6503f01880fba37ce5c6bf945b3c0b63",
+      "lignes": 13
+    },
+    "departements_mdf_2024_2026.json": {
+      "sha256": "d9652dd01d5a3ec4c2abae978358d4a33cd489dfc23cd16702f7f14205305e33",
+      "lignes": 13
+    }
+  }
+}
