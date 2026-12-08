@@ -457,11 +457,11 @@ Pour chaque plage t, compétence c et type d’engin e :
 
 ## 8. Références de travail
 
-- [Atelier KPI 1 — dossier A–F du 19 novembre](atelier-01-2026-11-19.md) — indicateurs candidats, GQM, trois premières fiches et faisabilité déclarée.
-- [Spécification v1 du 17 novembre](../specification/specification-v1-2026-11-17.md) — questions Q1–Q6, formules candidates, grains et critères.
-- [Faisabilité Q1–Q6](../pedagogie/faisabilite-q1-q6-occitanie.md) — état des données et statuts de calculabilité.
-- [Matrice questions × sources](../sources/matrice.md) — besoins de données par question.
-- [Arbitrage des sources du 8 décembre (#59)](../sources/arbitrage-2026-12-08.md) — BDIFF non qualifiée, MDF sous conditions, MDF-10, oracle Q3 météo seul et pilote IGN.
+- [Atelier KPI 1 — dossier A–F du 19 novembre](../docs/kpi/atelier-01-2026-11-19.md) — indicateurs candidats, GQM, trois premières fiches et faisabilité déclarée.
+- [Spécification v1 du 17 novembre](../docs/specification/specification-v1-2026-11-17.md) — questions Q1–Q6, formules candidates, grains et critères.
+- [Faisabilité Q1–Q6](../docs/pedagogie/faisabilite-q1-q6-occitanie.md) — état des données et statuts de calculabilité.
+- [Matrice questions × sources](../docs/sources/matrice.md) — besoins de données par question.
+- [Arbitrage des sources du 8 décembre (#59)](../docs/sources/arbitrage-2026-12-08.md) — BDIFF non qualifiée, MDF sous conditions, MDF-10, oracle Q3 météo seul et pilote IGN.
 - [PR #59 — arbitrage Sources](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/59) — validation du périmètre météo 168 clés et réserves.
 - [Polycopié « Définition de KPIs : mesurer pour décider »](https://drive.google.com/file/d/18yw2Zou93xKSQ50-SXAaYbuRR_S_3-HL/view) — méthode GQM, arbre, fiche KPI en treize champs, RACER, cibles et seuils d’action.
 - [Atelier n° 1 — séance du 19 novembre](https://drive.google.com/file/d/1K7vTtiQt3VEOidCSQe_DkUXvmRlVzEm-/view) — cadrage, tri, GQM, trois fiches et faisabilité.
