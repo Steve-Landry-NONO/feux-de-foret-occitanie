@@ -212,14 +212,12 @@ class TestPromotionsConcurrentesPostgres(unittest.TestCase):
                 with cleanup.cursor() as cur:
                     cur.execute("DELETE FROM dw.dim_extraction_reference WHERE source_sk = %s", (source_sk,))
                     cur.execute("DELETE FROM dw.f_source_coverage WHERE source_sk = %s", (source_sk,))
-                    cur.execute("DELETE FROM infra.load_journal WHERE extraction_sk IN (%s, %s)",
-                                (extraction_a, extraction_b))
-                    cur.execute("DELETE FROM dw.dim_extraction WHERE extraction_sk IN (%s, %s)",
-                                (extraction_a, extraction_b))
+                    # Les journaux réconciliés et leurs identités d'extraction sont
+                    # désormais append-only : conserver ces deux lignes d'audit.
+                    # Seules les références de promotion et la couverture de fixture
+                    # sont nettoyées ; le suffixe UUID évite toute collision au rejeu.
                     if created_department:
                         cur.execute("DELETE FROM dw.dim_departement WHERE departement_sk = %s", (department_sk,))
-                    if created_source:
-                        cur.execute("DELETE FROM dw.dim_source WHERE source_sk = %s", (source_sk,))
                 cleanup.commit()
             except Exception:
                 cleanup.rollback()
