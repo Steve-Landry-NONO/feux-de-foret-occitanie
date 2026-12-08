@@ -1,21 +1,22 @@
 """Inventorier les fichiers d'une PR à découper et vérifier les branches de lot (tickets #37, #12).
 
 Usage :
-    python scripts/inventorier_decoupage.py --base main --source pr/3 \
-        --plan docs/pipeline/plan-decoupage-pr3.json [--sortie inventaire.csv] \
-        [--verifier-branche BRANCHE ...]
+    python scripts/inventorier_decoupage.py --plan docs/pipeline/plan-decoupage-pr3.json \
+        [--sortie inventaire.csv] [--verifier-branche BRANCHE --lot LOT [--integration origin/main]]
 
-Pour chaque fichier ajouté ou modifié par SOURCE par rapport à BASE, l'inventaire
-donne : chemin, statut Git, blob source, taille, dernier commit, auteurs, lot,
-décision et raison. Le plan associe chaque fichier à exactement une règle ; un
-fichier non classé, classé deux fois, ou une règle sans effet est une erreur.
+Le plan FIGE la base et la source de l'inventaire (SHA complets) : l'avancée des branches ne change
+pas le classement. Pour chaque fichier ajouté ou modifié, l'inventaire donne : chemin, statut Git,
+blob source, taille, dernier commit, auteurs, lot, décision et raison. Un fichier non classé, classé
+deux fois, une règle sans effet ou une suppression faite par la source sont des erreurs.
 
 Décisions : REPRENDRE (blob identique à la source), ADAPTER (modification déclarée),
-EXCLURE ou REPORTER (ne doit pas entrer dans la branche de lot).
+EXCLURE ou REPORTER (ne doit pas entrer dans une branche de lot).
 
---verifier-branche contrôle une branche de lot : aucun fichier EXCLURE ou REPORTER,
-aucun blob REPRENDRE altéré, aucune suppression de fichier de BASE. Les fichiers
-propres au lot (absents de la source) sont autorisés.
+--verifier-branche contrôle UNE branche pour UN lot, par rapport à la branche d'intégration :
+- tous les fichiers REPRENDRE et ADAPTER du lot sont présents (blob identique pour REPRENDRE) ;
+- la branche n'apporte aucun autre fichier que ceux-là et ceux que le plan autorise pour ce lot
+  (plan["lots"][LOT]["autorises"], chemins exacts) ;
+- elle ne supprime aucun fichier.
 
 Codes de sortie : 0 conforme ; 1 plan invalide ou problème détecté. Sortie CSV
 déterministe, sans chemin local ni horodatage.
@@ -24,6 +25,8 @@ import argparse
 import csv
 import fnmatch
 import io
+import json
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -32,6 +35,8 @@ from pathlib import Path
 DECISIONS = {"REPRENDRE", "ADAPTER", "EXCLURE", "REPORTER"}
 COLONNES = ["chemin", "statut", "blob_source", "octets", "commit_source", "auteurs",
             "lot", "decision", "raison"]
+SHA_COMPLET = re.compile(r"[0-9a-f]{40}")
+PORTEES = ("REPRENDRE", "ADAPTER")
 
 
 def git(depot, *args):
@@ -50,7 +55,16 @@ def fichiers_modifies(depot, base, source):
 
 
 def valider_plan(plan):
-    regles = plan.get("regles") if isinstance(plan, dict) else None
+    if not isinstance(plan, dict):
+        raise ValueError("plan : objet JSON attendu")
+    for champ in ("base_sha", "source_sha"):
+        if not isinstance(plan.get(champ), str) or not SHA_COMPLET.fullmatch(plan[champ]):
+            raise ValueError(f"plan : « {champ} » doit être un SHA complet (40 caractères), pas une branche")
+    lots = plan.get("lots", {})
+    if not isinstance(lots, dict) or not all(
+            isinstance(v, dict) and isinstance(v.get("autorises"), list) for v in lots.values()):
+        raise ValueError("plan : « lots » associe chaque lot à une liste « autorises »")
+    regles = plan.get("regles")
     if not isinstance(regles, list) or not regles:
         raise ValueError("plan : une liste « regles » non vide est attendue")
     for numero, regle in enumerate(regles, 1):
@@ -64,11 +78,15 @@ def valider_plan(plan):
     return regles
 
 
-def inventorier(depot, base, source, plan):
+def inventorier(depot, plan):
     """Lignes d'inventaire (dictionnaires de texte), triées par chemin. ValueError si le plan est incohérent."""
     regles = valider_plan(plan)
+    base, source = plan["base_sha"], plan["source_sha"]
     modifies = fichiers_modifies(depot, base, source)
-    ajoutes_ou_modifies = {c: s for c, s in modifies.items() if s != "D"}
+    supprimes = sorted(c for c, s in modifies.items() if s == "D")
+    if supprimes:
+        raise ValueError("la source supprime un ou des fichiers de la base, à arbitrer : " + ", ".join(supprimes))
+    ajoutes_ou_modifies = modifies
     non_classes, multiples, utilisees, lignes = [], [], Counter(), []
     for chemin in sorted(ajoutes_ou_modifies):
         trouvees = [r for r in regles if fnmatch.fnmatchcase(chemin, r["motif"])]
@@ -102,23 +120,37 @@ def inventorier(depot, base, source, plan):
     return lignes
 
 
-def verifier_branche(depot, base, source, plan, branche):
-    """Problèmes d'une branche de lot par rapport à l'inventaire ; liste vide si conforme."""
-    inventaire = {x["chemin"]: x for x in inventorier(depot, base, source, plan)}
+def verifier_branche(depot, plan, branche, lot, integration):
+    """Problèmes d'une branche pour le lot choisi ; liste vide si conforme."""
+    inventaire = {x["chemin"]: x for x in inventorier(depot, plan)}
+    attendus = {c: x for c, x in inventaire.items() if x["lot"] == lot and x["decision"] in PORTEES}
+    if not attendus:
+        raise ValueError(f"lot {lot!r} inconnu ou sans fichier à reprendre dans le plan")
+    autorises = set(plan.get("lots", {}).get(lot, {}).get("autorises", []))
+    presents = {}
+    for entree in git(depot, "ls-tree", "-r", "-z", branche).split("\0"):
+        if entree:
+            meta, chemin = entree.split("\t", 1)
+            presents[chemin] = meta.split()[2]
     problemes = []
-    for chemin, statut in sorted(fichiers_modifies(depot, base, branche).items()):
-        if statut == "D":
-            problemes.append(f"{chemin} : fichier de {base} supprimé par la branche")
-            continue
+    for chemin, ligne in sorted(attendus.items()):
+        if chemin not in presents:
+            problemes.append(f"{chemin} : fichier attendu du lot {lot} manquant")
+        elif ligne["decision"] == "REPRENDRE" and presents[chemin] != ligne["blob_source"]:
+            problemes.append(f"{chemin} : blob altéré par rapport à la source (décision REPRENDRE)")
+    for chemin, statut in sorted(fichiers_modifies(depot, integration, branche).items()):
         ligne = inventaire.get(chemin)
-        if ligne is None:
-            continue  # fichier propre au lot
-        if ligne["decision"] in ("EXCLURE", "REPORTER"):
+        if statut == "D":
+            problemes.append(f"{chemin} : fichier supprimé par la branche")
+        elif chemin in attendus or chemin in autorises:
+            continue
+        elif ligne is None:
+            problemes.append(f"{chemin} : fichier non autorisé pour le lot {lot}")
+        elif ligne["decision"] in PORTEES:
+            problemes.append(f"{chemin} : fichier du lot {ligne['lot']}, pas du lot {lot}")
+        else:
             problemes.append(f"{chemin} : décision {ligne['decision']} ({ligne['raison']}) "
-                             f"mais présent dans la branche")
-        elif ligne["decision"] == "REPRENDRE":
-            if git(depot, "rev-parse", f"{branche}:{chemin}").strip() != ligne["blob_source"]:
-                problemes.append(f"{chemin} : blob altéré par rapport à {source} (décision REPRENDRE)")
+                             "mais présent dans la branche")
     return problemes
 
 
@@ -133,18 +165,20 @@ def ecrire_csv(lignes, destination):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--depot", type=Path, default=Path("."))
-    p.add_argument("--base", required=True)
-    p.add_argument("--source", required=True)
     p.add_argument("--plan", required=True, type=Path)
     p.add_argument("--sortie", type=Path)
-    p.add_argument("--verifier-branche", action="append", default=[], metavar="BRANCHE")
+    p.add_argument("--verifier-branche", metavar="BRANCHE")
+    p.add_argument("--lot", help="lot contrôlé (obligatoire avec --verifier-branche)")
+    p.add_argument("--integration", default="origin/main", help="branche que le lot doit rejoindre")
     a = p.parse_args(argv)
-    import json
     try:
+        if a.verifier_branche and not a.lot:
+            raise ValueError("--lot est obligatoire avec --verifier-branche")
         plan = json.loads(a.plan.read_text(encoding="utf-8"))
-        lignes = inventorier(a.depot, a.base, a.source, plan)
-        problemes = [f"[{b}] {x}" for b in a.verifier_branche
-                     for x in verifier_branche(a.depot, a.base, a.source, plan, b)]
+        lignes = inventorier(a.depot, plan)
+        problemes = [] if not a.verifier_branche else [
+            f"[{a.verifier_branche} / {a.lot}] {x}"
+            for x in verifier_branche(a.depot, plan, a.verifier_branche, a.lot, a.integration)]
     except (OSError, ValueError) as exc:
         print(f"Inventaire impossible : {type(exc).__name__} : {exc}", file=sys.stderr)
         return 1

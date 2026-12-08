@@ -1,4 +1,10 @@
 {
+  "base_sha": "325385da92b15e3db3c82c67c31b30c20052c2a7",
+  "source_sha": "51804267f2e44257da5da9050672d56b84b86705",
+  "lots": {
+    "L1": {"autorises": []},
+    "L5a": {"autorises": []}
+  },
   "regles": [
     {"motif": ".github/workflows/*", "lot": "-", "decision": "EXCLURE",
      "raison": "Workflows de collecte et d'auto-publication à ne pas reprendre en l'état (audit R1, R4 à R7) ; ticket #37 : ne pas les activer. Une CI de lecture seule se réécrit par lot."},

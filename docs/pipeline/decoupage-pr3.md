@@ -45,17 +45,22 @@ Totaux de l'inventaire : 13 fichiers exclus hors lot, 3 exclus de L2, 1 de L3 ; 
 - **Les SHA-256 prouvent l'intégrité, pas la licence ni l'authenticité de la source.**
 - **Sémantique de `date`.** Le producteur décrit `Reference_time` comme l'heure de production ; les en-têtes téléchargés contiennent `date`. Tant que MDF-10 n'est pas confirmé, aucun KPI définitif ne s'appuie sur la date de validité calculée.
 
-## 4. Vérifier un lot
+## 4. Vérifier un lot (outil corrigé le 08/12 après les revues de la PR #45)
 
 ```sh
-python scripts/inventorier_decoupage.py --base main --source pr/3 \
-  --plan docs/pipeline/plan-decoupage-pr3.json --sortie docs/pipeline/inventaire-pr3.csv \
-  --verifier-branche BRANCHE_DU_LOT
+git fetch origin pull/3/head:refs/remotes/pr/3   # la source figée doit être présente
+python scripts/inventorier_decoupage.py --plan docs/pipeline/plan-decoupage-pr3.json \
+  --verifier-branche BRANCHE_DU_LOT --lot L1 --integration origin/main
 ```
 
-La commande échoue (code 1) si la branche contient un fichier à décision `EXCLURE` ou `REPORTER`, un fichier `REPRENDRE` dont le blob diffère de la source, ou supprime un fichier de `main`. Les fichiers propres au lot (notes, encadrés) sont autorisés. Elle exige que la référence `pr/3` existe : `git fetch origin pull/3/head:refs/remotes/pr/3`.
+La base (`325385d`) et la source (`5180426`, PR #3) de l'inventaire sont **figées dans le plan** : les fusions dans `main` ne changent pas le classement. Les changer demande une nouvelle revue de l'inventaire.
 
-Les chemins et blobs de l'inventaire sont ceux de la PR #3 au commit `5180426`. Si la branche de la PR #3 évolue, régénérer l'inventaire.
+La commande échoue (code 1) si :
+
+- le lot n'est pas indiqué, est inconnu ou n'a aucun fichier à reprendre ;
+- un fichier `REPRENDRE` ou `ADAPTER` **de ce lot** manque, ou un blob `REPRENDRE` diffère de la source ;
+- la branche apporte à `main` un fichier qui n'est ni attendu pour ce lot ni listé dans `lots.<lot>.autorises` (y compris un fichier d'un autre lot, exclu ou reporté) ;
+- la branche supprime un fichier, ou la source en supprime un.
 
 ## 5. Ordre des PR atomiques proposé
 
@@ -79,4 +84,4 @@ Les chemins et blobs de l'inventaire sont ceux de la PR #3 au commit `5180426`. 
 
 ## 8. Limites
 
-L'outil classe et compare des blobs ; il ne juge ni la licence, ni la qualité, ni le contenu métier. Les raisons du plan sont des propositions à relire. Aucune branche de lot n'a encore été vérifiée avec l'outil.
+L'outil classe et compare des blobs ; il ne juge ni la licence, ni la qualité, ni le contenu métier. Les raisons du plan sont des propositions à relire. Le 08/12, l'outil a été exécuté sur les branches des lots L1 (PR #46) et L5a (PR #51). La vérification porte sur l'état de la branche : elle ne remplace pas la revue humaine.
