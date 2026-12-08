@@ -22,6 +22,20 @@ Le [manifeste](../../../datasets/public/meteo_des_forets/manifest.json) donne po
 
 Chaque fichier couvre les **13 départements de la région Occitanie**, dont le **31**. Les dates sont propres à leur année. Ces résultats sont ceux du profilage automatique des fichiers présents dans le dépôt.
 
+## Attribution
+
+**Météo-France, « Archives de la Météo des forêts », [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/)** — [page du jeu de données](https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets). Usage pédagogique dans ce projet. La mention à reprendre avec les données ou leurs dérivés comprend le producteur et la date de mise à jour de la ressource utilisée.
+
+| Année | Ressource | Mise à jour de la ressource | Collecte par le projet |
+|---|---|---|---|
+| 2024 | https://www.data.gouv.fr/api/1/datasets/r/59f2c103-f8d5-4216-9e46-de2327f4dc5a | 24/06/2026 | 19/11/2026 |
+| 2025 | https://www.data.gouv.fr/api/1/datasets/r/c1f8f7c8-e8cc-4d70-9372-43da3c878c81 | 25/06/2026 | 19/11/2026 |
+| 2026 | https://www.data.gouv.fr/api/1/datasets/r/14f5607c-68b1-4b91-be36-b1265f309c51 | 05/10/2026 | 19/11/2026 |
+
+La date de mise à jour est celle de la ressource au catalogue ; elle est distincte de la date de collecte. Informations fournies par Maeva QUENUM, référente sources ([revue du 02/12](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/46#issuecomment-7358335100), [SRC-FINAL-02](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/46#issuecomment-7406048404)), non revérifiées lors de ce complément. La réserve MDF-10 reste ouverte : la documentation annuelle définit `Reference_time` sans nommer la colonne `date` des fichiers.
+
+Les rapports historiques cités plus haut sont consultables au commit `479e5d9` : [profilage des sources](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/479e5d9/docs/resultats/profilage_sources_v1.md), [validation J+1/J+2](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/479e5d9/docs/resultats/validation_j1_j2_v1.md). La preuve intégrée à `main` est la [recette du chargement MDF](../../qualite/recette-mdf-referentiel-52.md) (PR #42).
+
 ## Colonnes réellement présentes
 
 - 'date' : date figurant dans l'archive. La [documentation officielle Météo-France](https://confluence-meteofrance.atlassian.net/wiki/spaces/OpenDataMeteoFrance/pages/874741792/Donn%2Bes%2Bexpertis%Bes) définit le champ de production sous le nom **Reference_time** (date et heure de création). **Nous interprétons 'date' comme sa date de référence**, mais le changement de libellé doit encore être confirmé explicitement.

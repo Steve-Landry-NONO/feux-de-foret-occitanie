@@ -10,8 +10,20 @@
 >
 > - **Non repris :** le script `scripts/collecter_archives_mdf_ci.py` et le workflow `collecte-mdf.yml` cités plus bas (audit de la PR #3, R1, R4 à R7). La section « Reproductibilité » décrit donc l'historique de la collecte, pas une commande disponible dans `main`. Pour charger ces fichiers, utiliser la couche brute (`scripts/ingerer_brut.py`, PR #35).
 > - **Réserve sur la colonne `date` :** le producteur décrit `Reference_time` comme l'heure de production ; les en-têtes de ces fichiers contiennent `date`. Cette correspondance n'est pas confirmée (règle MDF-10) : aucune date de validité calculée à partir de `date` n'est un résultat définitif.
-> - **Licence :** Licence Ouverte 2.0 affichée au catalogue ; empreintes retrouvées à l'identique par un nouveau téléchargement HTTPS (déclaré lors du point Sources du 02/12, non revérifié dans cette PR). Attribution à fournir : producteur Météo-France, URL de ressource et date de mise à jour du manifeste. Une empreinte prouve l'intégrité du fichier, pas la licence.
+> - **Licence :** Licence Ouverte 2.0 affichée au catalogue ; empreintes retrouvées à l'identique par un nouveau téléchargement HTTPS (déclaré lors du point Sources du 02/12, non revérifié dans cette PR). Attribution : voir la section « Attribution » (le manifeste ne contient pas la date de mise à jour des ressources). Une empreinte prouve l'intégrité du fichier, pas la licence.
 > - **Nombres de lignes :** les valeurs du tableau ci-dessous sont celles déclarées par le manifeste (lignes de données = lignes y compris l'en-tête moins une).
+
+## Attribution
+
+**Météo-France, « Archives de la Météo des forêts », [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/)** — [page du jeu de données](https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets). Usage pédagogique dans ce projet. La mention à reprendre avec les données ou leurs dérivés comprend le producteur et la date de mise à jour de la ressource utilisée.
+
+| Année | Ressource | Mise à jour de la ressource | Collecte par le projet |
+|---|---|---|---|
+| 2024 | https://www.data.gouv.fr/api/1/datasets/r/59f2c103-f8d5-4216-9e46-de2327f4dc5a | 24/06/2026 | 19/11/2026 |
+| 2025 | https://www.data.gouv.fr/api/1/datasets/r/c1f8f7c8-e8cc-4d70-9372-43da3c878c81 | 25/06/2026 | 19/11/2026 |
+| 2026 | https://www.data.gouv.fr/api/1/datasets/r/14f5607c-68b1-4b91-be36-b1265f309c51 | 05/10/2026 | 19/11/2026 |
+
+La date de mise à jour est celle de la ressource au catalogue ; elle est distincte de la date de collecte. Informations fournies par Maeva QUENUM, référente sources ([revue du 02/12](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/46#issuecomment-7358335100), [SRC-FINAL-02](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/46#issuecomment-7406048404)), non revérifiées lors de ce complément. La réserve MDF-10 reste ouverte : la documentation annuelle définit `Reference_time` sans nommer la colonne `date` des fichiers.
 
 ## Contenu versionné
 
