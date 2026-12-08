@@ -601,3 +601,107 @@ Les trois supports distincts S1/S2/S3 annoncés comme transmis ne sont pas tous 
 - [Dossier Drive pédagogique de l’atelier](https://drive.google.com/drive/folders/1iMk2890zeldg9ekIcnssBmdgeEZ9YF-J).
 
 **Limite documentaire :** le polycopié MD5 et les contributions #65/#66/#69 sont intégrés. Les originaux séparés S1/S2/S3 restent à rapprocher s’ils contiennent des consignes spécifiques supplémentaires ; aucune donnée du cas fictif n’est transposée au SDIS 31.
+
+
+## 10. Journal des corrections du 8 décembre
+
+Cette section consigne les contrôles complémentaires demandés par Marine et les corrections issues des revues Chantal (#66) et Maeva (#65). Elle complète les fiches Q1–Q6 sans créer de fiche parallèle. Les trois blocs sont désormais explicités pour chaque KPI : **(1) cadrage et calcul**, **(2) temporalité et statut de la donnée**, **(3) détournement, garde-fou et risque résiduel**. Les champs déjà présents dans les fiches (formule, grain, source, faisabilité, RACER, décision, responsabilités) restent applicables ; les précisions ci-dessous prévalent en cas de formulation plus ancienne ou générique.
+
+### 10.1 Convention transversale de temporalité et de statut
+
+- **Date d’observation :** date à laquelle le phénomène ou l’événement est constaté/enregistré dans sa source. Elle n’est pas automatiquement la date à laquelle la prévision était disponible.
+- **Date de validité :** date ou intervalle auquel se rapporte le phénomène ou le niveau météo. Pour MDF, elle reste à établir par la résolution de MDF-10 ; le champ brut `date` n’est pas renommé arbitrairement en date de validité.
+- **Date d’extraction / ingestion :** date technique de collecte et de chargement, à conserver pour la traçabilité ; elle ne remplace ni observation ni validité.
+- **Fréquence de mesure :** cadence de calcul possible ou prévue, distincte de la fréquence réelle de publication de la source. Une fréquence annuelle de restitution ne signifie pas que les données sources sont annuelles.
+- **Mesuré / simulé :** « mesuré » désigne une observation issue d’une source qualifiée sur le phénomène concerné. Les activations calculées à partir des niveaux MDF sont des **activations météo théoriques / simulées**, même si leur calcul est reproductible. Les stress tests Q6 sont des scénarios simulés. Aucun résultat simulé ne devient une observation opérationnelle par agrégation.
+- **Seuil météo / cible SMART / seuil d’alerte / seuil d’action :** le niveau météo 2, 3 ou 4 définit un scénario ; une cible SMART exprime un résultat visé ; un seuil d’alerte signale une anomalie statistique ou qualité ; un seuil d’action déclenche une décision métier. Les seuils d’alerte statistique non estimables restent explicitement « non estimables ».
+- **NULL et non-calculabilité :** une source absente, non autorisée, non couverte, un dénominateur nul ou une jointure non démontrée produit une valeur NULL / non calculable, jamais un zéro implicite. Toute valeur de scénario doit porter le libellé « simulée » et ses hypothèses.
+
+### 10.2 Q1 — Départs recensés pour 1 000 ha de forêt
+
+**Bloc 1 — cadrage et calcul.** Numérateur : événements BDIFF distincts, localisés et admissibles selon une règle de type/période validée. Dénominateur : hectares forestiers du même territoire et d’un millésime géographique compatible. Unité : départs / 1 000 ha / an. La surface IGN en m² est convertie en ha par /10 000 ; 1 000 ha = 10 km². La superficie administrative n’est jamais un substitut à la surface forestière.
+
+**Bloc 2 — temporalité et statut.** Date d’observation : date/heure de l’événement ou de première alerte BDIFF, champ exact à confirmer sur export autorisé. Date de validité : sans objet pour un événement observé ; période de rattachement annuelle selon la date métier validée. Date d’extraction : à historiser avec le lot BDIFF. Fréquence prévue : annuelle après consolidation de la saison ; calcul réel actuellement **non disponible**. Mesure : **non calculable** tant que provenance/droits/couverture BDIFF et compatibilité annuelle du masque ne sont pas établies. Les 586 communes du pilote IGN (masque 2022 sur COG 2025) décrivent un référentiel géographique, pas une mesure de départs ni un classement annuel.
+
+**Bloc 3 — détournement, garde-fou et risque résiduel.** Détournement : écarter des événements non localisés, modifier le périmètre ou choisir un dénominateur favorable pour améliorer artificiellement un taux. Correction : publier séparément le volume d’événements non localisés/rejetés, les doublons, les événements appariés, les communes attendues/couvertes et les hectares retenus ; distinguer le contrôle d’une ligne du jugement sur la qualité du taux agrégé. Si la complétude territoriale est insuffisante ou hétérogène, suspendre le classement. Garde-fou : afficher ensemble taux, nombre brut, surface, couverture et effectifs ; ne classer que des territoires comparables. Risque résiduel : sous-déclaration et évolution du masque peuvent déplacer le taux dans un sens indéterminé ; un taux descriptif ne prouve pas l’efficacité de la prévention.
+
+**Référence / bruit / alerte corrigés selon Chantal.** Référence indisponible : retenir seulement des années complètes autorisées, événements distincts localisés et masque compatible, puis publier effectifs, hectares, versions et exclusions. Bruit non estimable faute de série homogène et d’historique de couverture déclarative. Seuil d’alerte non estimable : avant tout classement, Steve et le métier doivent fixer une règle de comparabilité de couverture et un minimum d’information ; un écart compatible avec l’incertitude déclenche d’abord une revue des données, pas une action territoriale automatique.
+
+### 10.3 Q2 — Couverture des jours avec feu par seuil météo
+
+**Bloc 1 — cadrage et calcul.** KPI principal : C/F × 100, où C est le nombre de jours-département éligibles avec feu couverts par le niveau météo ≥ s, et F le nombre total de jours-département éligibles avec feu sur la même cohorte. KPI secondaire : jours manqués F−C, en nombre et éventuellement en % de F. Publier toujours C, F, F−C, jours hors couverture, lignes non appariées et complétude. Si F=0, couverture non définie.
+
+**Bloc 2 — temporalité et statut.** Date d’observation : date/heure de l’événement BDIFF, à confirmer sur export autorisé. Date de validité : jour départemental auquel s’applique le niveau MDF J+1/J+2, actuellement non confirmé à partir de `date` (MDF-10 ouvert). Date d’extraction : lot/version BDIFF et MDF à tracer séparément. Fréquence prévue : recalcul exploratoire par saison et seuil/horizon, bilan annuel après consolidation. Mesure réelle : **non calculable** ; l’oracle Q3 MDF seul ne contient aucun événement BDIFF. Les résultats Q3 ne sont pas une référence de couverture Q2.
+
+**Bloc 3 — détournement, garde-fou et risque résiduel.** Détournement : exclure les jours avec feu difficiles à apparier, changer la cohorte entre seuils, ou faire passer une hausse de couverture apparente pour un gain en masquant les jours hors couverture. Correction : publier anti-jointures, C, F, F−C et couverture de collecte ; aucune absence de correspondance ne vaut absence de feu. Le biais directionnel du taux est **indéterminé** : si les feux manquants concernent surtout les jours activés, la couverture observée peut baisser ; le sous-comptage des jours manqués demeure un risque. Garde-fou : ne pas relever le seuil météo tant que la couverture des jours avec feu sous le scénario proposé n’est pas mesurable sur une BDIFF autorisée et suffisamment couverte. La marge candidate de non-dégradation de 0 point reste à approuver. Risque résiduel : une couverture source incomplète peut fausser à la fois le numérateur et le dénominateur.
+
+**Référence / bruit / alerte corrigés selon Chantal.** Référence indisponible tant que BDIFF et MDF-10 ne sont pas qualifiées. Après qualification, figer la cohorte commune par département et jour valide, publier jours avec feu, couverts, manqués et hors couverture. Bruit non estimable sans saisons autorisées/comparables et dénominateur feu suffisant. Seuil d’alerte non estimable : le métier doit fixer une marge maximale de dégradation et une règle de lecture des jours manqués avant pilote ; franchissement avec couverture démontrée déclenche une revue de la règle.
+
+### 10.4 Q3 — Jours-département activés par seuil et horizon
+
+**Bloc 1 — cadrage et calcul.** KPI principal : nombre de jours-département dont le niveau météo atteint le seuil s pour l’horizon h ; KPI secondaire : S/N × 100, où N est le nombre de jours-département de la cohorte éligible. Un jour du département 31 compte une unité, quels que soient le nombre d’équipes ou d’agents. L’unité n’est ni jour d’équipe, ni agent-heure, ni coût.
+
+**Bloc 2 — temporalité et statut.** Date d’observation : date de publication/extraction de la prévision à tracer au niveau du lot. Date de validité : jour auquel la prévision J+1/J+2 se rapporte ; convention exacte subordonnée à MDF-10, ne pas déduire la validité du seul champ brut `date`. Fréquence de source : archives par échéance disponibles dans les lots ; fréquence de calcul : par jour/horizon/seuil, agrégée par saison. Les valeurs 2024–2025 sont **simulées / théoriques**, calculées à partir de prévisions météo, et réconciliées avec l’oracle #59 ; 2026 est un recalcul descriptif sur fenêtre identique, sans oracle historique #59. Aucune de ces valeurs ne mesure des patrouilles réellement engagées.
+
+**Bloc 3 — détournement, garde-fou et risque résiduel.** Détournement : présenter les jours-département comme des jours d’équipe, agent-heures ou économies ; choisir une fenêtre favorable ; ignorer les dérogations ou les jours hors surveillance. Garde-fou : publier seuil, horizon, fenêtre, dénominateur N, cohorte, version MDF, MDF-10 et séparation stricte avec les heures réellement enregistrées. Mesurer en complément les heures réelles par jour, les équipes, dérogations et motifs avant toute conclusion opérationnelle. Risque résiduel : dépendance des jours successifs, variabilité météo et différence entre règle théorique et application terrain.
+
+**Référence chiffrée corrigée selon Chantal (#66), 31, 119 jours communs par saison, J+1 :**
+
+| Saison | ≥2 (jours-département simulés) | ≥3 (jours-département simulés) | Écart absolu | Réduction relative simulée |
+|---|---:|---:|---:|---:|
+| 2024 | 16 | 1 | 15 | 93,75 % |
+| 2025 | 51 | 10 | 41 | 80,39 % |
+| 2026 | 99 | 35 | 64 | 64,65 % |
+
+Les valeurs 2024–2025 sont réconciliées avec l’oracle MDF #59 ; 2026 est un recalcul descriptif à fenêtre identique, sans oracle. Référence sous réserve MDF-10. Bruit non estimable : à ≥3, écarts successifs +9 et +25 jours ; trois saisons et des jours potentiellement dépendants ne permettent pas de séparer tendance et variabilité résiduelle. Seuil statistique non estimable. Seuil d’action proposé : si la charge prévisionnelle dépasse la capacité de surveillance fixée avant saison en heures ou équipes disponibles, le responsable désigné révise le planning ; capacité et responsable à valider par le SDIS.
+
+### 10.5 Q4 — Écart interannuel du taux d’activation météo
+
+**Bloc 1 — cadrage et calcul.** Comparer le taux d’activation S/N × 100 à seuil, horizon, territoire, fenêtre et règles identiques. Exprimer l’écart absolu en **points de pourcentage**. Une variation relative en % n’est permise que si sa formule et sa base sont explicites. Le nombre de jours et le dénominateur N doivent accompagner chaque taux.
+
+**Bloc 2 — temporalité et statut.** Date d’observation : date de publication/extraction de la prévision MDF, lot/version à tracer. Date de validité : jour prévu pour J+1/J+2, sous réserve MDF-10. Fréquence : calcul quotidien puis comparaison annuelle sur fenêtre constante. Statut : **descriptif simulé**, pas observation de charge terrain. Référence disponible : 31, J+1 ≥3, fenêtre commune de 119 jours ; 2024 et 2025 proviennent de l’oracle #59, 2026 est recalculé descriptivement à fenêtre identique, sans oracle.
+
+**Bloc 3 — détournement, garde-fou et risque résiduel.** Détournement : présenter un écart de trois saisons comme tendance robuste, comparer des dénominateurs différents ou agréger des départements avant d’examiner les mailles. Garde-fou : comparer à seuil/horizon/fenêtre constants, publier les dénominateurs, contrôler ruptures de source/modèle/couverture et examiner d’abord les résultats départementaux. Risque résiduel : trois saisons ne caractérisent pas le bruit ; saisonnalité et dépendance temporelle peuvent expliquer une partie des écarts.
+
+**Référence / bruit / alerte corrigés selon Chantal.** Pour le 31 à J+1 ≥3, les taux sont calculés sur 119 jours : 0,84 % en 2024 (1/119), 8,40 % en 2025 (10/119), 29,41 % en 2026 (35/119). Écarts : +7,56 points puis +21,01 points. Le second écart utilise 2026 sans oracle historique ; descriptif sous MDF-10. Bruit non estimable : deux écarts successifs sur trois saisons ne caractérisent pas une variation habituelle. Après constitution d’une série homogène plus longue, vérifier tendance et comparabilité, puis dispersion des résidus sur saisons de validation. Seuil d’alerte statistique non estimable ; après calibration, un dépassement déclenchera une revue de couverture, calendrier et régime météo avant tout changement de scénario.
+
+### 10.6 Q5 — Médiane du délai alerte–première arrivée
+
+**Bloc 1 — cadrage et calcul.** Unité : minutes. KPI principal : médiane des durées entre horodatage d’alerte validé et première arrivée opérationnelle validée. KPI secondaire : P90. Publier effectif, part d’horodatages complets, exclusions, catégories et secteurs comparés. Ne pas mélanger délais d’appel, de départ et d’arrivée.
+
+**Bloc 2 — temporalité et statut.** Date d’observation : horodatage d’alerte et d’arrivée réellement enregistrés pour chaque intervention. Date de validité : intervalle opérationnel de l’intervention ; sans prévision météo associée, pas de date de validité MDF. Date d’extraction/ingestion : journal SDIS versionné. Fréquence prévue : suivi mensuel ou saisonnier après mise à disposition et qualification des journaux ; bilan annuel. Statut : **non calculable**, aucune donnée opérationnelle SDIS versionnée disponible. Toute valeur d’exemple ou simulation pédagogique doit être identifiée comme fictive et ne peut constituer une référence SDIS.
+
+**Bloc 3 — détournement, garde-fou et risque résiduel.** Détournement : exclure les interventions lentes ou incomplètes, modifier le point de départ du délai, ou améliorer la médiane en changeant la composition des interventions. Garde-fou : publier taux d’horodatages complets, effectifs, exclusions, médiane et P90 par catégories comparables ; contrôler censure, interventions multiples et changements de codage. Risque résiduel : médiane/P90 sensibles à la composition, à la qualité de saisie et aux événements extrêmes ; le délai ne mesure pas seul la qualité de l’intervention.
+
+**Référence / bruit / alerte corrigés selon Chantal.** Référence indisponible sans données SDIS autorisées. Figer définition des horodatages, population et catégories ; établir médiane, P90 et effectif avec taux d’horodatage complet. Bruit non estimable : examiner les catégories comparables, changements de composition, censure et dossiers incomplets avant de caractériser la dispersion. Seuil d’alerte non estimable : le propriétaire SDIS fixe objectif de délai, fenêtre et couverture minimale ; dépassement défendable entraîne une revue des catégories, secteurs et moyens par l’exploitation.
+
+### 10.7 Q6 — Déficit maximal de ressources simultanément requises
+
+**Bloc 1 — cadrage et calcul.** Calculer séparément par ressource/compétence/type d’engin : déficit = max(0, besoin simultané − ressources disponibles simultanément). Unités distinctes : personnes qualifiées, équipes, types d’engins ; aucune somme d’unités hétérogènes. Publier le scénario, la plage temporelle, le besoin, la disponibilité, le déficit et les règles d’affectation.
+
+**Bloc 2 — temporalité et statut.** Date d’observation : horodatages réels des engagements et états de disponibilité si les journaux SDIS sont fournis. Date de validité : intervalle de disponibilité et plage de besoin du scénario ; ils doivent se recouvrir pour établir la simultanéité. Date d’extraction : lot des journaux et version de l’inventaire. Fréquence prévue : calcul par plage/scénario, puis revue saisonnière. Statut réel : **non calculable** faute de besoins, disponibilités horodatées et règles validées. Les scénarios de stress sont **simulés** et doivent être publiés à part, avec hypothèses ; ils ne sont pas des déficits observés.
+
+**Bloc 3 — détournement, garde-fou et risque résiduel.** Détournement : supposer toutes les ressources disponibles, compter deux fois une ressource mutualisée, ignorer les chevauchements, ou sommer des catégories incompatibles. Garde-fou : disponibilité horodatée, affectation exclusive par centre/catégorie/plage, contrôle des personnes polyvalentes et engins mutualisés sur une même plage, règle explicite de non-double-comptage, inventaire historisé et validation des besoins. Ajouter au pré-mortem le risque qu'une ressource polyvalente ou un engin mutualisé soit compté simultanément dans plusieurs catégories ou centres. Risque résiduel : hypothèses de besoin, indisponibilités non tracées, mutualisation et scénarios extrêmes peuvent déplacer le déficit estimé.
+
+**Référence / bruit / alerte corrigés selon Chantal.** Référence réelle indisponible sans historique des engagements, disponibilités horodatées et règles de besoin validées. Figer un catalogue de scénarios de référence et publier séparément stress tests et situations observées. Bruit réel non estimable ; pour les scénarios, tester la sensibilité aux durées, disponibilités et règles d’affectation sans convertir les écarts simulés en variabilité observée. Seuil statistique non estimable. Seuil d’action : le métier fixe la marge de déficit admissible par ressource critique et par plage ; déficit confirmé au-delà de cette marge déclenche un contrôle de disponibilité et un examen des renforts.
+
+### 10.8 Contrôle final des quatre notions de seuil
+
+| Notion | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 |
+|---|---|---|---|---|---|---|
+| Seuil météo | Sans objet | Scénarios ≥2/≥3/≥4 | Scénarios ≥2/≥3/≥4 | Scénario fixé pour comparer les saisons | Sans objet | Paramètre de scénario si utilisé, à documenter |
+| Cible SMART | Aucune validée | Garde-fou de couverture candidat, non mesuré | O1 : réduction théorique de 50 % candidate, non opérationnelle | Aucune cible distincte validée | Aucune validée | Aucune validée |
+| Seuil d’alerte statistique | Non estimable | Non estimable | Non estimable | Non estimable | Non estimable | Non estimable |
+| Seuil d’action | Suspendre le classement si comparabilité/couverture insuffisante | Ne pas relever le seuil si couverture non démontrée | Revue planning si capacité validée dépassée | Revue données si rupture de comparabilité | Revue exploitation si délai dépasse seuil SDIS approuvé | Escalade si déficit validé dépasse marge métier approuvée |
+
+### 10.9 Journal synthétique des corrections effectuées le 8 décembre
+
+1. **Q1 :** référence, bruit et alerte explicitement marqués indisponibles/non estimables ; ajout du volume d’événements non localisés/rejetés et séparation entre contrôle ligne et qualité du taux agrégé.
+2. **Q2 :** correction du biais directionnel : sens du biais sur la couverture indéterminé selon la distribution des feux manquants ; ajout de C, F, F−C, jours hors couverture et anti-jointures ; maintien du blocage BDIFF/MDF-10.
+3. **Q3 :** séparation explicite des activations météo simulées des patrouilles/heures réelles ; précision des références 2024–2026 et de l’absence d’oracle historique 2026 ; bruit et seuil statistique non estimables ; seuil d’action relié à une capacité métier encore à valider.
+4. **Q4 :** références converties en points de pourcentage ; calcul descriptif des taux sur 119 jours et distinction 2024–2025 oracle / 2026 recalcul ; aucune tendance robuste revendiquée.
+5. **Q5 :** temporalités des horodatages précisées ; médiane/P90, effectifs et complétude exigés ; référence, bruit et seuil non estimables sans données SDIS.
+6. **Q6 :** distinction explicite entre déficit observé et stress test simulé ; contrôle d’affectation exclusive des ressources polyvalentes et mutualisées ; aucune référence réelle inventée.
+7. **Toutes les fiches :** ajout de la séparation date d’observation / date de validité / date d’extraction, fréquence source / fréquence de calcul, valeur mesurée / simulée, seuil météo / cible SMART / alerte / action ; réexamen des détournements, garde-fous et risques résiduels.
+8. **Coordination :** revue Chantal #66 et Maeva #65 intégrées. Les points métier qui nécessitent encore un arbitrage (couverture minimale, capacité disponible, marges de délai/déficit, règles de dérogation) sont laissés à valider et non transformés en seuils chiffrés.
+9. **Limite pédagogique :** le polycopié MD5 et les contributions #65/#66/#69 sont les supports effectivement accessibles et intégrés. Les originaux séparés S1/S2/S3 de Marine ne sont pas identifiés individuellement dans les ressources accessibles ; leur conformité intégrale ne peut donc pas être certifiée sur cette seule base.
