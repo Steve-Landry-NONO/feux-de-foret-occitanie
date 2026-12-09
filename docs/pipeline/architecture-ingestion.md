@@ -1,6 +1,6 @@
 # Architecture d'ingestion en couches
 
-**Ticket :** #15 · **Date :** 29/11/2026 · **Référent pipeline :** Stéphane DOMI · **Statut :** proposition à relire ; seule la couche brute est implémentée.
+**Ticket :** #15 · **Date :** 29/11/2026, mis à jour le 02/12/2026 · **Référent pipeline :** Stéphane DOMI · **Statut :** proposition à relire ; la couche brute et la consolidation météo sont implémentées.
 
 **Assistance :** conçu et codé avec Claude Code (Anthropic) à la demande du référent, qui doit relire et s'approprier le contenu.
 
@@ -16,7 +16,7 @@ Quarantaine locale ── contrôle d'intégrité ── rejet journalisé
    │  scripts/ingerer_brut.py                              fait
    ▼
 BRUT       data/raw/<source>/<sha256>/<fichier>  + journal
-   │  typage, codes, dates ; contrôles qualité bloquants   à faire
+   │  typage, codes, dates ; contrôles qualité bloquants   météo : fait
    ▼
 CONSOLIDÉ  data/processed/  une table par source, au grain natif
    │  agrégation puis jointures contrôlées                 à faire
@@ -95,11 +95,35 @@ Une empreinte conforme prouve que le fichier est celui du manifeste, **pas** que
 
 **Limites :** verrou local seulement (pas de reprise automatique d'un verrou orphelin) ; journal local, non partagé entre membres ; une ligne corrompue au milieu du journal demande une réparation manuelle ; aucun contrôle du contenu métier à ce stade.
 
-## 4. Couche consolidée (proposée)
+## 4. Couche consolidée (météo implémentée, reste proposé)
+
+### 4.1 Table `prevision_meteo` (implémentée)
+
+```sh
+python scripts/consolider_meteo.py data/raw/meteo_des_forets/<sha256>/mdf_2024.csv.gz [...] \
+  --zone-brute data/raw --sortie data/processed/meteo
+```
+
+- **Grain historique et clé :** département × horodatage de référence UTC × échéance (`J+1`, `J+2`). Une ligne source donne deux lignes. Plusieurs versions de prévision d'un même jour de validité (horodatages de référence différents) **coexistent** ; deux lignes de même identité (département, horodatage, échéance) dans deux extractions sont refusées, même identiques. La règle de sélection de la version utilisée par les KPI n'est pas définie ici : elle est à fixer avec Ludovic (voir le contrat PostgreSQL, § 3).
+- **Colonnes :** `departement` (texte), `num_dep_source` (code brut), `source_row_number` (ligne de l'archive, identique pour J+1 et J+2), `date_source` (valeur d'origine), `date_reference`, `horodatage_reference_utc`, `echeance`, `date_validite_calculee`, `niveau`, `source_year` (lu dans le manifeste de collecte via `--manifeste`, vide sinon), `fichier_source`, `sha256_source` (extraction d'origine), `source_payload` (JSON canonique des colonnes d'origine) et `payload_sha256`. Le manifeste Staging expose aussi le périmètre du premier chargement SQL (`perimetre_sql` : 13 départements d'Occitanie, lignes dans et hors périmètre) ; le Staging reste national. Chargement dans PostgreSQL : voir [chargeur-postgresql.md](chargeur-postgresql.md).
+- **Transformations :** séparateur détecté, alias `dep_nom`, code département sur 2 caractères, date de validité = date de référence + 1 ou + 2 jours. Les 96 départements sont conservés.
+- **Portes bloquantes, dans l'ordre :** (1) promotion : `controler_promotion` de la couche brute, une entrée `NON_CONTROLEE` ou altérée est refusée ; (2) structure : archive non vide, en-tête valide et sans doublon (`date`, `num_dep`, `niveau_j1`, `niveau_j2`), lignes de même largeur que l'en-tête, au moins une ligne de données, au moins un fichier ; (3) contrôles MDF de `controler_qualite_mdf.py` (MDF-01, 03, 04, 05, 06), appelés sans les dupliquer ; (4) validité de chaque ligne pour **tous** les départements : date lisible avec fuseau, code parmi les 96 départements métropolitains (`01`-`19`, `21`-`95`, `2A`, `2B`), niveau présent de 1 à 4 ; (5) couverture : au sein d'un fichier, chaque département a les mêmes dates ; (6) unicité de l'identité de prévision entre fichiers.
+- **Absence :** un niveau vide est rejeté, jamais converti en zéro.
+- **Échec :** rien n'est écrit sauf `_rejets/dernier_rejet.json` (motifs, et pour chaque ligne rejetée : fichier, empreinte, numéro de ligne, département, champ, valeur, motif). La dernière table valide reste identique ; le rapport disparaît après un lot valide. Code de sortie 1.
+- **Publication groupée :** table et manifeste sont préparés (`.nouveau`) et vérifiés, la version en place est sauvegardée (`.precedent`), puis les deux fichiers sont remplacés ; au moindre échec (testé par une coupure simulée au remplacement du manifeste) la version précédente est restaurée, table et manifeste identiques au dernier lot valide. Un arrêt brutal est réparé au lancement suivant : lot en place cohérent, sauvegardes supprimées ; incohérent, sauvegardes restaurées ; incohérent avec sauvegarde incomplète, refus de deviner (intervention manuelle). Mécanisme inspiré de `publish_batch` de la PR #30, au niveau fichier parce que le dossier de sortie contient aussi le verrou et les rejets.
+- **Lacunes calendaires :** une période sans date entre deux dates de référence est **listée** (`metriques.lacunes_calendaires`, avec `periodes_couvertes`), non bloquante car la saison est discontinue, jamais comblée et jamais lue comme zéro.
+- **Dates :** `horodatage_reference_utc` conserve l'horodatage en UTC ; `date_reference` est sa date UTC. La date civile métier est celle d'Europe/Paris (UTC+1 ou +2) : elle peut différer pour un horodatage à partir de 22 h UTC, compté dans `metriques.horodatages_apres_22h_utc` (aucune conversion appliquée). Les horodatages sont aussi résumés par heure UTC (`metriques.heures_utc`).
+- **Déterminisme :** mêmes entrées, mêmes octets, quel que soit l'ordre des fichiers ; aucune date d'exécution. Une relance identique renvoie `INCHANGE`.
+- **Lignage et métriques :** `prevision_meteo.manifest.json` donne les empreintes SHA-256 des entrées et de la sortie, et les métriques du lot (lignes source et sortie, départements, plage de dates, effectifs par niveau et échéance).
+
+Essai sur les 3 archives réelles (MDF 2024 à 2026) : 71 232 lignes, 96 départements, clés uniques, même empreinte de sortie sur deux zones distinctes. Couverture rectangulaire (96 départements, mêmes dates dans chaque fichier). Périodes couvertes : 03/06-30/09/2024, 03/06-30/09/2025, 28/05-05/10/2026 ; deux lacunes hors saison (245 et 239 jours) listées dans le manifeste. Heures de référence : 16 h UTC en 2024 (11 520 lignes source), 14 h UTC en 2025 et 2026 (24 096) ; aucun horodatage à partir de 22 h UTC ; aucune version multiple d'un même jour de validité. Les horodatages de référence observés sont à 14 h et 16 h UTC. Essai refait avec la porte de promotion (archives chargées avec leur manifeste) : mêmes 71 232 lignes, relance `INCHANGE` ; la même archive chargée sans manifeste est refusée (code 1, aucune table).
+
+**Limites :** les contrôles MDF ne portent que sur l'Occitanie, d'où la validation du niveau ajoutée pour les autres départements ; `date_reference` est la date UTC de la colonne `date`, supposée être la date de référence Météo-France (MDF-10 non confirmé) ; pas de journal de chargement propre à cette couche (le manifeste fait office de lignage) ; le verrou `<sortie>/.verrou` couvre la publication complète du lot (table, manifeste, rapport de rejets) et refuse une seconde exécution (`VerrouPris`, code 1), mais il est local et ne se reprend pas seul après un arrêt brutal.
+
+### 4.2 Autres tables (proposées)
 
 | Table | Grain et clé | Transformations | Porte de qualité |
 |---|---|---|---|
-| `prevision_meteo` | département × date de référence × échéance | Séparateur détecté, alias `dep_nom → nom_dep`, code sur 2 caractères, `date_validite` = référence + échéance | `controler_qualite_mdf.py` (MDF-01 à 08) |
 | `evenement_feu` | année × numéro BDIFF | Préambule retiré, codes en texte, surfaces en m² | `controler_qualite_bdiff.py` (PR #31) |
 | `commune` | millésime × code INSEE | Sortie de la PR #30 | Unicité, 13 départements |
 
@@ -123,11 +147,11 @@ Sorties d'audit de chaque jointure : lignes en entrée et en sortie, non raccord
 |---|---|---|
 | 1 | Couche brute et journal | — (cette contribution) |
 | 2 | `.gitattributes`, CI de tests sur `pull_request` | — |
-| 3 | Consolidation météo | Lot L1 de la PR #3 (#4) |
+| 3 | Consolidation météo | Fait ; revue de la couche brute (étape 1) |
 | 4 | Consolidation BDIFF et COG | PR #31, PR #30, #5, #8 |
 | 5 | Jointures, couche analytique, commande unique de bout en bout | #6, #9, #16 |
 
-Le #15 reste **ouvert** : seule l'étape 1 est couverte.
+Le #15 reste **ouvert** : les étapes 1, 2 et 3 sont couvertes, pas les suivantes.
 
 ## 7. Choix techniques
 
