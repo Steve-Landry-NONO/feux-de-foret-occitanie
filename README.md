@@ -166,3 +166,8 @@ Ces dates sont les **échéances pédagogiques**, et non des preuves que chaque 
 ---
 
 *Projet étudiant — documents de cadrage validés, résultats et données à produire et vérifier.*
+
+
+## Compréhension métier — complément du 9 décembre 2026
+
+Le [glossaire métier enrichi](docs/glossaire.md), la [compréhension métier SDIS](docs/pedagogie/comprehension-metier-sdis.md), les [questions décisionnelles](docs/collectif/questions-retenues-proposition.md), le [journal des décisions](docs/decisions/journal.md) et l'[argumentaire de soutenance](docs/pedagogie/soutenance-argumentaire-metier.md) complètent le cadrage. Le [document questions analytiques et RACER](kpi/questions_analytiques_racer.md) et les [fiches KPI](kpi/02_fiches_indicateurs.md) sont désormais intégrés, ainsi que le [plan d'attribution](kpi/03_attribution.md). Le [pilote IGN](datasets/public/exposition_forestiere_31/manifest.json) est intégré (#56). Les réserves BDIFF, MDF-10 et SDIS restent ouvertes. Les instantanés historiques du README ne décrivent pas l'état courant ; la refonte de la vitrine #75 sera réconciliée séparément.

@@ -43,3 +43,8 @@ Ces questions complètent les quatre questions de cadrage sans préjuger de la d
 - [ ] Valider la période d'étude en fonction des sources réellement ouvertes.
 - [ ] Vérifier l'existence de données de coût et décider de la méthode en cas d'absence.
 - [ ] Inscrire les arbitrages dans le journal des décisions avec date et participants.
+
+
+## Addendum du 8 décembre — compréhension métier
+
+Le périmètre Q1–Q6 reste inchangé. La [fiche métier](../pedagogie/comprehension-metier-sdis.md) explicite acteurs, unités, exemples et limites. La MDF publique est un proxy pédagogique : les seuils exploratoires ne sont pas des consignes réelles de déclenchement. La fréquence Q1 ne mesure pas la dangerosité d'un feu. Les définitions et conventions proposées figurent dans le [glossaire V1](../glossaire.md) et les arbitrages dans le [journal](../decisions/journal.md). Les réserves de l'[avis Sources du 08/12](../sources/arbitrage-2026-12-08.md) priment sur les hypothèses initiales. Aucun statut de validation opérationnelle n'est modifié.
