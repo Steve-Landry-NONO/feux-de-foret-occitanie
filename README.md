@@ -1,7 +1,7 @@
 # Prévenir et détecter les feux de forêt en Occitanie
 ### Aide à la décision pour le SDIS 31 — saison 2027
 
-![Statut](https://img.shields.io/badge/Cadrage-valid%C3%A9-238636) ![Sources](https://img.shields.io/badge/Sources-%C3%A0_v%C3%A9rifier-orange) ![Projet](https://img.shields.io/badge/HETIC-MD5-blue)
+**État au 8 décembre 2026 : recette commune 001–018 réussie sur candidats ; qualification 019 et intégration restantes — livraison finale non qualifiée.**
 
 > **Projet pédagogique HETIC — Mastère Data & IA, projet transversal à plusieurs modules (2026–2027).** Les références pédagogiques propres à chaque module sont conservées ; la liste des enseignants sera établie ultérieurement. Le commanditaire est celui du cas pédagogique, la **direction du SDIS 31 (Haute-Garonne)** ; il ne s'agit pas d'une mission opérationnelle mandatée par le SDIS.
 
@@ -19,25 +19,64 @@
 
 Lire [AGENTS.md](AGENTS.md), le [guide de contribution](CONTRIBUTING.md), le [contexte projet](docs/pilotage/CONTEXTE.md), l’[état daté](docs/pilotage/PROJECT_STATUS.md), la [roadmap](docs/pilotage/ROADMAP.md) et les [prompts de démarrage](docs/accompagnement/README.md). Les tickets et PR en direct priment sur les instantanés. Onboarding : #19–#24.
 
-## Sources de données et documentation externe
+## État et accès rapides — 8 décembre 2026
 
-Les liens ci-dessous proviennent de l'[inventaire des sources](docs/sources/inventaire.md). **Ils désignent des sources candidates ou des pages de documentation, et non des jeux de données déjà validés ou profilés.**
+Le [statut daté](docs/pilotage/PROJECT_STATUS.md) distingue main, les branches candidates et les preuves. Consulter la [roadmap](docs/pilotage/ROADMAP.md), le [journal des décisions](docs/decisions/journal.md) et les [risques](docs/pilotage/RISQUES.md). Les PR et CI en direct priment sur cet instantané.
 
-| Source | Lien | Statut documentaire |
-|---|---|---|
-| BDIFF — incendies de forêts en France | [Fiche data.gouv.fr](https://www.data.gouv.fr/datasets/base-de-donnees-sur-les-incendies-de-forets-en-france-bdiff) | Métadonnées consultées ; fichiers, dates et grain à vérifier |
-| Archives de la Météo des forêts | [Fiche data.gouv.fr](https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets/informations) | Métadonnées consultées ; couverture effective et schéma à vérifier |
-| Météo des forêts — explication des niveaux | [Météo-France](https://meteofrance.com/meteo-des-forets) | Documentation méthodologique, pas table de faits |
-| Contexte national des feux | [Notre Environnement](https://www.notre-environnement.gouv.fr/themes/risques/article/les-feux-de-forets) | Documentation de contexte |
-| Référentiels INSEE, couverture IGN, moyens SDIS, Gaspar / Prométhée | [Inventaire et points à vérifier](docs/sources/inventaire.md) | URL exacte / accès / usage encore à identifier |
+| Domaine | Disponible / limite |
+|---|---|
+| COG INSEE | [Lot 2024–2025](datasets/public/insee_cog_2025/manifest.json) intégré (#30) ; 4 453 / 4 446 communes, 26 relations. Observation annuelle ≠ validité juridique à date. |
+| MDF | [Référentiel départemental](datasets/public/validite_departements_mdf/preuves.json) intégré (#52) ; archives brutes encore candidates (#46). [Catalogue Météo-France](https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets), Licence Ouverte 2.0 au catalogue, attribution documentée dans #46, libellé et intégration à finaliser. [Arbitrage Sources #59](docs/sources/arbitrage-2026-12-08.md). MDF-10 (date / Reference_time) non confirmé. |
+| BDIFF | [Revue de provenance](docs/sources/revue-provenance-bdiff.md) ; archives historiques hors main, redistribution et agrégats réservés selon #59, TLS initial et droits exacts non résolus (#5). Aucun zéro imputé sans couverture. |
+| IGN / SDIS | Pilote forestier #56 candidat (586 communes) ; données opérationnelles non qualifiées ; voir [faisabilité Q1–Q6](docs/pedagogie/faisabilite-q1-q6-occitanie.md). |
+| Pipeline | [Couche brute](docs/pipeline/architecture-ingestion.md) intégrée (#35), staging et chargeurs candidats #43/#49/#50. |
+| Entrepôt | PostgreSQL 16 candidat #44 ; CI 4/4 verte sur `9fb44c8` (001–018, upgrade et concurrence) ; recette commune 001–018 réussie sur les candidats #44/#50/#46 selon #61 ; #62 propose 019 pour l’intégrité des métadonnées, recette ciblée en cours. Pas encore intégré à main. |
+| Recette | [Matrice indépendante](docs/qualite/matrice-recette-qua-final-01.md), [reprise MDF](docs/qualite/recette-mdf-referentiel-52.md) intégrées (#42). |
 
-**Point bloquant prioritaire :** le chevauchement temporel entre les observations d'incendies et les archives météo reste à démontrer avant de calculer les indicateurs croisés. Voir [actions de faisabilité A1–A4](docs/suivi/actions-faisabilite.md) et [matrice questions × sources](docs/sources/matrice.md).
+La recette indépendante documentée sur base neuve jetable rapporte 9 646 faits MDF, zéro insertion au rejeu, 168 compteurs historiques Q3 concordants et 252 combinaisons sans couverture BDIFF (indicateurs liés aux feux NULL). Cette preuve isolée est désormais complétée par la [recette commune indépendante #61](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/61) sur #44 `a8ad241`, #50 `68afdd0`, #46 `a762e02` : 292 tests, cinq artefacts COG, deux attestations, huit journaux, 9 646 faits, rejeu et rollback. Le rapport est candidat, une réserve de diffusion documentaire reste à lever. Les migrations 019 et le candidat intégré ne sont pas encore qualifiés. [Oracle météo #59](docs/sources/preuves/oracle-q3-meteo-2024-2025.csv) : 168 clés historiques, MDF-10 ouvert ; Q2 réel reste bloqué. [Réconciliation #55](docs/pilotage/reconciliation-pr3-pr32-2026-12-04.md) intégrée ; #3 reste ouverte. [Dossier de livraison #60](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/60) corrigé, répétition à confirmer.
+
+## Exécuter ce qui est disponible
+
+Depuis un clone du dépôt, à la racine :
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/ingerer_brut.py --help
+python scripts/controler_qualite_mdf.py --help
+```
+
+Le contrôle unitaire est exécuté par la CI Ubuntu/Windows. Les scripts de lecture SQL de recette dans `scripts/recette/` nécessitent une base déjà migrée et alimentée selon les contrats candidats ; ils ne constituent pas une installation autonome de l'entrepôt depuis main. Ne pas importer les archives BDIFF non autorisées ni réactiver les anciens collecteurs. Voir les [contrats qualité](docs/qualite/contrats-pipeline-complement-recette.md).
 
 ## Livrables par unité d'enseignement
 
 - **[Définition de KPI — espace enseignant](modules/definition-de-kpi/README.md)** : [Atelier 1 — dossier et pièces](modules/definition-de-kpi/atelier-01/README.md), PDF, notebook exécuté et rapport de validation. Deux années 2024–2025 exploitables sur cinq demandées ; envoi au professeur non confirmé.
 - **Historique du 19 novembre :** [dossier de travail A–F](docs/kpi/atelier-01-2026-11-19.md) · [supports et versions initiales sur Drive](https://drive.google.com/drive/folders/1iMk2890zeldg9ekIcnssBmdgeEZ9YF-J). Le document historique ne remplace pas le rendu calculé.
-- **Dépendances techniques :** [PR n° 32](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/32) (atelier, en revue) et [PR n° 3](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/3) (sources et pipeline, non fusionnée). Le notebook présent dans l'espace enseignant ne peut pas être exécuté sur `main` sans ces dépendances.
+- **Dépendances techniques :** [PR n° 32](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/32) (fermée sans fusion ; trois blobs intégrés via #33) et [PR n° 3](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/3) (sources et pipeline, non fusionnée). Le notebook présent dans l'espace enseignant n'est pas reproductible de bout en bout sur main seul ; les dépendances historiques et les droits des données restent à réconcilier.
+
+## Entrepôt décisionnel — convergence PostgreSQL / Staging
+
+La [PR #44](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/44) porte le socle PostgreSQL 16 et son alignement avec les chargeurs MDF/COG. Elle reste **ouverte et en brouillon** jusqu'à la qualification de la correction 019 (#62) et l'intégration nettoyée ; aucun KPI Q2 définitif ni aucune fusion prématurée. Les liens techniques ci-dessous conservent le socle historique 018 de Ludovic.
+
+Livrables candidats #44 (liens figés, non intégrés à main) :
+- [Guide PostgreSQL, migrations, tests et démonstration](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/9fb44c80ca8005c9e478a88e428ed10980d101fa/docs/entrepot/README.md)
+- [Schéma physique final](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/9fb44c80ca8005c9e478a88e428ed10980d101fa/docs/entrepot/schema-physique-final.md)
+- [Schéma en étoile exportable (Mermaid)](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/9fb44c80ca8005c9e478a88e428ed10980d101fa/docs/entrepot/schema-etoile.md)
+- [Dictionnaire physique et grains](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/9fb44c80ca8005c9e478a88e428ed10980d101fa/docs/entrepot/dictionnaire-v0.md)
+- [Contrat SQL commun Staging / DW](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/9fb44c80ca8005c9e478a88e428ed10980d101fa/docs/entrepot/contrat-staging.md)
+- [Schéma conceptuel final](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/9fb44c80ca8005c9e478a88e428ed10980d101fa/docs/modelisation/schema-conceptuel-final.md)
+- [Illustration SCD2 — Conques-en-Rouergue](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/9fb44c80ca8005c9e478a88e428ed10980d101fa/docs/entrepot/exemple-scd2-conques.md)
+- [Définitions et dénominateurs Q2/Q3](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/9fb44c80ca8005c9e478a88e428ed10980d101fa/docs/kpi/definitions-q2-q3.md)
+- [Qualification Q3 2024–2026](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/9fb44c80ca8005c9e478a88e428ed10980d101fa/docs/resultats/qualification-q3-2024-2026.md)
+
+**Responsabilités :** Stéphane conserve les chargeurs Python et les manifestes ; Ludovic conserve les migrations, contraintes, dimensions, faits et vues. Le mapping MDF transporte désormais `source_year` et `source_row_number` dans le contrat de la PR #43 ; le test conjoint sur la même base que COG a réussi sur les SHA de #61 (001–018) ; requalification 019 nécessaire.
+
+**Réserve territoriale :** #52 confirme les 13 codes REG=76. Ses bornes JSON sont des fenêtres techniques MDF et ne doivent pas être interprétées comme dates de création/suppression ou validité juridique générale. Les dates d'effet communales sont renseignées seulement si les mouvements INSEE et les preuves les justifient.
+
+**Qualification DW-FINAL-02 :** la migration 018 scelle les identités OLD/NEW lors d'un UPDATE et restreint l'exception SCD2 ; des tests à deux connexions et d'upgrade 014→018 sont intégrés à la CI. Le chargeur COG #50 a qualifié les cinq artefacts et le chemin `DEJA_APPLIQUE` sur 001–018 selon #61. La migration 019 de #62 vise le scellement des métadonnées ; vérifier les transitions légitimes et le rejeu avant intégration. Q3 météo dispose de 168 clés historiques concordantes (2024–2025) et 84 clés 2026 présentes ; Q2 reste NULL sans couverture BDIFF complète.
+
+## Vigie Feux AI — démonstrateur candidat
+
+[PR #58](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/58), brouillon `15d5b1d`, socle Geo Explorer V0.1.5 : CI frontend et historique verte, recette navigateur restante. Forest Intelligence : adaptateur local B1 publié, exécution réelle et interface à qualifier ; source IGN candidate #56 `6442c43` (masque 2022, COG 2025). Aucun KPI incendie, aucune assimilation exposition/risque. Extensions relief, vent, satellite, Decision Center, Scenario Lab et AI Copilot non bloquantes pour les jalons pédagogiques. Aucun changement DW/chargeurs ; intégration ultérieure en lecture seule sur vues qualifiées. Voir [vision produit candidate](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/blob/15d5b1d62001ed8111996dd0526f55803f93e18d/docs/produit/VISION_PRODUIT.md).
 
 ## Notre mission
 
@@ -105,33 +144,13 @@ Recommandations argumentées et limites
 
 ## Structure du dépôt
 
-```text
-.
-├── README.md
-└── docs/
-    ├── analyse/
-    │   ├── commande-steve-landry-nono.md
-    │   ├── commande-maeva-quenum.md
-    │   ├── commande-chantal-camara.md
-    │   ├── commande-stephane-domi.md
-    │   └── commande-ludovic-tuekam.md
-    ├── collectif/
-    │   └── questions-retenues-proposition.md
-    ├── specification/
-    │   └── specification-v1-2026-11-17.md
-    ├── suivi/
-    │   └── actions-faisabilite.md
-    ├── sources/
-    │   ├── inventaire.md
-    │   └── matrice.md
-    ├── glossaire.md
-    └── decisions/
-        └── journal.md
-```
+- `docs/` : cadrage, sources, qualité, pipeline, pédagogie, décisions et pilotage.
+- `datasets/public/insee_cog_2025/` et `datasets/public/validite_departements_mdf/` : référentiels intégrés et manifestes.
+- `scripts/`, `tests/` : couche brute, contrôles et outils de recette.
+- `modules/definition-de-kpi/` : pièces de l'atelier KPI.
+- `.github/` : CI et modèles de contribution.
 
-**Rendu du 17 novembre :** [spécification v1](docs/specification/specification-v1-2026-11-17.md), proposée à la relecture collective. Elle détaille les indicateurs, grains, contrôles et limites ; aucun résultat chiffré n'est produit. La revue de métadonnées ne remplace pas l'examen des fichiers bruts. Les vérifications restantes sont planifiées dans le [suivi A1–A4](docs/suivi/actions-faisabilite.md).
-
-**État documentaire :** les analyses sont les versions de référence du cadrage, attribuées nominativement à leurs responsables ; **elles ont été initialement préparées via le compte de coordination**. Chaque membre doit encore les relire, se les approprier et produire ses propres commits. Le [glossaire](docs/glossaire.md) est un référentiel de travail ; l'[inventaire](docs/sources/inventaire.md) et la [matrice](docs/sources/matrice.md) distinguent les **métadonnées consultées et les sources candidates** ; aucun fichier métier brut n'a encore été vérifié.
+Les analyses initiales, la [spécification V1](docs/specification/specification-v1-2026-11-17.md), le [glossaire](docs/glossaire.md) et l'[inventaire](docs/sources/inventaire.md) restent des documents de cadrage historiques ; leur actualisation détaillée est distincte de cette consolidation. Les cinq membres ont des contributions GitHub identifiées ; cela ne prouve pas l'appropriation personnelle de chaque analyse initiale ni la remise effective aux enseignants (#11).
 
 ## Jalons pédagogiques
 
@@ -165,4 +184,4 @@ Ces dates sont les **échéances pédagogiques**, et non des preuves que chaque 
 
 ---
 
-*Projet étudiant — documents de cadrage validés, résultats et données à produire et vérifier.*
+*Projet étudiant — résultats techniques partiels documentés, intégration et validation finale en cours.*
