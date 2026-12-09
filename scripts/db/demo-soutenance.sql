@@ -2,10 +2,10 @@
 \pset pager off
 \pset null 'NULL'
 \echo '=== DEMONSTRATION SOUTENANCE — ETAT DU SOCLE ==='
-BEGIN TRANSACTION READ ONLY;
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
 
 -- Garde de diffusion : refuser toute base mixte avant le premier SELECT de restitution.
-DO $
+DO $diffusion$
 BEGIN
     IF EXISTS (SELECT 1 FROM stg.bdiff_event)
        OR EXISTS (SELECT 1 FROM dw.f_bdiff_event_version)
@@ -17,7 +17,22 @@ BEGIN
         RAISE EXCEPTION 'Base mixte interdite pour la démonstration diffusable MDF/COG';
     END IF;
 END;
-$;
+$diffusion$;
+
+-- Contrôle distinct avant restitution : aucune valeur feu dans la sortie ou l'erreur.
+DO $couverture$
+BEGIN
+    IF EXISTS (SELECT 1 FROM mart.v_q2_q3_j1_j2
+               WHERE q2_jours_bdiff_couverts IS DISTINCT FROM 0
+                  OR q2_jours_feu_denominateur IS NOT NULL
+                  OR q2_jours_feu_couverts IS NOT NULL
+                  OR q2_couverture_feu_pct IS NOT NULL
+                  OR q3_jours_avec_feu IS NOT NULL
+                  OR q3_jours_sans_feu IS NOT NULL) THEN
+        RAISE EXCEPTION 'Couverture incendie inattendue : restitution interdite';
+    END IF;
+END;
+$couverture$;
 
 \echo '--- 1. Version PostgreSQL et migrations appliquées'
 SELECT version();
