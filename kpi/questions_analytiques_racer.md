@@ -2,7 +2,7 @@
 
 9 décembre 2026 · Chantal CAMARA, avec assistance de Codex · Projet pédagogique HETIC, SDIS 31 · [Ticket KPI #9](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues/9)
 
-Ce complément répond au retour pédagogique du 8 décembre. Il relie les six décisions du projet aux questions que les données permettent de poser, puis aux tests RACER. Les décisions et seuils opérationnels restent du ressort du SDIS. La [matrice du 17 novembre](../sources/matrice.md) documente la phase de cadrage ; les statuts de disponibilité ci-dessous s'appuient sur [l’arbitrage Sources du 8 décembre](../sources/arbitrage-2026-12-08.md).
+Ce complément répond au retour pédagogique du 8 décembre. Il relie les six décisions du projet aux questions que les données permettent de poser, puis aux tests RACER. Les décisions et seuils opérationnels restent du ressort du SDIS. La [matrice du 17 novembre](../docs/sources/matrice.md) documente la phase de cadrage ; les statuts de disponibilité ci-dessous s'appuient sur [l’arbitrage Sources du 8 décembre](../docs/sources/arbitrage-2026-12-08.md).
 
 ## 1. Définitions qui déterminent le calcul
 
@@ -31,7 +31,7 @@ Les définitions institutionnelles et les conventions locales sont documentées 
 | **Q5 · Où revoir le prépositionnement ?** | **Q5a** Quelles interventions ont une alerte et une première arrivée valides et appariées ? **Q5b** Quels délais par secteur, période et catégorie ? **Q5c** Les différences subsistent-elles à couverture et catégories comparables ? | Médiane des minutes entre alerte et première arrivée par secteur et période, parmi les interventions éligibles. Afficher P90, effectif et dossiers exclus ou censurés. |
 | **Q6 · Quels renforts prévoir pour les chevauchements ?** | **Q6a** Quels engagements se chevauchent ? **Q6b** Quels personnels qualifiés et engins sont affectables sur chaque plage ? **Q6c** Quel déficit maximal par catégorie après affectation exclusive ? | Maximum par scénario et catégorie de `max(0, besoin − disponibilité affectable)` sur les plages du scénario. Ne pas additionner personnes et engins. Vérifier les moyens mutualisés et les durées. |
 
-**Exemple vérifié pour Q3.** Dans le 31 en 2025, sur les mêmes 119 jours, J+1 ≥2 déclenche 51 jours simulés et J+1 ≥3 en déclenche 10. L’écart est de 41 jours, soit 80,39 % de charge calendaire simulée en moins relativement au scénario ≥2. Le test du garde-fou Q2 reste bloqué. Sur la fenêtre du 5 juin au 1er octobre, le scénario ≥3 donne 1, 10 puis 35 jours en 2024, 2025 et 2026. La troisième saison est un recalcul descriptif, sans oracle indépendant. Les trois saisons ne permettent pas de séparer tendance et bruit ni de fixer un seuil statistique. [Oracle et manifeste](../sources/preuves/manifest-q3-meteo-2024-2025.json) · [Calcul à fenêtre commune et plan d’attribution #66](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/66)
+**Exemple vérifié pour Q3.** Dans le 31 en 2025, sur les mêmes 119 jours, J+1 ≥2 déclenche 51 jours simulés et J+1 ≥3 en déclenche 10. L’écart est de 41 jours, soit 80,39 % de charge calendaire simulée en moins relativement au scénario ≥2. Le test du garde-fou Q2 reste bloqué. Sur la fenêtre du 5 juin au 1er octobre, le scénario ≥3 donne 1, 10 puis 35 jours en 2024, 2025 et 2026. La troisième saison est un recalcul descriptif, sans oracle indépendant. Les trois saisons ne permettent pas de séparer tendance et bruit ni de fixer un seuil statistique. [Oracle et manifeste](../docs/sources/preuves/manifest-q3-meteo-2024-2025.json) · [Calcul à fenêtre commune et plan d’attribution #66](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/66)
 
 ## 3. Matrice questions × sources
 
@@ -46,7 +46,7 @@ Lecture des cellules : **V** preuve disponible pour l’usage indiqué, **C** us
 | **Q5a–c** | — | **C** Contexte météo éventuel. | **C** Raccord des secteurs d’intervention au référentiel territorial. | — | **B** Identifiant intervention, alerte, première arrivée, catégorie, secteurs et motifs d’exclusion. | Délai réel non calculable. |
 | **Q6a–c** | — | **C** Contexte de danger pour le scénario. | **C** Raccord secteurs ou centres si comparaison territoriale. | — | **B** Intervalles d’engagement, disponibilités, catégories, compétences et règles de besoin. | Déficit réel non calculable. Scénarios pédagogiques conditionnels. |
 
-[Inventaire des sources](../sources/inventaire.md) · [Arbitrage et conditions de diffusion](../sources/arbitrage-2026-12-08.md) · [Référentiel départemental #52](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/52) · [Pilote forestier #56](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/56)
+[Inventaire des sources](../docs/sources/inventaire.md) · [Arbitrage et conditions de diffusion](../docs/sources/arbitrage-2026-12-08.md) · [Référentiel départemental #52](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/52) · [Pilote forestier #56](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/56)
 
 ## 4. RACER — critères, preuve et décision de garde
 
