@@ -1,0 +1,163 @@
+{
+  "utc": "2026-12-04T08:30:21.394787+00:00",
+  "pages": [
+    {
+      "file": "foret-00000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=0&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "621e297ad998f090c2a2af987468eee478f889004fe050f461a923cbb87e57ee",
+      "count": 1000
+    },
+    {
+      "file": "foret-01000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=1000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "ef3c424b9b6a918d1487662f7ebf6daf01703c2587833a5cc312161da1e7c557",
+      "count": 1000
+    },
+    {
+      "file": "foret-02000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=2000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "1cec8636cdd88c366649184bc68045ad6bc78c264663daba3faf006b69e62d43",
+      "count": 1000
+    },
+    {
+      "file": "foret-03000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=3000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "fbf953c5cd687bc10e1863c25b16661543978dc63742b291deb9447743987a4a",
+      "count": 1000
+    },
+    {
+      "file": "foret-04000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=4000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "24371e779ed29708187454d6121bcce59585f720e1761f94adfb8ca28a9bdfc5",
+      "count": 1000
+    },
+    {
+      "file": "foret-05000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=5000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "a0a560d85e0c3a9f188c08fbc13136bddb34923ad1d7cc8d5bc4b4e6de216490",
+      "count": 1000
+    },
+    {
+      "file": "foret-06000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=6000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "09d188555d5692ab0af1bfb5b4b1ad8ae0812ba4e4eb2b88c286ce0d4924e9b9",
+      "count": 1000
+    },
+    {
+      "file": "foret-07000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=7000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "0801cce740fa1ea0fa193bf7a36c7bcfb61d9f10fe7c98d696c434d8205a959a",
+      "count": 1000
+    },
+    {
+      "file": "foret-08000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=8000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "d2db7cfdfa6cada1981eb733afa6f2f19b905f431076ddb4cb9ead2c70578d9a",
+      "count": 1000
+    },
+    {
+      "file": "foret-09000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=9000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "3e8728840db07c4000013fb4788860836d710f44d2ce5b9285db9fb35fd297fa",
+      "count": 1000
+    },
+    {
+      "file": "foret-10000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=10000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "9670ef8885dcb1df9df7b1f34f28ad4d9581ceaad32d5a15fa042ebdd7d5e579",
+      "count": 1000
+    },
+    {
+      "file": "foret-11000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=11000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "b646d4cbeb66dae646db1e7a3ef1d5a8df353f25c826332f48f09aca8f1d4d81",
+      "count": 1000
+    },
+    {
+      "file": "foret-12000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=12000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "fdec719df48260765221ef7204dde1a4366ec04234290b845dbbc29736e5a3ca",
+      "count": 1000
+    },
+    {
+      "file": "foret-13000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=13000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "2abee0973551afecc6a0d74618b584ecfb77d877798eb1d785a4c9c3b8542d71",
+      "count": 1000
+    },
+    {
+      "file": "foret-14000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=14000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "1971e4f1463debc6b2253a132cc242fc92e1fb3a87025bca37f94a3bec9729b9",
+      "count": 1000
+    },
+    {
+      "file": "foret-15000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=15000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "82a30d68f143e0c048b415c2604ce6593e7687083f42919a01e26fb22e8e38e5",
+      "count": 1000
+    },
+    {
+      "file": "foret-16000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=16000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "7f117029660be69dd1a3131b1ad2964e792f4f9c111eca416631af31e2c02a32",
+      "count": 1000
+    },
+    {
+      "file": "foret-17000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=1000&STARTINDEX=17000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "cb84aba8fa6972cd31f6fd441b6b5d43c67fd947841a6163108ad7704db0c308",
+      "count": 1000
+    },
+    {
+      "file": "foret-18000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=IGNF_MASQUE-FORET.2021-2023%3Amasque_foret&COUNT=310&STARTINDEX=18000&SORTBY=id+A&CQL_FILTER=code_dpt%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "ad4d3277381856462f5a916a3347cd4cd8d2518e17a642efebace9cd3299e878",
+      "count": 310
+    },
+    {
+      "file": "communes-00000.json",
+      "url": "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ADMINEXPRESS-COG.2025%3Acommune&COUNT=586&STARTINDEX=0&SORTBY=code_insee+A&CQL_FILTER=code_insee_du_departement%3D%2731%27&SRSNAME=EPSG%3A2154&OUTPUTFORMAT=application%2Fjson",
+      "sha256": "03d5183237f54dbd9d8bb4d4ad8fd886e7829e319960f38c84a9cb662fb11408",
+      "count": 586
+    }
+  ],
+  "cog_sha256": "65b1e52415d250cb5e5ffbe33edbf63b88173d2bd2b6af1e654021718105c06d",
+  "shapely": "2.2.0",
+  "geos": "3.14.1",
+  "crs": "EPSG:2154",
+  "couverture_communes": {
+    "attendues": 586,
+    "restituees": 586,
+    "codes_hors_cog": 0
+  },
+  "classes": [
+    {
+      "millesime": 2022,
+      "nature": "Forêt",
+      "usage": "Forêt avec usage agricole déclaré",
+      "entites": 3790
+    },
+    {
+      "millesime": 2022,
+      "nature": "Forêt",
+      "usage": "Forêt urbaine probable",
+      "entites": 191
+    },
+    {
+      "millesime": 2022,
+      "nature": "Forêt",
+      "usage": null,
+      "entites": 14329
+    }
+  ],
+  "controles": {
+    "chevauchement_foret_m2": 3.987297532148659e-07,
+    "somme_m2": 1504795828.3483007,
+    "union_m2": 1504795828.3483083,
+    "foret_hors_union_communes_m2": 43357.65641951561,
+    "chevauchement_limites_m2": 0.0,
+    "communes_surface_masque_nulle": 0
+  },
+  "sortie_sha256": "6c7773c04b40fbb271f644857c55d9ee19192c60dd2bebc6f3bdf2bc582a0f00"
+}
