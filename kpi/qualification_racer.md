@@ -103,3 +103,31 @@ Classement qualitatif proposé par coordination (pas probabilités mesurées) : 
 - P07 : [#67 fusionnée](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/67) et [#77 fusionnée](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/77) : avis du groupe sur les pièces, pas acceptation SDIS.
 
 La coordination propose le portefeuille. Ludovic doit revoir verdicts/formules, Chantal qualité/pré-mortem, Maeva preuves et restrictions, Stéphane reproductibilité. Les approbations précédentes ne valident pas ce nouveau document. Toute levée de réserve exige preuve et entrée au journal ; voir [décisions](journal_decisions.md). 
+
+
+## 8. KPI-RACER-03 — Requalification descriptive ciblée Q3/Q4
+
+Le périmètre initial et ses 30 jugements restent inchangés. Pour la restitution pédagogique, la coordination propose un contrat plus étroit : oracle météo #59 figé, saisons 2024–2025, 13 départements et agrégat Occitanie, J+1/J+2, seuils 2/3/4, fenêtre commune selon convention MDF-10. Q3 compte les activations simulées dans ce jeu ; Q4 compare les taux de ce même jeu. Ni généralisation à 2027, ni validation des dates civiles par le producteur, ni mobilisation réelle, ni tendance statistique. 2026 demeure un complément descriptif distinct.
+
+### Contrat de décision et test RACER du périmètre restreint
+
+| Critère | Q3 | Q4 | Verdict proposé et preuve restante |
+|---|---|---|---|
+| Relevant | Choisir les scénarios à examiner, pas la doctrine terrain | Décider si les écarts imposent d'étudier la sensibilité avant généralisation | S : questions #77 et fiches #67 |
+| Accepted | Coordination accepte cette définition et ses limites pour la restitution | Coordination accepte l'écart signé et la restriction à deux saisons | P : demander validation explicite du responsable KPI sur ce contrat, qualité et Sources sur leurs périmètres ; aucune acceptation SDIS |
+| Credible | Comptage exact sur oracle figé sous convention documentée | Différence de taux calculée sur mêmes dénominateurs et seuils | P : preuve numérique disponible ; confirmer le périmètre Sources et reproduire le script ; MDF-10 reste ouvert pour interpréter les dates |
+| Easy | Comptage et lecture de S/N avec script sans dépendance externe | Soustraction de taux et publication des deux valeurs de départ | S pour l'usage historique, pas pour un flux opérationnel |
+| Robust | Sensibilité année/horizon/territoire, bornes et monotonie | Sensibilité horizon/seuil, comparabilité des dénominateurs, contrôle des sommes | P : tests ci-dessous réalisés directement sur CSV ; revue Chantal et exécution indépendante du script attendues ; aucune robustesse prospective ni statistique revendiquée |
+
+### Résultats de sensibilité — calcul direct sur P05
+
+| Territoire | Horizon | 2024 : réduction ≥2 vers ≥3 | 2025 : réduction ≥2 vers ≥3 |
+|---|---|---:|---:|
+| 31 | J+1 | 93,75 % | 80,39 % |
+| 31 | J+2 | 91,67 % | 78,72 % |
+| Occitanie | J+1 | 80,89 % | 72,81 % |
+| Occitanie | J+2 | 89,32 % | 76,84 % |
+
+Les huit réductions sont supérieures à 50 % (cible candidate rétrospective, non test prospectif). Les écarts Q4 2025−2024 au seuil 3 sont +7,56 points pour le 31 aux deux horizons ; +6,46 points pour Occitanie J+1 et +6,66 points à J+2. Au seuil 2 : +29,41 points pour le 31 et +16,03 pour Occitanie aux deux horizons. Au seuil 4 : zéro pour le 31, +0,39 et +0,45 point pour Occitanie. L'amplitude dépend du seuil : ne pas réduire Q4 à une valeur unique ni à une tendance. La région inclut le 31 et n'est pas un témoin indépendant. L'oracle agrégé ne permet pas de tester des sous-fenêtres journalières, les exclusions individuelles ou l'incertitude d'échantillonnage ; ne pas prétendre avoir effectué ces tests. Le garde-fou Q2 demeure bloquant pour tout changement opérationnel.
+
+Le script associé imprime les huit comparaisons et douze écarts, avec contrôle de la cohorte et des dénominateurs. Ces résultats ont été recalculés en JavaScript sur le CSV versionné ; l'exécution Python indépendante reste à consigner. La coordination ne déclare pas les deux KPI entièrement RACER avant confirmation des preuves et des responsables. Pour le jeu descriptif, l'accord métier opérationnel n'est pas un prérequis à la seule restitution pédagogique, mais reste indispensable à toute promotion terrain.

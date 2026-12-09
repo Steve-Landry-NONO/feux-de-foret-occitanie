@@ -30,3 +30,5 @@ Les montants, seuils et formules détaillés sont dans leurs pièces uniques : [
 | K17 | Q3/Q4 conditionnels pour simulation/diagnostic ; Q1/Q2/Q5/Q6 écartés du jeu chiffré, fiches conservées | Preuves et lacunes distinctes par critère | Q2 garde-fou bloquant conservé, zéro KPI opérationnel qualifié ; coût du report non estimable faute de données et de chiffrage local ; actions et propriétaires dans la matrice |
 
 Steve, coordination assistée par ChatGPT ; propositions non assimilées à une validation SDIS.
+
+K18 (09/12) — coordination : restreindre Q3/Q4 à l'oracle historique figé pour la qualification pédagogique ; huit comparaisons de réduction et douze écarts signés recalculés. Voir [qualification §8](qualification_racer.md). Alternative écartée : déclarer robustesse statistique ou opérationnelle sur deux saisons. Revue indépendante attendue ; aucune réserve source levée. Coût de qualification terrain inconnu.

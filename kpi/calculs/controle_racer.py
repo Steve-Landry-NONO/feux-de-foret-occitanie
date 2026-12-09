@@ -42,3 +42,21 @@ assert [values["2024","31","J+2",s][1] for s in ("2","3")] == [12,1]
 assert [values["2025","31","J+2",s][1] for s in ("2","3")] == [47,10]
 delta = 100 * (Fraction(10,119) - Fraction(1,119))
 print(f"PASS : 168 clés, bornes, monotonie, agrégats régionaux, 119 jours 31 ; Q4 écart {float(delta):.2f} points. MDF-10 reste ouvert.")
+
+print("\nSensibilité descriptive Q3 : seuil 2 vers 3")
+for y in years:
+    for d in ("31", "Occitanie"):
+        for h in horizons:
+            n, base = values[y,d,h,"2"]
+            n3, alt = values[y,d,h,"3"]
+            assert n == n3 == (119 if d == "31" else 1547)
+            reduction = Fraction(base-alt,base) if base else None
+            print(y,d,h,n,base,alt, f"{100*float(reduction):.2f}%" if reduction is not None else "NA")
+print("\nSensibilité descriptive Q4 : écart signé 2025-2024 (points)")
+for d in ("31", "Occitanie"):
+    for h in horizons:
+        for t in thresholds:
+            n,a = values["2024",d,h,t]
+            m,b = values["2025",d,h,t]
+            assert n == m == (119 if d == "31" else 1547)
+            print(d,h,t,f"{100*float(Fraction(b,m)-Fraction(a,n)):+.2f}")
