@@ -1,0 +1,125 @@
+erDiagram
+    DIM_SOURCE ||--o{ DIM_EXTRACTION : identifie
+    DIM_EXTRACTION ||--o{ DIM_EXTRACTION_REFERENCE : selectionne
+    DIM_EXTRACTION ||--o{ DIM_COMMUNE : observe
+    DIM_EXTRACTION ||--o{ REF_COMMUNE_MOVEMENT : historise
+    DIM_EXTRACTION ||--o{ F_PREVISION_DANGER : produit
+    DIM_EXTRACTION ||--o{ F_BDIFF_EVENT_VERSION : produit
+    DIM_SOURCE ||--o{ F_BDIFF_EVENT_VERSION : source
+    DIM_EXTRACTION ||--o{ F_SOURCE_COVERAGE : declare
+    DIM_DEPARTEMENT ||--o{ F_PREVISION_DANGER : territorialise
+    DIM_DEPARTEMENT ||--o{ F_BDIFF_EVENT_VERSION : territorialise
+    DIM_DEPARTEMENT ||--o{ F_SOURCE_COVERAGE : couvre
+    DIM_DATE ||--o{ F_PREVISION_DANGER : date_validite
+    DIM_DATE ||--o{ F_PREVISION_DANGER : date_reference
+    DIM_DATE ||--o{ F_BDIFF_EVENT_VERSION : date_alerte
+    DIM_SOURCE ||--o{ F_SOURCE_COVERAGE : source
+    DIM_EXTRACTION ||--o{ LOAD_JOURNAL : journalise
+    LOAD_LOT ||--o{ LOAD_LOT_ARTIFACT : contient
+
+    DIM_SOURCE {
+        bigint source_sk PK
+        text source_code UK
+        text source_name
+    }
+    DIM_EXTRACTION {
+        bigint extraction_sk PK
+        bigint source_sk FK
+        smallint source_year
+        char scope_hash
+        char file_sha256
+        text completeness_status
+    }
+    DIM_EXTRACTION_REFERENCE {
+        bigint source_sk PK
+        smallint source_year PK
+        char scope_hash PK
+        bigint extraction_sk FK
+    }
+    DIM_DATE {
+        date date_key PK
+        smallint annee
+        smallint mois
+        smallint jour
+    }
+    DIM_DEPARTEMENT {
+        bigint departement_sk PK
+        varchar code_departement
+        date valid_from
+        date valid_to
+        text validity_evidence
+    }
+    F_PREVISION_DANGER {
+        bigint prevision_sk PK
+        bigint extraction_sk FK
+        smallint source_year
+        bigint departement_sk FK
+        date date_validite FK
+        date date_reference FK
+        varchar echeance
+        smallint niveau_danger
+        char payload_sha256
+    }
+    F_BDIFF_EVENT_VERSION {
+        bigint event_version_sk PK
+        bigint extraction_sk FK
+        smallint source_year
+        bigint departement_sk FK
+        date date_premiere_alerte FK
+        text numero_source
+        char event_payload_sha256
+    }
+    F_SOURCE_COVERAGE {
+        bigint source_coverage_sk PK
+        bigint extraction_sk FK
+        bigint source_sk FK
+        smallint source_year
+        bigint departement_sk FK
+        daterange coverage_period
+        text coverage_status
+    }
+    LOAD_JOURNAL {
+        bigint load_journal_sk PK
+        bigint extraction_sk FK
+        text target_table
+        char output_sha256
+        text status
+    }
+    LOAD_LOT {
+        bigint load_lot_sk PK
+        text source_code
+        text status
+    }
+    LOAD_LOT_ARTIFACT {
+        bigint load_lot_artifact_sk PK
+        bigint load_lot_sk FK
+        bigint extraction_sk FK
+        text target_table
+        char output_sha256
+    }
+
+    DIM_COMMUNE {
+        bigint commune_sk PK
+        varchar code_insee
+        smallint millesime_cog
+        date snapshot_as_of
+        date observed_from
+        date observed_to
+        boolean is_latest_observed
+        date business_valid_from
+        date business_valid_to
+        text validity_evidence
+        bigint extraction_sk FK
+        char payload_sha256
+    }
+    REF_COMMUNE_MOVEMENT {
+        bigint commune_movement_sk PK
+        bigint extraction_sk FK
+        smallint source_year
+        bigint source_row_number
+        date date_effect
+        varchar code_insee_av
+        varchar code_insee_ap
+        varchar typecom_av
+        varchar typecom_ap
+    }
