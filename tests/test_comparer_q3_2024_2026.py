@@ -37,7 +37,7 @@ class ComparateurQ3Test(unittest.TestCase):
                             eligible = 100
                             surveillance = int(threshold) * 10 + (1 if horizon == "J+1" else 2)
                             stream.write(
-                                f"{year}|{territory}|{horizon}|{threshold}|{eligible}|{surveillance}|0|||\n"
+                                f"{year}|{territory}|{horizon}|{threshold}|{eligible}|{surveillance}\n"
                             )
         return sql, history
 
@@ -48,7 +48,16 @@ class ComparateurQ3Test(unittest.TestCase):
         self.assertEqual(result["historical_keys_matched"], 168)
         self.assertEqual(result["extension_2026_keys_present"], 84)
         self.assertEqual(result["total_sql_keys"], 252)
-        self.assertTrue(result["bdiff_coverage_absent"])
+        self.assertFalse(result["bdiff_coverage_checked_by_comparator"])
+
+    def test_refuse_sortie_sql_mixte(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sql, history = self._fixtures(directory)
+            lines = sql.read_text(encoding="utf-8").splitlines()
+            lines[0] += "|synthetique"
+            sql.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "six champs météo"):
+                verifier(sql, history)
 
     def test_refuse_un_schema_oracle_avec_colonnes_bdiff(self):
         with tempfile.TemporaryDirectory() as directory:

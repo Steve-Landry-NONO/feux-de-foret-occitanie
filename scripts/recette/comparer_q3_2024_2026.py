@@ -2,7 +2,8 @@
 
 L’oracle historique est strictement MDF : six colonnes, aucune donnée BDIFF.
 2026 est contrôlé en présence/cohérence des clés ; aucun oracle historique 2026
-n’est supposé. Les indicateurs liés aux feux restent NULL hors couverture BDIFF.
+n’est supposé. La sortie SQL est strictement météo (six champs). La couverture BDIFF est
+contrôlée séparément par le bloc SQL fail-closed, pas par ce comparateur.
 """
 import argparse
 import csv
@@ -62,8 +63,8 @@ def verifier(observations_sql: Path, historique_csv: Path):
         row = line.split("|")
         if row[0] not in ANNEES_HISTORIQUES | {ANNEE_EXTENSION}:
             continue
-        if len(row) != 10:
-            raise ValueError(f"Ligne SQL Q3 mal formée : {line}")
+        if len(row) != 6:
+            raise ValueError("Ligne SQL Q3 mal formée : six champs météo attendus")
         key = tuple(row[:4])
         if key in observations:
             raise ValueError(f"Clé SQL dupliquée : {key}")
@@ -73,8 +74,6 @@ def verifier(observations_sql: Path, historique_csv: Path):
                 raise ValueError("compteurs Q3 incohérents")
         except ValueError as exc:
             raise ValueError(f"Compteurs Q3 invalides pour {key}: {exc}") from None
-        if row[6:] != ["0", "", "", ""]:
-            raise ValueError(f"Une valeur feu a été imputée hors couverture BDIFF pour {key}: {row[6:]}")
         observations[key] = (eligible, surveillance)
 
     expected_all = _cles_attendues(ANNEES_HISTORIQUES | {ANNEE_EXTENSION})
@@ -96,7 +95,7 @@ def verifier(observations_sql: Path, historique_csv: Path):
         "historical_keys_matched": len(historique),
         "extension_2026_keys_present": sum(1 for key in observations if key[0] == ANNEE_EXTENSION),
         "total_sql_keys": len(observations),
-        "bdiff_coverage_absent": True,
+        "bdiff_coverage_checked_by_comparator": False,
     }
 
 
@@ -110,4 +109,4 @@ if __name__ == "__main__":
     except (OSError, ValueError, KeyError) as exc:
         parser.exit(1, f"{exc}\n")
     print("168 compteurs Q3 historiques concordants ; 84 clés Q3 2026 présentes ; "
-          "252 combinaisons SQL ; oracle MDF seul ; couverture BDIFF absente (Q2/ventilation feu NULL).")
+          "252 combinaisons SQL ; oracle MDF seul ; contrôle de couverture distinct dans le SQL.")

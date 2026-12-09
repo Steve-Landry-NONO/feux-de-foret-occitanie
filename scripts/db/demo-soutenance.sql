@@ -1,7 +1,38 @@
+\set ON_ERROR_STOP on
 \pset pager off
 \pset null 'NULL'
 \echo '=== DEMONSTRATION SOUTENANCE — ETAT DU SOCLE ==='
-BEGIN TRANSACTION READ ONLY;
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+
+-- Garde de diffusion : refuser toute base mixte avant le premier SELECT de restitution.
+DO $diffusion$
+BEGIN
+    IF EXISTS (SELECT 1 FROM stg.bdiff_event)
+       OR EXISTS (SELECT 1 FROM dw.f_bdiff_event_version)
+       OR EXISTS (
+           SELECT 1 FROM dw.dim_extraction x
+           JOIN dw.dim_source s USING (source_sk)
+           WHERE upper(s.source_code) LIKE '%BDIFF%'
+       ) THEN
+        RAISE EXCEPTION 'Base mixte interdite pour la démonstration diffusable MDF/COG';
+    END IF;
+END;
+$diffusion$;
+
+-- Contrôle distinct avant restitution : aucune valeur feu dans la sortie ou l'erreur.
+DO $couverture$
+BEGIN
+    IF EXISTS (SELECT 1 FROM mart.v_q2_q3_j1_j2
+               WHERE q2_jours_bdiff_couverts IS DISTINCT FROM 0
+                  OR q2_jours_feu_denominateur IS NOT NULL
+                  OR q2_jours_feu_couverts IS NOT NULL
+                  OR q2_couverture_feu_pct IS NOT NULL
+                  OR q3_jours_avec_feu IS NOT NULL
+                  OR q3_jours_sans_feu IS NOT NULL) THEN
+        RAISE EXCEPTION 'Couverture incendie inattendue : restitution interdite';
+    END IF;
+END;
+$couverture$;
 
 \echo '--- 1. Version PostgreSQL et migrations appliquées'
 SELECT version();
@@ -33,27 +64,14 @@ FROM dw.v_prevision_danger_reference
 GROUP BY source_year, departement_sk, date_validite, echeance
 HAVING COUNT(*) > 1;
 
-\echo '--- 5. KPI Q3/Q2 : exemple de lignes sélectionnées en référence'
+\echo '--- 5. KPI Q3 météo uniquement (Q2 non qualifié)'
 SELECT annee, territoire, horizon, seuil,
-       q3_jours_eligibles, q3_jours_surveillance, q3_mobilisation_pct,
-       q2_jours_bdiff_couverts, q2_jours_bdiff_attendus,
-       q2_statut_couverture_bdiff, q2_calculable,
-       q2_jours_feu_denominateur, q2_jours_feu_couverts
+       q3_jours_eligibles, q3_jours_surveillance, q3_mobilisation_pct
 FROM mart.v_q2_q3_j1_j2
 ORDER BY annee DESC, territoire, horizon, seuil
 LIMIT 24;
 
-\echo '--- 6. Couverture BDIFF : seuls les jours complets autorisent le zéro feu'
-SELECT s.source_code, c.source_year, d.code_departement,
-       c.coverage_period, c.coverage_status, c.evidence
-FROM dw.f_source_coverage c
-JOIN dw.dim_source s ON s.source_sk = c.source_sk
-JOIN dw.dim_departement d ON d.departement_sk = c.departement_sk
-JOIN dw.dim_extraction_reference r
-  ON r.extraction_sk = c.extraction_sk
- AND r.source_sk = c.source_sk
- AND r.source_year = c.source_year
-ORDER BY s.source_code, c.source_year, d.code_departement, c.coverage_period;
+\echo '--- 6. Q2 non qualifié : aucune donnée incendie diffusée'
 
 \echo '--- 7. SCD2 : observation annuelle distincte de validité métier'
 SELECT code_insee, libelle, code_departement, millesime_cog,
