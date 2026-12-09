@@ -75,10 +75,6 @@ Notre approche complète ce cadrage par la **capacité réelle de réponse** : d
 
 Les questions sont **validées comme périmètre analytique**. Leur faisabilité, les seuils chiffrés et les recommandations dépendront des données réellement accessibles. Voir [l'argumentaire collectif](docs/collectif/questions-retenues-proposition.md).
 
-## Priorité métier — retour pédagogique du 8 décembre
-
-Le livrable doit démontrer la compréhension du métier avant l'implémentation. Lire en priorité le [glossaire métier](docs/glossaire.md), la [fiche compréhension métier et Q1–Q6](docs/pedagogie/comprehension-metier-sdis.md), l'[argumentaire de soutenance](docs/pedagogie/soutenance-argumentaire-metier.md), le [journal des décisions](docs/decisions/journal.md) et l'[arbitrage Sources du 8 décembre](docs/sources/arbitrage-2026-12-08.md). La Météo des forêts publique sert de proxy pédagogique et non de règle de mobilisation du SDIS ; aucun seuil opérationnel n'est validé. Les anciens statuts du README sont des instantanés de cadrage ; les notes datées et preuves récentes priment.
-
 ## Méthode
 
 ```text
@@ -135,7 +131,7 @@ Recommandations argumentées et limites
 
 **Rendu du 17 novembre :** [spécification v1](docs/specification/specification-v1-2026-11-17.md), proposée à la relecture collective. Elle détaille les indicateurs, grains, contrôles et limites ; aucun résultat chiffré n'est produit. La revue de métadonnées ne remplace pas l'examen des fichiers bruts. Les vérifications restantes sont planifiées dans le [suivi A1–A4](docs/suivi/actions-faisabilite.md).
 
-**État documentaire :** les analyses sont les versions de référence du cadrage, attribuées nominativement à leurs responsables ; **elles ont été initialement préparées via le compte de coordination**. Chaque membre doit encore les relire, se les approprier et produire ses propres commits. Le [glossaire](docs/glossaire.md) est un référentiel métier proposé à la revue ; l'[inventaire](docs/sources/inventaire.md) et la [matrice](docs/sources/matrice.md) distinguent les **métadonnées consultées et les sources candidates** ; aucun fichier métier brut n'a encore été vérifié.
+**État documentaire :** les analyses sont les versions de référence du cadrage, attribuées nominativement à leurs responsables ; **elles ont été initialement préparées via le compte de coordination**. Chaque membre doit encore les relire, se les approprier et produire ses propres commits. Le [glossaire](docs/glossaire.md) est un référentiel de travail ; l'[inventaire](docs/sources/inventaire.md) et la [matrice](docs/sources/matrice.md) distinguent les **métadonnées consultées et les sources candidates** ; aucun fichier métier brut n'a encore été vérifié.
 
 ## Jalons pédagogiques
 
@@ -170,3 +166,8 @@ Ces dates sont les **échéances pédagogiques**, et non des preuves que chaque 
 ---
 
 *Projet étudiant — documents de cadrage validés, résultats et données à produire et vérifier.*
+
+
+## Compréhension métier — complément du 9 décembre 2026
+
+Le [glossaire métier enrichi](docs/glossaire.md), la [compréhension métier SDIS](docs/pedagogie/comprehension-metier-sdis.md), les [questions décisionnelles](docs/collectif/questions-retenues-proposition.md), le [journal des décisions](docs/decisions/journal.md) et l'[argumentaire de soutenance](docs/pedagogie/soutenance-argumentaire-metier.md) complètent le cadrage. Le [document questions analytiques et RACER](kpi/questions_analytiques_racer.md) et les [fiches KPI](kpi/02_fiches_indicateurs.md) sont désormais intégrés, ainsi que le [plan d'attribution](kpi/03_attribution.md). Le [pilote IGN](datasets/public/exposition_forestiere_31/manifest.json) est intégré (#56). Les réserves BDIFF, MDF-10 et SDIS restent ouvertes. Les instantanés historiques du README ne décrivent pas l'état courant ; la refonte de la vitrine #75 sera réconciliée séparément.
