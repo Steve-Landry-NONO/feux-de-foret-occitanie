@@ -143,15 +143,15 @@ def verify_outputs(directory, expected):
             raise ValueError(f"Empreinte de sortie incorrecte : {name}")
 
 
-def publish_batch(output, files, manifest):
+def publish_batch(output, files, manifest, *, digests=lambda document: document["sorties_sha256"]):
     output.parent.mkdir(parents=True, exist_ok=True)
     backup = output.with_name(f".{output.name}.previous")
     if backup.exists():
         if output.exists():
             published = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
-            if set(published["sorties_sha256"]) != set(files):
+            if set(digests(published)) != set(files):
                 raise ValueError("Lot en place incomplet ; sauvegarde conservée")
-            verify_outputs(output, published["sorties_sha256"])
+            verify_outputs(output, digests(published))
             shutil.rmtree(backup)
         else:
             backup.rename(output)
@@ -168,9 +168,9 @@ def publish_batch(output, files, manifest):
         (staging / "manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         staged_manifest = json.loads((staging / "manifest.json").read_text(encoding="utf-8"))
-        if staged_manifest != manifest or set(staged_manifest["sorties_sha256"]) != set(files):
+        if staged_manifest != manifest or set(digests(staged_manifest)) != set(files):
             raise ValueError("Manifeste du lot préparé incohérent")
-        verify_outputs(staging, staged_manifest["sorties_sha256"])
+        verify_outputs(staging, digests(staged_manifest))
         had_output = output.exists()
         if had_output:
             output.rename(backup)
