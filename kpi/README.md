@@ -11,6 +11,7 @@
 | C Fiches | [Fiches indicateurs](02_fiches_indicateurs.md) | Six fiches intégrées #67 ; trois blocs et journal de corrections ; RACER conditionnel |
 | D Référence/bruit/alerte | [Fiches §10](02_fiches_indicateurs.md#10-journal-des-corrections-du-8-décembre) | Q3 historique réconcilié ; bruit non estimable ; calcul de référence versionné |
 | E Attribution | [Protocole](03_attribution.md) | Intégré #66 ; comparateurs présélectionnés, pas de causalité établie |
+| Qualification finale | [Matrice RACER et verdicts](qualification_racer.md) | 30 critères évalués ; Q3/Q4 conditionnels, Q1/Q2/Q5/Q6 hors restitution chiffrée ; aucun KPI opérationnel qualifié |
 | Cadrage analytique / RACER | [Questions, sources et RACER](questions_analytiques_racer.md) | Intégré #77 ; avis coordination, KPI et Sources |
 | F Classement | [Classement](04_classement.md) | O1 étude prioritaire ; reports explicites |
 | G ROI | [ROI](05_roi.md) | Simulation, pas de coûts locaux validés ; plafond et règle de confirmation explicites |
@@ -18,7 +19,7 @@
 | Sources | [Sources et hypothèses](sources_et_hypotheses.md) | Statuts et attribution ; données locales manquantes |
 
 ## Reproduction
-Depuis la racine du dépôt : `python kpi/calculs/reference_q3.py` puis `python kpi/calculs/roi_scenarios.py`. Le premier lit l'oracle nettoyé #59 et ne mesure pas une doctrine SDIS ; le second simule des hypothèses économiques. Maeva a reproduit la référence 2024–2025 sur #69. Ne pas considérer la CI générale comme une exécution de ces scripts. 2026 est le recalcul descriptif rapporté dans #66, pas un oracle indépendant. 
+Depuis la racine du dépôt : `python kpi/calculs/reference_q3.py` puis `python kpi/calculs/roi_scenarios.py` et `python kpi/calculs/controle_racer.py`. Le premier lit l'oracle nettoyé #59 et ne mesure pas une doctrine SDIS ; le second simule des hypothèses économiques. Maeva a reproduit la référence 2024–2025 sur #69. Ne pas considérer la CI générale comme une exécution de ces scripts. 2026 est le recalcul descriptif rapporté dans #66, pas un oracle indépendant. 
 
 ## Provenance et gouvernance
 Les pièces sont réunies pour lecture et revue, pas pour déclarer les PR originales validées. #65 Maeva (sources), #66 Chantal (attribution), #67 Ludovic (fiches), #69 et #70 Steve (diagnostic/ROI), contributions assistées par IA déclarées dans les PR ; Stéphane responsable de la reproductibilité du pipeline. Les responsables doivent confirmer leurs pièces et leurs modifications avant promotion finale. Voir le [registre des décisions](journal_decisions.md). MDF publique : outil d'information et de prévention, non doctrine opérationnelle SDIS. Aucun changement de règle terrain recommandé tant que Q2, MDF-10 et le contexte métier ne sont pas qualifiés. BDIFF réservée ; aucun agrégat historique réservé repris intentionnellement. Aucun GO opérationnel.

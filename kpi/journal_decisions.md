@@ -20,3 +20,13 @@ Coordination Steve Landry NONO, assistance ChatGPT. Relevé du 9 décembre 2026.
 | K15 / 09-12 | Référence physique du ROI et règle de confirmation explicites | #59 #66 #70, complément dans ROI | Plafond conditionnel, aucun gain réel démontré | Steve, proposé |
 
 Les montants, seuils et formules détaillés sont dans leurs pièces uniques : [objectifs](01_diagnostic_objectifs.md), [fiches](02_fiches_indicateurs.md), [attribution](03_attribution.md), [classement](04_classement.md), [ROI](05_roi.md), [sources](sources_et_hypotheses.md). Pour une décision de report, l'absence de coût chiffré est explicitement une limite, pas un coût nul.
+
+
+## 9 décembre — KPI-RACER-02
+
+| ID | Arbitrage proposé | Justification | Conséquence / preuve |
+|---|---|---|---|
+| K16 | Ne pas moyenner RACER ; 5 critères satisfaits nécessaires pour un KPI finalisé | Consigne Marine bloc C ; matrice 30 critères | [Qualification RACER](qualification_racer.md) : 8 satisfaits, 12 partiels, 10 non satisfaits ; revue des domaines requise |
+| K17 | Q3/Q4 conditionnels pour simulation/diagnostic ; Q1/Q2/Q5/Q6 écartés du jeu chiffré, fiches conservées | Preuves et lacunes distinctes par critère | Q2 garde-fou bloquant conservé, zéro KPI opérationnel qualifié ; coût du report non estimable faute de données et de chiffrage local ; actions et propriétaires dans la matrice |
+
+Steve, coordination assistée par ChatGPT ; propositions non assimilées à une validation SDIS.
