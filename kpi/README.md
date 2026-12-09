@@ -8,9 +8,10 @@
 |---|---|---|
 | A Diagnostic | [Diagnostic et objectifs](01_diagnostic_objectifs.md) | Candidat ; hypothèse métier non tranchée |
 | B Objectifs | [Diagnostic et objectifs](01_diagnostic_objectifs.md) | Un objectif chiffré sur référence simulée ; O2 conditionnel, O3/O4 reportés ; exigence 3–5 SMART non satisfaite intégralement |
-| C Fiches | [Fiches indicateurs](02_fiches_indicateurs.md) | Six fiches, trois blocs et journal de corrections ; RACER conditionnel ; revue finale du responsable |
+| C Fiches | [Fiches indicateurs](02_fiches_indicateurs.md) | Six fiches intégrées #67 ; trois blocs et journal de corrections ; RACER conditionnel |
 | D Référence/bruit/alerte | [Fiches §10](02_fiches_indicateurs.md#10-journal-des-corrections-du-8-décembre) | Q3 historique réconcilié ; bruit non estimable ; calcul de référence versionné |
-| E Attribution | [Protocole](03_attribution.md) | Comparateurs présélectionnés, pas de causalité établie |
+| E Attribution | [Protocole](03_attribution.md) | Intégré #66 ; comparateurs présélectionnés, pas de causalité établie |
+| Cadrage analytique / RACER | [Questions, sources et RACER](questions_analytiques_racer.md) | Intégré #77 ; avis coordination, KPI et Sources |
 | F Classement | [Classement](04_classement.md) | O1 étude prioritaire ; reports explicites |
 | G ROI | [ROI](05_roi.md) | Simulation, pas de coûts locaux validés ; plafond et règle de confirmation explicites |
 | H Décisions et définitions | [Journal](journal_decisions.md) · [Glossaire](glossaire.md) | Candidats à revue |
@@ -27,9 +28,11 @@ Les pièces sont réunies pour lecture et revue, pas pour déclarer les PR origi
 | Pièce | PR / SHA source | Statut |
 |---|---|---|
 | Sources | #65 `77c2c3262fd408d3738cdd04125c4ccccb148154` | Blob identique |
-| Attribution | #66 `7b00403b25edac5daf6fca9914bad92e70832d7e` | Blob identique |
-| Fiches | #67 `e7fed19b0621c740920f6ee09992426d6e339e26` | Blob identique ; §10 prévaut sur formulations antérieures contradictoires ; validation responsable nécessaire |
-| Diagnostic et calcul référence | #69 `8af21e0cc5352e8a946c70ae9c180946023e5b41` | Blobs identiques |
+| Attribution | #66 `7b00403b25edac5daf6fca9914bad92e70832d7e` | Intégré #66 ; blob identique |
+| Fiches | #67 `e7fed19b0621c740920f6ee09992426d6e339e26` | Intégré #67 ; blob identique ; §10 prévaut sur formulations antérieures contradictoires |
+| Diagnostic et calcul référence | #69 `8af21e0cc5352e8a946c70ae9c180946023e5b41` | Blobs d'origine, mise à jour #69 en cours de revue |
 | Classement, ROI et script | #70 `9bb6974162a09cdef372affe9eb6b3d434fe0677` | Classement/script identiques ; ROI complété par coordination le 9/12 (plafond et attribution) |
 
 Le §10 des fiches de Ludovic constitue le dernier état des corrections, et non une deuxième fiche indépendante. La consolidation ne certifie pas l'accès de chaque auteur aux supports originaux. Les éléments redondants et le pré-mortem classé par probabilité/gravité doivent être revus par le responsable KPI. Les trois à cinq objectifs SMART entièrement testables ne sont pas atteints ; ne pas masquer l'écart par des objectifs techniques hors commande. Les responsables doivent approuver ce SHA, puis résoudre les PR originales sans double comptage.
+
+Synchronisation du 9 décembre : main `b4974b265d72731935e4fdf89df539065a6434d8` inclut #56, #67, #66 et #77. Les deux fichiers #67/#66 ne figurent plus dans le diff de #76. Les corrections #65 et #69 en cours de revue doivent être reprises avant la fusion de #76, sans écraser les contributions originales ni présumer les avis sur les SHA nouveaux.
