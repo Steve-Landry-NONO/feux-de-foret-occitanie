@@ -21,3 +21,15 @@ Depuis la racine du dépôt : `python kpi/calculs/reference_q3.py` puis `python 
 
 ## Provenance et gouvernance
 Les pièces sont réunies pour lecture et revue, pas pour déclarer les PR originales validées. #65 Maeva (sources), #66 Chantal (attribution), #67 Ludovic (fiches), #69 et #70 Steve (diagnostic/ROI), contributions assistées par IA déclarées dans les PR ; Stéphane responsable de la reproductibilité du pipeline. Les responsables doivent confirmer leurs pièces et leurs modifications avant promotion finale. Voir le [registre des décisions](journal_decisions.md). MDF publique : outil d'information et de prévention, non doctrine opérationnelle SDIS. Aucun changement de règle terrain recommandé tant que Q2, MDF-10 et le contexte métier ne sont pas qualifiés. BDIFF réservée ; aucun agrégat historique réservé repris intentionnellement. Aucun GO opérationnel.
+
+## Registre d'assemblage — références exactes
+
+| Pièce | PR / SHA source | Statut |
+|---|---|---|
+| Sources | #65 `77c2c3262fd408d3738cdd04125c4ccccb148154` | Blob identique |
+| Attribution | #66 `7b00403b25edac5daf6fca9914bad92e70832d7e` | Blob identique |
+| Fiches | #67 `e7fed19b0621c740920f6ee09992426d6e339e26` | Blob identique ; §10 prévaut sur formulations antérieures contradictoires ; validation responsable nécessaire |
+| Diagnostic et calcul référence | #69 `8af21e0cc5352e8a946c70ae9c180946023e5b41` | Blobs identiques |
+| Classement, ROI et script | #70 `9bb6974162a09cdef372affe9eb6b3d434fe0677` | Classement/script identiques ; ROI complété par coordination le 9/12 (plafond et attribution) |
+
+Le §10 des fiches de Ludovic constitue le dernier état des corrections, et non une deuxième fiche indépendante. La consolidation ne certifie pas l'accès de chaque auteur aux supports originaux. Les éléments redondants et le pré-mortem classé par probabilité/gravité doivent être revus par le responsable KPI. Les trois à cinq objectifs SMART entièrement testables ne sont pas atteints ; ne pas masquer l'écart par des objectifs techniques hors commande. Les responsables doivent approuver ce SHA, puis résoudre les PR originales sans double comptage.
