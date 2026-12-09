@@ -1,168 +1,122 @@
-# Prévenir et détecter les feux de forêt en Occitanie
-### Aide à la décision pour le SDIS 31 — saison 2027
+# Feux de forêt en Occitanie
 
-![Statut](https://img.shields.io/badge/Cadrage-valid%C3%A9-238636) ![Sources](https://img.shields.io/badge/Sources-%C3%A0_v%C3%A9rifier-orange) ![Projet](https://img.shields.io/badge/HETIC-MD5-blue)
+**Anticiper les risques. Prioriser les moyens. Éclairer les décisions.**
 
-> **Projet pédagogique HETIC — Mastère Data & IA, projet transversal à plusieurs modules (2026–2027).** Les références pédagogiques propres à chaque module sont conservées ; la liste des enseignants sera établie ultérieurement. Le commanditaire est celui du cas pédagogique, la **direction du SDIS 31 (Haute-Garonne)** ; il ne s'agit pas d'une mission opérationnelle mandatée par le SDIS.
+Projet transversal HETIC · Mastère Data & IA (MD5) · 2026–2027  
+Cas pédagogique : SDIS 31, Haute-Garonne · préparation de la saison 2027
 
-## Espaces de travail et suivi
-
-| Espace | Accès | Utilisation |
-|---|---|---|
-| **GitHub** | [Dépôt du projet](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie) · [Issues](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues) · [Pull requests](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pulls) | Code, documentation versionnée, tickets, revues et preuves de contribution |
-| **Trello** | [Tableau de suivi HETIC UE01](https://trello.com/b/TqnYAupj/hetic-ue01-feux-de-for%C3%AAt-pilotage-%C3%A9quipe) | Répartition des tâches, jalons, blocages et avancement |
-| **Google Drive du groupe** | [Dossier collaboratif MD5](https://drive.google.com/drive/folders/1SLx__GbAFq-2ZqFKY0MmccqqbGxK6tnG?usp=sharing) | Documents partagés, supports et éventuels fichiers de travail |
-
-**Convention :** chaque carte technique Trello référence son Issue GitHub ; chaque PR référence l'Issue correspondante. Le dépôt reste la source de vérité pour le code et les livrables versionnés. Ne pas confondre le Drive pédagogique et le Drive collectif.
-
-## Démarrage avec un assistant IA
-
-Lire [AGENTS.md](AGENTS.md), le [guide de contribution](CONTRIBUTING.md), le [contexte projet](docs/pilotage/CONTEXTE.md), l’[état daté](docs/pilotage/PROJECT_STATUS.md), la [roadmap](docs/pilotage/ROADMAP.md) et les [prompts de démarrage](docs/accompagnement/README.md). Les tickets et PR en direct priment sur les instantanés. Onboarding : #19–#24.
-
-## Sources de données et documentation externe
-
-Les liens ci-dessous proviennent de l'[inventaire des sources](docs/sources/inventaire.md). **Ils désignent des sources candidates ou des pages de documentation, et non des jeux de données déjà validés ou profilés.**
-
-| Source | Lien | Statut documentaire |
-|---|---|---|
-| BDIFF — incendies de forêts en France | [Fiche data.gouv.fr](https://www.data.gouv.fr/datasets/base-de-donnees-sur-les-incendies-de-forets-en-france-bdiff) | Métadonnées consultées ; fichiers, dates et grain à vérifier |
-| Archives de la Météo des forêts | [Fiche data.gouv.fr](https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets/informations) | Métadonnées consultées ; couverture effective et schéma à vérifier |
-| Météo des forêts — explication des niveaux | [Météo-France](https://meteofrance.com/meteo-des-forets) | Documentation méthodologique, pas table de faits |
-| Contexte national des feux | [Notre Environnement](https://www.notre-environnement.gouv.fr/themes/risques/article/les-feux-de-forets) | Documentation de contexte |
-| Référentiels INSEE, couverture IGN, moyens SDIS, Gaspar / Prométhée | [Inventaire et points à vérifier](docs/sources/inventaire.md) | URL exacte / accès / usage encore à identifier |
-
-**Point bloquant prioritaire :** le chevauchement temporel entre les observations d'incendies et les archives météo reste à démontrer avant de calculer les indicateurs croisés. Voir [actions de faisabilité A1–A4](docs/suivi/actions-faisabilite.md) et [matrice questions × sources](docs/sources/matrice.md).
-
-## Livrables par unité d'enseignement
-
-- **[Définition de KPI — espace enseignant](modules/definition-de-kpi/README.md)** : [Atelier 1 — dossier et pièces](modules/definition-de-kpi/atelier-01/README.md), PDF, notebook exécuté et rapport de validation. Deux années 2024–2025 exploitables sur cinq demandées ; envoi au professeur non confirmé.
-- **Historique du 19 novembre :** [dossier de travail A–F](docs/kpi/atelier-01-2026-11-19.md) · [supports et versions initiales sur Drive](https://drive.google.com/drive/folders/1iMk2890zeldg9ekIcnssBmdgeEZ9YF-J). Le document historique ne remplace pas le rendu calculé.
-- **Dépendances techniques :** [PR n° 32](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/32) (atelier, en revue) et [PR n° 3](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/3) (sources et pipeline, non fusionnée). Le notebook présent dans l'espace enseignant ne peut pas être exécuté sur `main` sans ces dépendances.
-
-## Notre mission
-
-La Haute-Garonne prépare la saison des feux de forêt 2027 avec un risque d'activité comparable ou supérieur à 2026. Le SDIS ne peut pas renforcer toutes les patrouilles partout, tout l'été. Il doit répondre à deux décisions :
-
-1. **Où concentrer les moyens humains et financiers** pour prévenir et détecter les départs de feu ?
-2. **À quel niveau de la Météo des forêts** déclencher une surveillance renforcée, compte tenu des journées avec et sans départ de feu ?
-
-Notre approche complète ce cadrage par la **capacité réelle de réponse** : délais d'intervention, composition et disponibilité des équipes, engins, équipements et scénarios de départs simultanés. Les résultats devront être confrontés aux autres départements d'Occitanie et aux données nationales, lorsque les sources le permettent.
-
-**Objectif :** transformer une commande opérationnelle en questions mesurables, données traçables, indicateurs explicables et recommandations argumentées. **Nous ne prétendons pas prédire individuellement chaque incendie.**
-
-## Équipe et responsabilités — VALIDÉES
-
-| Membre | Rôle confirmé | Responsabilités principales |
-|---|---|---|
-| **Steve Landry NONO** | Coordination / chef de projet | Planning, GitHub, tickets, points d'avancement, journal des décisions, cohérence des livrables |
-| **Maeva QUENUM** | Référente sources | Recherche des producteurs, fiches d'identité, inventaire et matrice questions × sources |
-| **Chantal CAMARA** | Référente qualité et conformité | Glossaire, définitions, contrôles qualité, licences, données personnelles et traçabilité |
-| **Stéphane DOMI** | Référent pipelines | Collecte, ingestion, transformations, reproductibilité, tests et historisation |
-| **Ludovic TUEKAM** | Référent modèle décisionnel | Modélisation, indicateurs, scénarios de seuil et restitution analytique |
-
-**Règle d'équipe :** les rôles structurent la responsabilité, mais **les analyses, les revues et la qualité finale sont collectives**. Chaque étudiant contribue sous son propre compte GitHub.
-
-## Questions décisionnelles — VALIDÉES POUR LE CADRAGE
-
-| ID | Question | Décision visée |
-|---|---|---|
-| **Q1** | Quels secteurs présentent la plus forte fréquence de départs de feu, rapportée à l'exposition forestière ? | Prioriser les territoires |
-| **Q2** | Quelle part des journées avec départ de feu serait couverte par chaque seuil de la Météo des forêts ? | Choisir le seuil d'activation |
-| **Q3** | Combien de journées de surveillance renforcée chaque seuil imposerait-il ? | Arbitrer la mobilisation et le budget |
-| **Q4** | Les résultats sont-ils stables dans le temps et comparables à ceux d'Occitanie et de France ? | Adapter ou généraliser la règle |
-| **Q5** | Où les délais et capacités de première intervention sont-ils insuffisants ? | Prépositionner et renforcer les équipes |
-| **Q6** | Quels effectifs, compétences et engins faut-il pour couvrir plusieurs départs simultanés ? | Dimensionner les renforts et le matériel |
-
-Les questions sont **validées comme périmètre analytique**. Leur faisabilité, les seuils chiffrés et les recommandations dépendront des données réellement accessibles. Voir [l'argumentaire collectif](docs/collectif/questions-retenues-proposition.md).
-
-## Méthode
-
-```text
-Commande du SDIS 31
-       ↓
-Décisions à éclairer (territoires, seuil, moyens)
-       ↓
-Questions analytiques Q1 à Q6
-       ↓
-Définitions et données idéales (grain, période, fraîcheur, géographie)
-       ↓
-Inventaire et fiches des sources réellement examinées
-       ↓
-Contrôles qualité, rapprochements et historisation
-       ↓
-Modèle décisionnel, indicateurs et scénarios
-       ↓
-Recommandations argumentées et limites
-```
-
-### Principes de rigueur
-- **Danger météorologique ≠ départ de feu observé** : l'indice ne garantit ni l'occurrence ni l'absence d'un incendie.
-- **Surveillance sans feu ≠ dépense inutile** : elle peut répondre à un risque réel.
-- **Intervention ≠ événement incendie** : vérifier les identifiants, doublons et définitions.
-- **Disponibilité supposée ≠ disponibilité prouvée** : les données opérationnelles SDIS peuvent être internes.
-- **Comparaison territoriale** : vérifier les périodes, les grains, les référentiels et les dénominateurs (notamment la surface forestière).
-- **Coût estimé ≠ coût constaté** : documenter les hypothèses de simulation.
-
-## Structure du dépôt
-
-```text
-.
-├── README.md
-└── docs/
-    ├── analyse/
-    │   ├── commande-steve-landry-nono.md
-    │   ├── commande-maeva-quenum.md
-    │   ├── commande-chantal-camara.md
-    │   ├── commande-stephane-domi.md
-    │   └── commande-ludovic-tuekam.md
-    ├── collectif/
-    │   └── questions-retenues-proposition.md
-    ├── specification/
-    │   └── specification-v1-2026-11-17.md
-    ├── suivi/
-    │   └── actions-faisabilite.md
-    ├── sources/
-    │   ├── inventaire.md
-    │   └── matrice.md
-    ├── glossaire.md
-    └── decisions/
-        └── journal.md
-```
-
-**Rendu du 17 novembre :** [spécification v1](docs/specification/specification-v1-2026-11-17.md), proposée à la relecture collective. Elle détaille les indicateurs, grains, contrôles et limites ; aucun résultat chiffré n'est produit. La revue de métadonnées ne remplace pas l'examen des fichiers bruts. Les vérifications restantes sont planifiées dans le [suivi A1–A4](docs/suivi/actions-faisabilite.md).
-
-**État documentaire :** les analyses sont les versions de référence du cadrage, attribuées nominativement à leurs responsables ; **elles ont été initialement préparées via le compte de coordination**. Chaque membre doit encore les relire, se les approprier et produire ses propres commits. Le [glossaire](docs/glossaire.md) est un référentiel de travail ; l'[inventaire](docs/sources/inventaire.md) et la [matrice](docs/sources/matrice.md) distinguent les **métadonnées consultées et les sources candidates** ; aucun fichier métier brut n'a encore été vérifié.
-
-## Jalons pédagogiques
-
-| Date | Attendu |
-|---|---|
-| **16/11/2026** | Analyses individuelles, fiches et inventaire des sources, glossaire initial (8 termes minimum), matrice initiale |
-| **17/11/2026** | Spécification v1 en FOAD |
-| **18/11/2026** | Remise de la spécification |
-| **09/12/2026** | Entrepôt en étoile historisé et testé |
-| **11/12/2026** | Entrepôt final et soutenance |
-
-Ces dates sont les **échéances pédagogiques**, et non des preuves que chaque livrable est terminé.
-
-## Contribuer
-
-1. Accepter l'invitation GitHub et cloner le dépôt : `git clone https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie.git`.
-2. Créer une branche par tâche : `git checkout -b docs/analyse-prenom`.
-3. Modifier ses fichiers, citer ses sources et signaler ce qui reste à vérifier.
-4. Commiter **depuis son propre compte**, avec un message explicite **en français** (ex. `docs(analyse): compléter mon analyse et justifier les données`).
-5. Ouvrir une pull request, faire relire, puis fusionner après vérification.
-
-**Convention de validation :** *validé pour le cadrage* signifie que le groupe a retenu un rôle, une question ou une structure de travail ; cela **ne signifie pas** que les données, les chiffres, les sources ou les contributions personnelles sont vérifiés. Les changements importants sont consignés dans le [journal des décisions](docs/decisions/journal.md).
-
-## Références pédagogiques
-
-- Marine PROST, **Exercice 1 — De la commande aux données — Occitanie**.
-- **Template analyse de la commande**.
-- **Exercice 2 — Fiche d'identité des sources**.
-- **Le glossaire du projet**.
-- Support de cours **UE01.A — C1 : Du besoin décisionnel à la cartographie des sources**.
+[Notre démarche](#notre-démarche) · [Résultats](#ce-que-montrent-les-données) · [Livrables](#explorer-le-projet) · [Équipe](#notre-équipe) · [Encadrement](#encadrement-pédagogique)
 
 ---
 
-*Projet étudiant — documents de cadrage validés, résultats et données à produire et vérifier.*
+## Le défi
+
+Comment mieux préparer la surveillance des espaces forestiers en Haute-Garonne sans mobiliser inutilement des ressources limitées, tout en préservant la capacité de réponse des secours ?
+
+Le projet part de la commande d'un décideur fictif représentant la direction du SDIS 31. Notre objectif est de transformer ce besoin en questions mesurables, sources traçables, indicateurs interprétables et recommandations argumentées. Il ne s'agit ni d'un mandat du SDIS ni d'un système de prévision opérationnelle des incendies.
+
+## Notre démarche
+
+```mermaid
+flowchart LR
+    A["Comprendre le métier"] --> B["Qualifier les sources"]
+    B --> C["Construire les indicateurs"]
+    C --> D["Comparer les scénarios"]
+    D --> E["Éclairer les décisions"]
+    F["Qualité et traçabilité"] -.-> B
+    F -.-> C
+    F -.-> D
+```
+
+Un danger météorologique élevé ne signifie pas qu'un feu surviendra. La criticité d'un incendie dépend notamment de sa propagation, des enjeux exposés, de l'accessibilité et des moyens disponibles ; la surface seule ne suffit pas. Une journée de surveillance sans feu peut rester utile.
+
+| Question | Décision étudiée | État de la mesure |
+|---|---|---|
+| Q1 · Exposition forestière | Où prioriser la prévention ? | Taux de départs par 1 000 ha : numérateur incendie non qualifié ; pilote IGN intégré (#56), masque 2022 / COG 2025 |
+| Q2 · Couverture des jours avec feu | Quel seuil couvrirait les journées avec feu ? | Non calculable sur le périmètre actuellement diffusable |
+| Q3 · Charge théorique de surveillance | Combien de jours déclencheraient un scénario ? | Comparaison météo reproductible, sous hypothèse MDF-10 |
+| Q4 · Comparabilité | Le scénario est-il stable entre années et territoires ? | Comparaison descriptive météo ; pas de tendance robuste établie |
+| Q5 · Première intervention | Où étudier le positionnement des moyens ? | Journaux opérationnels SDIS absents |
+| Q6 · Moyens simultanés | Quels renforts étudier ? | Besoins et disponibilités horodatés absents |
+
+La compréhension des métiers, le [glossaire](docs/glossaire.md) et le [journal des décisions](docs/decisions/journal.md) structurent ce travail. Leur enrichissement est proposé dans la [PR #71](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/71).
+
+## Ce que montrent les données
+
+![Comparaison Q3 : jours de surveillance théorique en Haute-Garonne, 2024 et 2025](docs/assets/q3-haute-garonne.svg)
+
+Sur 119 journées communes à J+1 et J+2 par saison, le scénario J+1 au seuil ≥ 2 déclencherait 51 journées en 2025 contre 10 au seuil ≥ 3. La différence est de **41 journées théoriques (−80,39 %)**. En 2024, les mêmes seuils donnent 16 et 1 journées.
+
+Ce résultat est un scénario de charge, pas un nombre de patrouilles réalisées, un gain financier constaté ni une preuve de sécurité. Sans mesure fiable de Q2, il ne permet pas de recommander un relèvement du seuil. La Météo des forêts est un produit grand public ; la doctrine de mobilisation doit être définie avec les professionnels concernés.
+
+**Source :** Météo-France, [Archives de la Météo des forêts](https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets), Licence Ouverte 2.0. Calcul du groupe, [oracle météo 2024–2025](docs/sources/preuves/oracle-q3-meteo-2024-2025.csv) et [manifeste](docs/sources/preuves/manifest-q3-meteo-2024-2025.json). Convention de date et horizons MDF-10 à confirmer.
+
+## Données et architecture
+
+| Producteur / source | Apport | Limite principale |
+|---|---|---|
+| Météo-France · Archives MDF | Niveaux de danger départementaux J+1/J+2 | Convention de validité MDF-10 à confirmer |
+| INSEE · COG | Territoires et mouvements communaux | Millésime distinct de la validité juridique |
+| IGN · Masque Forêt / ADMIN EXPRESS | Dénominateur forestier potentiel | Pilote Haute-Garonne, masque 2022 / COG 2025 |
+| BDIFF · Ministère / IGN | Événements incendie | Provenance, droits et couverture non qualifiés |
+| SDIS 31 · données internes | Délais, ressources, engagement | Non disponibles pour ce projet |
+
+La chaîne cible sépare données brutes, staging contrôlé, entrepôt PostgreSQL historisé et restitution des indicateurs. Elle préserve les grains, la provenance, la distinction entre zéro et absence et les preuves de chargement.
+
+Le candidat intégré 001–020 a obtenu trois workflows verts au SHA b50c941 ; une recette indépendante sur le candidat précédent 001–019 rapporte 296 tests et 9 646 faits MDF ; ces preuves ne qualifient pas automatiquement 020. Les revues ont toutefois identifié des réserves de diffusion et de sécurité SQL. Ces preuves portent sur la branche candidate, **pas sur un entrepôt déjà livré sur main**.
+
+Voir [arbitrage Sources](docs/sources/arbitrage-2026-12-08.md), [architecture d'ingestion](docs/pipeline/architecture-ingestion.md), [recette indépendante historique 001–018](docs/qualite/qua-accel-01-convergence.md) et [chantier de diffusion #72](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues/72). Le dépôt complet et son historique ne constituent pas encore un export diffusable.
+
+## Explorer le projet
+
+| Domaine | Point d'entrée |
+|---|---|
+| Cadrage et besoins | [Spécification](docs/specification/specification-v1-2026-11-17.md) · [Questions Q1–Q6](docs/collectif/questions-retenues-proposition.md) |
+| Métier et décisions | [Glossaire initial](docs/glossaire.md) · [Journal](docs/decisions/journal.md) · [Enrichissement en revue #71](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/71) |
+| Sources et qualité | [Inventaire](docs/sources/inventaire.md) · [Arbitrage du 8 décembre](docs/sources/arbitrage-2026-12-08.md) · [Contrats qualité](docs/qualite/contrats-pipeline.md) |
+| Modélisation et pipelines | [Architecture](docs/pipeline/architecture-ingestion.md) · [Candidat #68](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/68) |
+| Définition des KPI | [Fiches KPI](kpi/02_fiches_indicateurs.md) · [Attribution](kpi/03_attribution.md) · [Questions et RACER](kpi/questions_analytiques_racer.md) · [Dossier consolidé en revue #76](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/76) · [Oracle météo](docs/sources/preuves/oracle-q3-meteo-2024-2025.csv) |
+| Livraison et soutenance | [Dossier de préparation](docs/pilotage/dossier-livraison-2026-12-09-11.md) · [Suivi GitHub](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues) |
+
+Pour approfondir le métier après intégration de #71, consulter sa [fiche compréhension métier](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/71). Le [pilote IGN et son manifeste](datasets/public/exposition_forestiere_31/manifest.json) sont intégrés. Les anciens documents restent des traces datées. Les pièces historiques BDIFF et leurs dérivés ne doivent pas être redistribués tant que leurs conditions ne sont pas clarifiées. Les liens ci-dessus facilitent le travail dans le dépôt ; ils ne valent pas une autorisation de réutilisation de son contenu complet.
+
+## Notre équipe
+
+| Membre | Contribution principale |
+|---|---|
+| **Steve Landry NONO** | Coordination, arbitrages, gouvernance et cohérence des livrables |
+| **Maeva QUENUM** | Sources, provenance, licences, couverture et exposition forestière |
+| **Chantal CAMARA** | Qualité, conformité, glossaire, recettes indépendantes et robustesse |
+| **Stéphane DOMI** | Ingestion, transformations, chargeurs, automatisation et reproductibilité |
+| **Ludovic TUEKAM** | Modélisation décisionnelle, entrepôt, historisation et indicateurs |
+
+Les responsabilités sont complémentaires ; les analyses et les revues sont collectives. Chaque contribution reste attribuée à son auteur dans GitHub.
+
+## Encadrement pédagogique
+
+Nous remercions les enseignants qui nous accompagnent dans ce projet transversal, pour leurs enseignements, leurs retours et leurs exigences méthodologiques.
+
+| Enseignant | Modules suivis |
+|---|---|
+| **Bilel Maïz** | Définition de KPIs ; présentation et communication technique |
+| **Marine Prost** | Définition de KPIs ; modélisation et pipelines de données |
+| **Michel Cadennes** | Modélisation et pipelines de données |
+| **Paul Chesneau** | Datavisualisation décisionnelle |
+
+
+
+## Jalons et suivi
+
+Point du 9 décembre : #56, #67, #66 et #77 intégrées dans main. Les cinq auteurs originaux sont représentés dans l'historique Git. #71 (glossaire métier) et #76 (dossier KPI complet) restent en revue ; l'entrepôt candidat n'est pas livré.
+
+| Date | Jalon pédagogique |
+|---|---|
+| 17–18 novembre 2026 | Cadrage et spécification |
+| 9 décembre 2026 | Entrepôt en étoile historisé et testé |
+| 11 décembre 2026 | Livraison et soutenance |
+
+[Issues](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/issues) · [Pull requests](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pulls) · [Trello](https://trello.com/b/TqnYAupj/hetic-ue01-feux-de-for%C3%AAt-pilotage-%C3%A9quipe) · [Guide de contribution](CONTRIBUTING.md) · [Consignes de collaboration IA](AGENTS.md)
+
+---
+
+*Projet étudiant HETIC MD5 — Occitanie, décembre 2026. La rigueur de nos décisions compte autant que la reproductibilité de nos résultats.*

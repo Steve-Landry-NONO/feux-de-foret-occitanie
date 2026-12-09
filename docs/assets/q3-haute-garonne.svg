@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" role="img" aria-labelledby="title desc">
+<title id="title">Charge théorique de surveillance — Haute-Garonne</title><desc id="desc">En 2024, 16 jours au seuil 2 contre 1 au seuil 3. En 2025, 51 contre 10. Horizon J+1, 119 jours communs par saison.</desc>
+<rect width="900" height="360" rx="18" fill="#F3F7F4"/><g font-family="Arial, Helvetica, sans-serif" fill="#173D33">
+<text x="34" y="46" font-size="24" font-weight="700">Comparer la charge de surveillance</text>
+<text x="34" y="72" font-size="15" fill="#53665E">Haute-Garonne · J+1 · 119 jours comparables par saison</text>
+<rect x="34" y="94" width="12" height="12" rx="2" fill="#216B55"/><text x="54" y="105" font-size="14">Seuil ≥ 2</text>
+<rect x="159" y="94" width="12" height="12" rx="2" fill="#BE5B28"/><text x="179" y="105" font-size="14">Seuil ≥ 3</text>
+<text x="34" y="159" font-size="18" font-weight="700">2024</text>
+<rect x="108" y="124" width="144" height="23" rx="4" fill="#216B55"/><text x="262" y="141" font-size="15" font-weight="700">16 j</text>
+<rect x="108" y="155" width="9" height="23" rx="3" fill="#BE5B28"/><text x="127" y="172" font-size="15" font-weight="700">1 j</text>
+<text x="34" y="237" font-size="18" font-weight="700">2025</text>
+<rect x="108" y="202" width="459" height="23" rx="4" fill="#216B55"/><text x="577" y="219" font-size="15" font-weight="700">51 j</text>
+<rect x="108" y="233" width="90" height="23" rx="4" fill="#BE5B28"/><text x="208" y="250" font-size="15" font-weight="700">10 j</text>
+<rect x="665" y="125" width="202" height="134" rx="12" fill="#E0EDE6"/><text x="685" y="169" font-size="34" font-weight="700">−41 j</text><text x="685" y="197" font-size="17" font-weight="700">−80,39 %</text><text x="685" y="221" font-size="13">Écart simulé en 2025</text><text x="685" y="239" font-size="13">Pas un gain constaté</text>
+<line x1="34" x2="866" y1="284" y2="284" stroke="#CCDAD1"/>
+<text x="34" y="310" font-size="13" fill="#53665E">Source : Météo-France, archives MDF 2024–2025, Licence Ouverte 2.0 ; calcul du groupe.</text>
+<text x="34" y="333" font-size="13" fill="#53665E">Simulation sous MDF-10. Couverture des jours avec feu (Q2) non démontrée.</text></g></svg>
