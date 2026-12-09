@@ -39,6 +39,27 @@ Les liens ci-dessous proviennent de l'[inventaire des sources](docs/sources/inve
 - **Historique du 19 novembre :** [dossier de travail A–F](docs/kpi/atelier-01-2026-11-19.md) · [supports et versions initiales sur Drive](https://drive.google.com/drive/folders/1iMk2890zeldg9ekIcnssBmdgeEZ9YF-J). Le document historique ne remplace pas le rendu calculé.
 - **Dépendances techniques :** [PR n° 32](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/32) (atelier, en revue) et [PR n° 3](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/3) (sources et pipeline, non fusionnée). Le notebook présent dans l'espace enseignant ne peut pas être exécuté sur `main` sans ces dépendances.
 
+## Entrepôt décisionnel — convergence PostgreSQL / Staging
+
+La [PR #44](https://github.com/Steve-Landry-NONO/feux-de-foret-occitanie/pull/44) porte le socle PostgreSQL 16 et son alignement avec les chargeurs MDF/COG. Elle reste **ouverte et en brouillon** jusqu'à la recette conjointe ; aucun KPI Q2 définitif ni aucune fusion prématurée.
+
+Livrables :
+- [Guide PostgreSQL, migrations, tests et démonstration](docs/entrepot/README.md)
+- [Schéma physique final](docs/entrepot/schema-physique-final.md)
+- [Schéma en étoile exportable (Mermaid)](docs/entrepot/schema-etoile.md)
+- [Dictionnaire physique et grains](docs/entrepot/dictionnaire-v0.md)
+- [Contrat SQL commun Staging / DW](docs/entrepot/contrat-staging.md)
+- [Schéma conceptuel final](docs/modelisation/schema-conceptuel-final.md)
+- [Illustration SCD2 — Conques-en-Rouergue](docs/entrepot/exemple-scd2-conques.md)
+- [Définitions et dénominateurs Q2/Q3](docs/kpi/definitions-q2-q3.md)
+- [Qualification Q3 2024–2026](docs/resultats/qualification-q3-2024-2026.md)
+
+**Responsabilités :** Stéphane conserve les chargeurs Python et les manifestes ; Ludovic conserve les migrations, contraintes, dimensions, faits et vues. Le mapping MDF transporte désormais `source_year` et `source_row_number` dans le contrat de la PR #43 ; le test conjoint sur la même base que COG reste à exécuter.
+
+**Réserve territoriale :** #52 confirme les 13 codes REG=76. Ses bornes JSON sont des fenêtres techniques MDF et ne doivent pas être interprétées comme dates de création/suppression ou validité juridique générale. Les dates d'effet communales sont renseignées seulement si les mouvements INSEE et les preuves les justifient.
+
+**Qualification DW-FINAL-02 :** la migration 018 scelle les identités OLD/NEW lors d'un UPDATE et restreint l'exception SCD2 ; des tests à deux connexions et d'upgrade 014→018 sont intégrés à la CI. Le chargeur COG #50 doit encore qualifier les cinq artefacts et le chemin `DEJA_APPLIQUE`. Q3 météo dispose de 168 clés historiques concordantes (2024–2025) et 84 clés 2026 présentes ; Q2 reste NULL sans couverture BDIFF complète.
+
 ## Notre mission
 
 La Haute-Garonne prépare la saison des feux de forêt 2027 avec un risque d'activité comparable ou supérieur à 2026. Le SDIS ne peut pas renforcer toutes les patrouilles partout, tout l'été. Il doit répondre à deux décisions :
