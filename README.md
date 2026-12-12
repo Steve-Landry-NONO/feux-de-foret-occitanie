@@ -5,6 +5,12 @@ Projet pédagogique transversal HETIC · Mastère Data & IA MD5 · 2026–2027. 
 
 [Réponse à la commande](docs/recommandations/reponse-sdis31.md) · [Soutenance 5+5](docs/soutenance/trame-5-minutes.md) · [Notre équipe](#notre-équipe)
 
+## Tableau de bord interactif · Q3 et Q4
+
+[Télécharger le dashboard HTML](dashboard/index.html?raw=true) · [Fichier dans le dépôt](dashboard/index.html)
+
+Enregistrez le fichier HTML puis ouvrez-le dans votre navigateur, même hors ligne. Filtrez les deux saisons par territoire et horizon, comparez les seuils et exportez les six scénarios du territoire et de l’horizon choisis. Le [jeu météo figé](docs/sources/preuves/manifest-q3-meteo-2024-2025.json) permet de simuler la charge et ses variations. La couverture des jours avec feu reste inconnue.
+
 ## Votre commande
 
 Où concentrer les moyens humains et financiers ? À partir de quel niveau de la Météo des forêts renforcer le dispositif ? Comment la Haute-Garonne se situe-t-elle en Occitanie et en France ?
