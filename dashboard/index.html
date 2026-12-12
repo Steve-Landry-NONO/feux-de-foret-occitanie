@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scénarios de surveillance · Occitanie</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5ef;color:#143f36;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1080px,93%);margin:26px auto}
+header,section,footer{padding:clamp(16px,3vw,32px);border-radius:18px}
+header{background:#103e36;color:white}
+small{font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+h1{font-size:clamp(26px,4vw,43px);letter-spacing:-.04em;margin:10px 0;line-height:1.13}
+p,h2{margin:6px 0}
+h2{font-size:19px}
+form,.panels{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:14px;margin:20px 0}
+label{font-weight:600;font-size:14px}
+select,button{display:block;width:100%;margin-top:5px;border:1px solid #aebfb7;border-radius:9px;padding:12px;background:white;color:inherit;font:inherit}
+button{background:#14594c;color:white;width:auto;cursor:pointer}
+.panels{grid-template-columns:1fr 1fr}
+section{background:white;border:1px solid #dfe5dc;min-width:0}
+strong{font-size:clamp(30px,4vw,42px);display:block;letter-spacing:-.04em}
+.row{display:grid;grid-template-columns:49px 1fr 78px;gap:12px;align-items:center;margin:15px 0}
+.track{height:18px;border-radius:4px;background:#edf0ea;overflow:hidden}
+.bar{background:#62988e;height:100%}
+.active .bar{background:#c25424}
+.active{color:#a63b0c;font-weight:bold}
+footer{background:#e5ebe2;font-size:14px}
+a{color:inherit}
+@media(max-width:720px){form{grid-template-columns:1fr 1fr}.panels{grid-template-columns:1fr}select{font-size:16px}label{min-width:0}}
+</style>
+<main>
+<header>
+<small>SDIS 31 · Étude pédagogique / Occitanie</small>
+<h1>Scénarios de surveillance</h1>
+<p>Combien de jours de surveillance aurait-on déclenchés selon le niveau de danger météo retenu ?</p>
+</header>
+<form>
+<label>Territoire<select id="area"></select></label>
+<label>Saison Q3<select id="year"><option>2025</option><option>2024</option></select></label>
+<label>Prévision<select id="horizon"><option>J+1</option><option>J+2</option></select></label>
+<label>Seuil de danger<select id="threshold"><option value="2">≥ 2</option><option value="3" selected>≥ 3</option><option value="4">≥ 4</option></select></label>
+</form>
+<div class="panels" aria-live="polite">
+<section>
+<small>Q3 · Charge simulée</small>
+<h2 id="heading"></h2>
+<strong id="count"></strong>
+<p id="share"></p>
+<div id="bars"></div>
+<p id="change"></p>
+</section>
+<section>
+<small>Q4 · Évolution du taux simulé</small>
+<h2>Écart entre 2025 et 2024</h2>
+<strong id="gap"></strong>
+<p id="context"></p>
+<div id="rates"></div>
+<p>Chaque taux rapporte les activations simulées aux jours-département éligibles de la saison. Deux saisons ne suffisent pas à établir une tendance.</p>
+</section>
+</div>
+<footer>
+<b>Limites de la simulation</b>
+<p>La région additionne les 13 départements, Haute-Garonne comprise. Un même jour peut compter 13 fois. Les deux horizons utilisent une fenêtre commune sous l’hypothèse MDF-10 sur la date d’émission.</p>
+<p>La couverture des jours avec feu (Q2) reste inconnue. La Météo des forêts publique sert à informer et à prévenir. Ces simulations ne justifient aucun changement opérationnel ni économie réelle.</p>
+<p>Source · <a href="https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets">Météo-France, Archives de la Météo des forêts</a> · Licence Ouverte 2.0 · Archives 2024 et 2025 mises à jour les 24 et 25 juin 2026 respectivement. Calculs HETIC MD5, référence météo #59.</p>
+<button id="download">Exporter les deux saisons · CSV</button>
+</footer>
+</main>
+<script type="text/plain" id="data">annee,territoire,horizon,seuil,jours_eligibles,jours_surveillance
+2024,09,J+1,2,119,4
+2024,09,J+1,3,119,0
+2024,09,J+1,4,119,0
+2024,09,J+2,2,119,2
+2024,09,J+2,3,119,0
+2024,09,J+2,4,119,0
+2024,11,J+1,2,119,96
+2024,11,J+1,3,119,28
+2024,11,J+1,4,119,0
+2024,11,J+2,2,119,93
+2024,11,J+2,3,119,19
+2024,11,J+2,4,119,0
+2024,12,J+1,2,119,14
+2024,12,J+1,3,119,0
+2024,12,J+1,4,119,0
+2024,12,J+2,2,119,13
+2024,12,J+2,3,119,0
+2024,12,J+2,4,119,0
+2024,30,J+1,2,119,78
+2024,30,J+1,3,119,5
+2024,30,J+1,4,119,0
+2024,30,J+2,2,119,67
+2024,30,J+2,3,119,1
+2024,30,J+2,4,119,0
+2024,31,J+1,2,119,16
+2024,31,J+1,3,119,1
+2024,31,J+1,4,119,0
+2024,31,J+2,2,119,12
+2024,31,J+2,3,119,1
+2024,31,J+2,4,119,0
+2024,32,J+1,2,119,3
+2024,32,J+1,3,119,0
+2024,32,J+1,4,119,0
+2024,32,J+2,2,119,2
+2024,32,J+2,3,119,0
+2024,32,J+2,4,119,0
+2024,34,J+1,2,119,81
+2024,34,J+1,3,119,20
+2024,34,J+1,4,119,0
+2024,34,J+2,2,119,74
+2024,34,J+2,3,119,5
+2024,34,J+2,4,119,0
+2024,46,J+1,2,119,8
+2024,46,J+1,3,119,0
+2024,46,J+1,4,119,0
+2024,46,J+2,2,119,5
+2024,46,J+2,3,119,0
+2024,46,J+2,4,119,0
+2024,48,J+1,2,119,2
+2024,48,J+1,3,119,0
+2024,48,J+1,4,119,0
+2024,48,J+2,2,119,2
+2024,48,J+2,3,119,0
+2024,48,J+2,4,119,0
+2024,65,J+1,2,119,0
+2024,65,J+1,3,119,0
+2024,65,J+1,4,119,0
+2024,65,J+2,2,119,0
+2024,65,J+2,3,119,0
+2024,65,J+2,4,119,0
+2024,66,J+1,2,119,88
+2024,66,J+1,3,119,22
+2024,66,J+1,4,119,1
+2024,66,J+2,2,119,87
+2024,66,J+2,3,119,13
+2024,66,J+2,4,119,0
+2024,81,J+1,2,119,3
+2024,81,J+1,3,119,0
+2024,81,J+1,4,119,0
+2024,81,J+2,2,119,1
+2024,81,J+2,3,119,0
+2024,81,J+2,4,119,0
+2024,82,J+1,2,119,10
+2024,82,J+1,3,119,1
+2024,82,J+1,4,119,0
+2024,82,J+2,2,119,7
+2024,82,J+2,3,119,0
+2024,82,J+2,4,119,0
+2024,Occitanie,J+1,2,1547,403
+2024,Occitanie,J+1,3,1547,77
+2024,Occitanie,J+1,4,1547,1
+2024,Occitanie,J+2,2,1547,365
+2024,Occitanie,J+2,3,1547,39
+2024,Occitanie,J+2,4,1547,0
+2025,09,J+1,2,119,20
+2025,09,J+1,3,119,0
+2025,09,J+1,4,119,0
+2025,09,J+2,2,119,17
+2025,09,J+2,3,119,0
+2025,09,J+2,4,119,0
+2025,11,J+1,2,119,105
+2025,11,J+1,3,119,44
+2025,11,J+1,4,119,4
+2025,11,J+2,2,119,97
+2025,11,J+2,3,119,41
+2025,11,J+2,4,119,4
+2025,12,J+1,2,119,39
+2025,12,J+1,3,119,6
+2025,12,J+1,4,119,0
+2025,12,J+2,2,119,39
+2025,12,J+2,3,119,3
+2025,12,J+2,4,119,0
+2025,30,J+1,2,119,88
+2025,30,J+1,3,119,38
+2025,30,J+1,4,119,1
+2025,30,J+2,2,119,81
+2025,30,J+2,3,119,31
+2025,30,J+2,4,119,1
+2025,31,J+1,2,119,51
+2025,31,J+1,3,119,10
+2025,31,J+1,4,119,0
+2025,31,J+2,2,119,47
+2025,31,J+2,3,119,10
+2025,31,J+2,4,119,0
+2025,32,J+1,2,119,40
+2025,32,J+1,3,119,5
+2025,32,J+1,4,119,0
+2025,32,J+2,2,119,36
+2025,32,J+2,3,119,4
+2025,32,J+2,4,119,0
+2025,34,J+1,2,119,92
+2025,34,J+1,3,119,29
+2025,34,J+1,4,119,1
+2025,34,J+2,2,119,87
+2025,34,J+2,3,119,24
+2025,34,J+2,4,119,1
+2025,46,J+1,2,119,33
+2025,46,J+1,3,119,6
+2025,46,J+1,4,119,0
+2025,46,J+2,2,119,31
+2025,46,J+2,3,119,5
+2025,46,J+2,4,119,0
+2025,48,J+1,2,119,26
+2025,48,J+1,3,119,0
+2025,48,J+1,4,119,0
+2025,48,J+2,2,119,25
+2025,48,J+2,3,119,0
+2025,48,J+2,4,119,0
+2025,65,J+1,2,119,8
+2025,65,J+1,3,119,0
+2025,65,J+1,4,119,0
+2025,65,J+2,2,119,7
+2025,65,J+2,3,119,0
+2025,65,J+2,4,119,0
+2025,66,J+1,2,119,77
+2025,66,J+1,3,119,29
+2025,66,J+1,4,119,1
+2025,66,J+2,2,119,78
+2025,66,J+2,3,119,17
+2025,66,J+2,4,119,1
+2025,81,J+1,2,119,32
+2025,81,J+1,3,119,4
+2025,81,J+1,4,119,0
+2025,81,J+2,2,119,33
+2025,81,J+2,3,119,1
+2025,81,J+2,4,119,0
+2025,82,J+1,2,119,40
+2025,82,J+1,3,119,6
+2025,82,J+1,4,119,0
+2025,82,J+2,2,119,35
+2025,82,J+2,3,119,6
+2025,82,J+2,4,119,0
+2025,Occitanie,J+1,2,1547,651
+2025,Occitanie,J+1,3,1547,177
+2025,Occitanie,J+1,4,1547,7
+2025,Occitanie,J+2,2,1547,613
+2025,Occitanie,J+2,3,1547,142
+2025,Occitanie,J+2,4,1547,7
+</script>
+<script>
+const byId = id => document.getElementById(id);
+const [header, ...lines] = byId('data').textContent.trim().split(/\r?\n/);
+const records = lines.map(line => {
+  const [year, area, horizon, threshold, days, count] = line.split(',');
+  return {year, area, horizon, threshold, days:Number(days), count:Number(count), line};
+});
+const areas = [
+  ['31','Haute-Garonne'], ['Occitanie','Occitanie'], ['09','Ariège'], ['11','Aude'],
+  ['12','Aveyron'], ['30','Gard'], ['32','Gers'], ['34','Hérault'], ['46','Lot'],
+  ['48','Lozère'], ['65','Hautes-Pyrénées'], ['66','Pyrénées-Orientales'], ['81','Tarn'], ['82','Tarn-et-Garonne']
+];
+for (const [code,name] of areas) {
+  byId('area').add(new Option(code === name ? name : code + ' · ' + name, code));
+}
+const format = value => value.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const rate = row => 100 * row.count / row.days;
+const selected = () => records.filter(row => row.area === byId('area').value && row.horizon === byId('horizon').value);
+function draw(target, label, value, width, active) {
+  const row = document.createElement('div');
+  row.className = active ? 'row active' : 'row';
+  row.innerHTML = '<span></span><div class="track"><div class="bar"></div></div><b></b>';
+  row.firstChild.textContent = label;
+  row.lastChild.textContent = value;
+  row.querySelector('.bar').style.width = width + '%';
+  byId(target).append(row);
+}
+function render() {
+  const year = byId('year').value;
+  const threshold = byId('threshold').value;
+  const season = selected().filter(row => row.year === year);
+  const current = season.find(row => row.threshold === threshold);
+  const baseline = season.find(row => row.threshold === '2');
+  const [before, after] = selected().filter(row => row.threshold === threshold).sort((a,b) => a.year-b.year);
+  const gap = rate(after) - rate(before);
+  byId('heading').textContent = year + ' · Seuil ≥ ' + threshold;
+  byId('count').textContent = current.count + ' / ' + current.days;
+  byId('share').textContent = format(rate(current)) + ' % des jours-département éligibles';
+  byId('bars').replaceChildren();
+  for (const row of season) {
+    draw('bars','≥ ' + row.threshold,row.count,100 * row.count / Math.max(1,baseline.count),row === current);
+  }
+  byId('change').textContent = baseline.count
+    ? (baseline.count-current.count) + ' jours-département de moins par rapport au seuil ≥ 2 (' + format(100*(baseline.count-current.count)/baseline.count) + ' % de baisse).'
+    : 'Aucune activation au seuil ≥ 2. Baisse relative indéfinie.';
+  byId('gap').textContent = (gap > 0 ? '+' : '') + format(gap) + ' points';
+  byId('context').textContent = current.horizon + ' · Seuil ≥ ' + threshold + ' · ' + current.days + ' jours-département par saison';
+  byId('rates').replaceChildren();
+  for (const row of [before,after]) {
+    draw('rates',row.year,format(rate(row))+' %',rate(row),row.year === year);
+  }
+}
+document.querySelector('form').addEventListener('change',render);
+byId('download').onclick = () => {
+  const csv = [header,...selected().map(row => row.line)].join('\n') + '\n';
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  link.download = 'mdf-' + byId('area').value + '-' + byId('horizon').value + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),1000);
+};
+render();
+</script>
+</html>
